@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5dbf745a6b43b4a1e58e435ae67220d4b93ce790",
+  "request_id": "goldbach-split-6-3-blue-hecke-fiber-short-displacements",
+  "parent": {
+    "id": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+    "statement_sha256": "6ac850e5230c3806fbfc258f1cae6299cc39b3abee6f1020310f8f693654dd68"
+  },
+  "motivation": {
+    "zh": "新路线 · Theta 反射 · TH-8007 · 蓝队 · 对 Hecke 符号纤维的短位移项取得对数节省",
+    "en": "Theta reflection · TH-8007 · Blue · Save two logarithms on short Hecke sign displacements in the fiber variance"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-hecke-fiber-short-displacements",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n q r : ℕ) => (Finset.range (n+1)).filter (fun k => k%q=r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let L := Nat.log 2 n\n      let Q := n/L^8\n      |∑ q ∈ Finset.Ioc Q (2*Q), ∑ h ∈ Finset.Icc 1 (L^5),\n        ∑ k ∈ (Finset.range (n+1)).filter (fun k => k+h*q ≤ n),\n          w k * w (k+h*q) / ((F n q (k%q)).card:ℝ)|\n        ≤ C * (n:ℝ) * (Q:ℝ) / (Real.log n)^5",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8007 · 蓝队 · 对 Hecke 符号纤维的短位移项取得对数节省",
+        "en": "Theta reflection · TH-8007 · Blue · Save two logarithms on short Hecke sign displacements in the fiber variance"
+      },
+      "brief": {
+        "zh": "保留 Δ 的两种符号、各纤维真实长度以及 Q=n/log₂⁸n 的模数块。展开纤维均方后，只计正位移 hq，其中 1≤h≤⌊log₂n⌋⁵。求这一带的有符号总和的绝对值 O(nQ/log⁵n)。固定 h 后按 k 模 h 重排，并保留分母在每个纤维中的实际跳变。可用 Chebyshev 多项式分开逼近符号和近零权。 同一带逐位移用二元上筛，并对 h,q 平均奇异因子，给 O(nQ/log³n)。新题在真符号权上多省两个对数幂。两种顺序的短离对角项合计仍是 O(nQ/log⁵n)，对角按素数二阶矩为 O(nQ/log⁷n)。长位移还须支付父题的 O(nQ/log⁴n)。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep the Delta signs and actual fiber sizes. In the variance expansion use positive displacements hq with h≤⌊log₂n⌋⁵. Bound the signed sum by O(nQ/log⁵n). For fixed h, group by k mod h and keep the exact fiber denominator. Approximate the sign and the near-zero weight separately with Chebyshev polynomials. The prime-pair upper sieve and the average singular factor give O(nQ/log³n) on this band. The new signed estimate saves two logarithms. Both orders of short displacements cost O(nQ/log⁵n). The diagonal costs O(nQ/log⁷n). Longer displacements still need a bound at the parent scale O(nQ/log⁴n). Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2002.10450v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-coset-block-energy-rate"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-hecke-fiber-short-displacements"
+      ],
+      "output": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+      "explanation": {
+        "zh": "同一带逐位移用二元上筛，并对 h,q 平均奇异因子，给 O(nQ/log³n)。新题在真符号权上多省两个对数幂。两种顺序的短离对角项合计仍是 O(nQ/log⁵n)，对角按素数二阶矩为 O(nQ/log⁷n)。长位移还须支付父题的 O(nQ/log⁴n)。",
+        "en": "The prime-pair upper sieve and the average singular factor give O(nQ/log³n) on this band. The new signed estimate saves two logarithms. Both orders of short displacements cost O(nQ/log⁵n). The diagonal costs O(nQ/log⁷n). Longer displacements still need a bound at the parent scale O(nQ/log⁴n)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "同一带逐位移用二元上筛，并对 h,q 平均奇异因子，给 O(nQ/log³n)。新题在真符号权上多省两个对数幂。两种顺序的短离对角项合计仍是 O(nQ/log⁵n)，对角按素数二阶矩为 O(nQ/log⁷n)。长位移还须支付父题的 O(nQ/log⁴n)。",
+    "en": "The prime-pair upper sieve and the average singular factor give O(nQ/log³n) on this band. The new signed estimate saves two logarithms. Both orders of short displacements cost O(nQ/log⁵n). The diagonal costs O(nQ/log⁷n). Longer displacements still need a bound at the parent scale O(nQ/log⁴n)."
+  }
+}

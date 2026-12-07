@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-linnik-short-two-power-variance",
+  "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if p.Prime then Real.log (p:ℝ) else 0\n    ∃ δ : ℝ, 0 < δ ∧ δ < 2 ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := Nat.log 2 N / 20\n      let D₂ := ((Finset.Icc 1 L).powersetCard 2).image (fun J => ∑ j ∈ J, (2:ℕ)^j)\n      let A := fun m : ℕ => (∑ d ∈ D₂, w (m-d)) / (D₂.card:ℝ)\n      (∑ m ∈ (Finset.Ico 1 N).filter Odd, (A m - 2)^2) ≤ (2-δ)*(N:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 控制两幂短移位的真素数质量方差",
+    "en": "Blue · Bound the prime-mass variance for two short power shifts"
+  },
+  "brief": {
+    "zh": "取 L=⌊log₂N/20⌋ 和由两个不同指数生成的 D₂。在奇数 1≤m<N 上令 A₂(m) 为真素数对数权 w(m−d) 在 D₂ 上的平均。求一个固定 δ∈(0,2)，使以 2 为中心的平方偏差之和至多 (2−δ)N。按移位差展开，单列对角项和小模数峰值。 Li–Liu 式 (31) 与命题 3.2 给出渐近方差系数 C₁B₂₂−2>2。若降到 2 以下，把 A₂ 再沿单个二幂平均，互异三元组占 1−2/L。由 Jensen 与素数定理，三幂平均 A₃ 也满足以 2 为中心的方差上界 (2−δ+o(1))N。反射 Cauchy 给出 ∑ A₂(m)A₃(N−m)≥(δ−o(1))N。按共享指数计数，用式 (20)、(31) 给单幂平均的二阶矩上界，重复指数项共 O(NL⁴)。每个互异五元组出现 10 次，故可得短五幂一阶矩，再接已验收的奇异因子二阶矩。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Set L=floor(log₂N/20). Form D₂ from two distinct exponents. Let A₂(m) be the average of the prime-log weight w(m−d) over D₂. Seek a fixed δ in (0,2) such that the sum of (A₂(m)−2)² over odd m<N is at most (2−δ)N. Expand by shift difference. Treat the diagonal and peaks at small moduli separately. Equation (31) and Proposition 3.2 of Li and Liu give a variance coefficient C₁B₂₂−2 greater than 2. For the three-power average, shift A₂ again by one power of two and average. The fraction of triples with distinct exponents is 1−2/L. Jensen’s inequality and the prime number theorem give a variance bound of (2−δ+o(1))N for A₃. Cauchy–Schwarz under reflection gives a product of at least (δ−o(1))N. Equations (20) and (31) bound the second moment of the one-power average and give an O(NL⁴) cost for shared exponents. Every five-element exponent set occurs ten times. This gives the short five-power first moment, which pairs with the verified singular-factor second moment. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S4.E31",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-five-unconditional"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikFiveUnconditional"
+  ]
+}

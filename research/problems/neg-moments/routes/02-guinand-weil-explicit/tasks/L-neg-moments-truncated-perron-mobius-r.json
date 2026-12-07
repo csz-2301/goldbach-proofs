@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-truncated-perron-mobius-r",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in ∀ r : ℝ, 0 < r → let μr (n : ℕ) : ℝ := if n = 0 then 0 else ∏ p ∈ n.primeFactors, (-1 : ℝ) ^ (n.factorization p) * Ring.choose r (n.factorization p); ∃ C x0 : ℝ, 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ x H : ℝ, x0 ≤ x → x ≤ H → H ≤ 2 * x → let c : ℝ := 1 + 1 / Real.log x; let F (s : ℂ) : ℂ := ∑' n : ℕ, if 1 ≤ n then ((μr n : ℝ) : ℂ) * ((n : ℂ) ^ (-s)) else 0; ‖((∑ n ∈ Finset.Icc 1 ⌊x⌋₊, μr n : ℝ) : ℂ) - (1 / (2 * Real.pi)) * ∫ t in Set.Icc (-H) H, F ((c : ℂ) + (t : ℂ) * Complex.I) * ((x : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)) / ((c : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C * x ^ (1 / 4 : ℝ)",
+  "plain_statement": {
+    "zh": "广义莫比乌斯系数 μ_r(n) 的无条件截断 Perron 公式（误差 O_r(x^{1/4})）",
+    "en": "Unconditional truncated Perron formula for generalized Möbius coefficients μ_r(n) with O_r(x^{1/4}) error"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（论文第 4 节式 (4.2)）。使用 Re s = c > 1 上绝对收敛的狄利克雷级数 F(s)=∑ μ_r(n)n^{-s}（在 r=1 时即为 ζ(s)⁻¹，对非整数 r 自动避免 Complex.cpow 的支割跳变）。思路：利用 |μ_r(n)| ≤ τ_{⌈r⌉}(n) ≪_{r,ε} n^ε，对每个 z=x/n 分 H|log z|>1（分部积分得 z^c/(H|log z|)）与 H|log z|≤1（O(z^c)，整数点含全权）求和，取 ε=1/8 即得 O_r(x^{1/4})。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma (Paper Section 4, eq. (4.2)). Expresses the Euler-product branch cleanly via the absolutely convergent Dirichlet series F(s) = ∑_{n≥1} μ_r(n) n^{-s} on Re s = c > 1 (avoiding principal-branch jumps of Complex.cpow for non-integer r). Attack: bound |μ_r(n)| ≤ τ_{⌈r⌉}(n) ≪_{r,ε} n^ε, split each Perron term z = x/n at H |log z| = 1, and choose ε = 1/8. Feeds `L-neg-moments-mertens-liouville-rh-closure`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

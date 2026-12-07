@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-oscillatory-mellin-kernel-decay",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in ∀ f : ℝ → ℝ, ContDiff ℝ 2 f → (∀ u : ℝ, 0 ≤ f u) → (∀ u : ℝ, u ≤ 0 ∨ 1 ≤ u → f u = 0) → (∫ u in Set.Icc (0 : ℝ) 1, f u) = 1 → ∃ C : ℝ, 0 < C ∧ ∀ x ω σ : ℝ, Real.exp 2 ≤ x → 1 / 2 ≤ σ → σ ≤ 3 / 4 → let z : ℝ := (⌊x⌋₊ : ℝ) + 1 / 2; let Hstar : ℝ := 4 * z; let w (v : ℝ) : ℝ := ∫ u in Set.Icc (0 : ℝ) 1, if v ≤ 1 - u / Hstar then f u else 0; let K (t : ℝ) : ℂ := ∫ v in Set.Icc (0 : ℝ) 1, ((w v * v ^ (σ - 1) : ℝ) : ℂ) * Complex.exp (Complex.I * ((ω * v + t * Real.log v : ℝ) : ℂ)); (∀ t : ℝ, |t| ≤ 1 → ‖K t‖ ≤ C) ∧ (∀ N : ℕ, ∑ k ∈ Finset.range N, (2 : ℝ) ^ k * sSup {y : ℝ | ∃ t : ℝ, (2 : ℝ) ^ k ≤ |t| ∧ |t| ≤ (2 : ℝ) ^ (k + 1) ∧ y = ‖K t‖} ≤ C * (Real.sqrt (1 + |ω|) + Real.log x))",
+  "plain_statement": {
+    "zh": "振荡 Mellin 核 K_ω(σ+it) 的无条件 van der Corput 二进衰减和界",
+    "en": "Unconditional van der Corput dyadic decay sum for the oscillatory Mellin kernel K_ω(σ+it)"
+  },
+  "brief": {
+    "zh": "无条件纯调和分析引理（论文第 7 节式 (7.5)）。注：使用 `ContDiff ℝ 2 f`（避免 Mathlib `ContDiff ℝ ⊤` 推出解析而致紧支集函数退化为零）。思路：在二进段 U/2 < v ≤ U 上相位二阶导数 |(ωv + t log v)''| ≥ B/U²，对 B ≤ 2(1+|ω|) 得 van der Corput 衰减 O(U^σ/√B)（求和成本 √(1+|ω|)）；对 2(1+|ω|) < B ≤ (1+H_*+|ω|)² 用 log v 一阶分部积分得 O(1/B)（求和成本 log x + √(1+|ω|)）；更高 B 做二次分部积分得 O((1+H_*+|ω|)²/B²) 收敛。直接服务一致指数和主定理 `L-neg-moments-expsum-uniform-grh-closure`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure harmonic-analysis lemma (Paper Section 7, eq. (7.5)). Uses `ContDiff ℝ 2 f` (avoiding Mathlib's `ContDiff ℝ ⊤` analyticity trap for compactly supported bumps). Attack: on dyadic shells U/2 < v ≤ U, use second-derivative van der Corput decay O(U^σ/√B) for B ≤ 2(1+|ω|), first-derivative IBP in log v for 2(1+|ω|) < B ≤ (1+H_*+|ω|)², and second-derivative IBP above that threshold. Feeds `L-neg-moments-expsum-uniform-grh-closure`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

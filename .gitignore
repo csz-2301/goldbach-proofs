@@ -1,0 +1,42 @@
+# Lean 4 / Lake build output
+.lake/
+*.olean
+*.ilean
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Private lease records from older checkouts
+.goldbach/
+
+# Local credentials, private keys and downloaded certificate bundles
+.env
+.env.*
+!.env.example
+.secrets/
+.ssh/
+github_lihuamao
+id_ed25519
+id_rsa
+*.pem
+*.key
+*.p12
+*.pfx
+*_nginx.zip
+
+# Goldbach systemd credential files and runtime state
+webhook
+zhihu-oauth
+zhihu-oauth.json
+goldbach-lease.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Python bytecode
+__pycache__/
+
+# Scratch directories created by the skill verification scripts
+scratch/

@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-linnik-three-unconditional",
+  "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1)",
+  "plain_statement": {
+    "zh": "每个充分大的偶数都是两个素数与恰好三个二的幂之和。",
+    "en": "Every sufficiently large even integer is a sum of two primes and exactly three powers of two."
+  },
+  "brief": {
+    "zh": "指数均为正整数，可以重复。把 0<m<N 的奇数按一个素数加一幂、一个素数加两幂分类。若两类分别超过三分之一、达到三分之二，反射 m↦N−m 后必有相遇点。外仓的四幂定理给出比较基准。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Exponents are positive and may repeat. Count odd m between 0 and N that are a prime plus one power or a prime plus two powers. The proposed thresholds exceed one third and reach two thirds respectively. Reflect the second set about N/2 to obtain a common point. The external four-power theorem is the benchmark. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#23-linnik-representations-with-powers-of-two",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-single-power-third-support",
+    "L-goldbach-linnik-double-power-two-thirds-support"
+  ],
+  "track": "linnik-all-range",
+  "role": "target",
+  "challenge_only": true,
+  "imports": []
+}

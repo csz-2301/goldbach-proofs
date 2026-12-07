@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-romanov-reflection-off-three",
+  "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → ¬ 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      let A := U.filter W\n      A.card ≤ 10 * (A.filter (fun m => W (N-m))).card",
+  "plain_statement": {
+    "zh": "对非三倍偶数，反射后保留至少十分之一的单幂支撑",
+    "en": "At even targets outside 0 modulo three, retain at least a tenth of the Romanov support under reflection"
+  },
+  "brief": {
+    "zh": "分母只数 m≡0 mod 3 的真实单幂支撑，分子还要求 N−m 在余类 N mod 3 中同样有表示。可按指数模 2 及两个素数的模三类展开联合矩。m=9 是分母中的固定点，因此这个统一比例给出二幂表示。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "The denominator counts actual supported odd multiples of three. The numerator also requires a representation for N−m in the class of N modulo three. Expand the joint moment by exponent parity and the two prime residues. The fixed element 9=7+2 ensures a nonempty denominator for large N. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

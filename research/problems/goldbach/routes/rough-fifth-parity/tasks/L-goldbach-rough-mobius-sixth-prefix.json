@@ -1,0 +1,27 @@
+{
+  "id": "L-goldbach-rough-mobius-sixth-prefix",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = a ∧ z < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)| ≤ (M : ℝ)/12",
+  "plain_statement": {
+    "zh": "蓝队 · 把反射 Möbius 前缀的误差压到中央粗筛质量",
+    "en": "Blue · Bound sifted Möbius prefixes on the central rough-count scale"
+  },
+  "brief": {
+    "zh": "旧前缀适用于 z=0，误差为 π(N)/(2 log log N)。同窗上筛给 M≪D(N)N/log²N，D(N)≪log log N，故新界在 z=0 恢复旧界，并覆盖增长的筛限。按最小素因子切换，在同一余类保留真实素数。取最大的 z⁶≤N 及 q=1，两端前缀之差给中央六次根筛的 Möbius 和至多 M/6。还需支付六次根到五次根的有符号差。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "At z=0 the published prefix bound costs π(N)/(2 log log N). The upper sieve gives M≪D(N)N/log²N with D(N)≪log log N, so the requested bound recovers it and allows growing z. Switch on the least prime factor in the same progression. At the largest z with z⁶≤N, subtract the two central endpoints at q=1 to get an upper bound M/6. The strip between the sixth and fifth roots still contributes. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-blue-moebius-reflected-prefixes",
+    "L-goldbach-rough-fifth-mass"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.BlueMoebiusReflectedPrefixes",
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

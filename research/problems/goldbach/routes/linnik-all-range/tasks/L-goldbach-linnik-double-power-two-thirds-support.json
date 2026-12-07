@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-double-power-two-thirds-support",
+  "statement": "by\n  classical\n  exact\n    let V := fun m : ℕ => ∃ p a b : ℕ, p.Prime ∧ m = p + 2^(a+1) + 2^(b+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N →\n      let U := (Finset.Ioo 0 N).filter Odd\n      2 * U.card ≤ 3 * (U.filter V).card",
+  "plain_statement": {
+    "zh": "一个素数加两幂的支撑至少覆盖奇数的三分之二",
+    "en": "One prime and two powers cover at least two thirds of the odd integers below each large even cutoff"
+  },
+  "brief": {
+    "zh": "指数可重，按 m 去重。可从移位差 2ᵃ+2ᵇ−2ᶜ−2ᵈ 的同余重数控制未覆盖的 m。该比例与单幂子题合取给三幂，单独把这类支撑与自身反射还给四幂。已证的二幂临界尺度定理给正密度，尚需这个具体比例。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Allow repeated exponents and count each m once. Group collisions by the congruences of differences of two binary sums and bound the uncovered odd integers. Combining both support bounds gives three powers. Self-reflection already gives four. The verified critical-scale result supplies positive density with an unspecified constant. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#23-linnik-representations-with-powers-of-two",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

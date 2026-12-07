@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-order-one-target-cap",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets 1 n (fun _ _ => True)).card ≤ A",
+  "plain_statement": {
+    "zh": "蓝队 · 带有一阶入边的目标能否有统一上界？",
+    "en": "Blue · Bound distinct targets of order-one edges"
+  },
+  "brief": {
+    "zh": "对奇完全数 n，设 aₚ=vₚ(n)。若 p≡1 (mod q) 且 q∣aₚ+1，则真实 σ 边 p→q 的阶为 1。对所有源合并重复的 q，求与 n 无关的基数上界。用 LTE 按 q 列出来自 aₚ+1 的赋值，并比较同一 q 上其余圆分入边承接的赋值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "For an odd perfect n, set aₚ=vₚ(n). An order-one edge p→q has p≡1 (mod q) and q∣aₚ+1. Count each target q once. Seek an absolute bound. Use lifting the exponent to track the valuation from aₚ+1. Compare it with the valuation supplied by the remaining cyclotomic edges into q. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

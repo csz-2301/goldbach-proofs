@@ -1,0 +1,27 @@
+{
+  "id": "L-goldbach-rough-mobius-least-factor-strip",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      (∑ s ∈ F, max 0 (-(∑ p ∈ I.filter (fun p => (N-p).minFac = s),\n        (ArithmeticFunction.moebius (N-p) : ℝ)))) ≤ (M : ℝ)/6",
+  "plain_statement": {
+    "zh": "蓝队 · 估计五次根与六次根之间按最小素因子分层的符号损失",
+    "en": "Blue · Bound the signed loss across least-prime-factor layers"
+  },
+  "brief": {
+    "zh": "Bordignon–Johnston–Starichkova 定理 6 对同一分层可上筛其无符号质量。逐层取负部保留了各层内部的奇偶抵消，所求总损失至多 M/6。写 N−p=sb，排除 s∣b 的零 Möbius 项，在 minFac(b)>s 的纤维求和。与六次根前缀的 M/6 合用得到五次根 Möbius 和≤M/3。已证平方污染为 o(M)，可取父题 η=1/30。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "The linear upper sieve in Bordignon–Johnston–Starichkova, Theorem 6, bounds unsigned mass. Take the negative part after summing within each least-factor fibre. Write N−p=sb, omit the zero Möbius terms with s dividing b, and keep minFac(b)>s. A loss of at most M/6 plus the sixth-root prefix budget M/6 gives a fifth-root Möbius sum at most M/3. The verified square error is o(M), leaving room for η=1/30. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-rough-fifth-square-error",
+    "L-goldbach-rough-fifth-mass"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthSquareError",
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

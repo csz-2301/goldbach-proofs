@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-theta-mobius-determinant-error",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b3-b3-parity",
+    "statement_sha256": "e3acaf682a9f84b77313a2a2d32183115f6bd60de4f185cdb2b8944675053c3b"
+  },
+  "motivation": {
+    "zh": "新路线 · Theta 反射 · TH-8006 · 蓝队 · 在平衡行列式盒中节省截断 Möbius 除数权的开销",
+    "en": "Theta reflection · TH-8006 · Blue · Save on the truncated Möbius divisor cost in a balanced determinant box"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-theta-mobius-determinant-error",
+      "statement": "by\n  classical\n  exact\n    ∀ w : Fin 4 → ℝ → ℝ, (∀ i, (∀ j : ℕ, ContDiff ℝ j (w i)) ∧\n      Function.support (w i) ⊆ Set.Icc (1/4 : ℝ) 1) →\n      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n        ∀ (N D : ℕ), 4 ≤ N → Even N → 1 ≤ D → D^64 ≤ N^17 →\n          ∀ β : ℕ → ℝ, (∀ r, |β r| ≤ 1) →\n            let U := Real.sqrt N\n            let J := Finset.Icc 1 ⌊U⌋₊\n            let α := fun m : ℕ =>\n              ∑ d ∈ m.divisors.filter (fun d => d ≤ D), (ArithmeticFunction.moebius d : ℝ)\n            let W := fun (m r : ℕ) (x : ℝ) =>\n              w 2 (x/U)*w 3 (((N : ℝ)-(m : ℝ)*x)/((r : ℝ)*U))\n            let B := (J.product J).filter (fun mr => mr.2.Coprime N ∧ mr.1.Coprime mr.2)\n            |∑ mr ∈ B,\n              let m := mr.1\n              let r := mr.2\n              α m * β r * w 0 ((m : ℝ)/U) * w 1 ((r : ℝ)/U) *\n                ((∑ k ∈ J.filter (fun k => m*k ≤ N ∧ r ∣ N-m*k), W m r k) -\n                  (∫ x : ℝ, W m r x)/(r : ℝ))|\n              ≤ C*(N : ℝ)^(3/4+ε)*(D : ℝ)^(7/8 : ℝ)",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8006 · 蓝队 · 在平衡行列式盒中节省截断 Möbius 除数权的开销",
+        "en": "Theta reflection · TH-8006 · Blue · Save on the truncated Möbius divisor cost in a balanced determinant box"
+      },
+      "brief": {
+        "zh": "待证。给四个变量固定 [1/4,1] 支撑的光滑尺度权。取 mk+rs=N 且 (r,N)=1，左权为 ∑_{d∣m,d≤D}μ(d)，右权任取 |β_r|≤1。减去在 k≡N/m mod r 上 Poisson 的精确零频。对 1≤D≤N^(17/64) 求 Cε N^(3/4+ε)D^(7/8) 余项。可在完备化后按 d 的模逆元作谱相关估计。 对同一权族逐 d、r 用 Weil 界给 DN^(3/4+ε)，见规划 D-02。D^(7/8) 可恢复该界，并在 D=N^(17/64) 时给 N^(503/512+ε)。已证因子纤维参数化可处理 k 的剩余类。它提供 Type II 中央平衡盒的光滑余项基准。接到 (3,3) 还须换回实际 Λ 权、处理坏层和宽弧扣除。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix four smooth weights on [1/4,1]. Use mk+rs=N and (r,N)=1. Keep a truncated Möbius divisor sum on m and any bounded weight on r. Subtract the exact Poisson zero mode in k. Seek error Cε N^(3/4+ε)D^(7/8) for D≤N^(17/64). After completion, use the inverse residues of the divisors in a spectral estimate. The termwise Weil bound gives DN^(3/4+ε) for these weights. The new factor D^(7/8) gives exponent 503/512+ε at the longest cutoff. Use the verified factor fiber parametrization for the residue of k. This provides a smooth error estimate for the balanced part of the Type II parent. The two Λ weights, the other layers and the wide arc term still need a transfer. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://www.numdam.org/item/ASENS_1994_4_27_5_529_0/",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-factor-line-fiber-param",
+        "L-goldbach-factor-box-bezout-weight"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-theta-mobius-determinant-error"
+      ],
+      "output": "L-goldbach-frontier-type2-b3-b3-parity",
+      "explanation": {
+        "zh": "对同一权族逐 d、r 用 Weil 界给 DN^(3/4+ε)，见规划 D-02。D^(7/8) 可恢复该界，并在 D=N^(17/64) 时给 N^(503/512+ε)。已证因子纤维参数化可处理 k 的剩余类。它提供 Type II 中央平衡盒的光滑余项基准。接到 (3,3) 还须换回实际 Λ 权、处理坏层和宽弧扣除。",
+        "en": "The termwise Weil bound gives DN^(3/4+ε) for these weights. The new factor D^(7/8) gives exponent 503/512+ε at the longest cutoff. Use the verified factor fiber parametrization for the residue of k. This provides a smooth error estimate for the balanced part of the Type II parent. The two Λ weights, the other layers and the wide arc term still need a transfer."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "对同一权族逐 d、r 用 Weil 界给 DN^(3/4+ε)，见规划 D-02。D^(7/8) 可恢复该界，并在 D=N^(17/64) 时给 N^(503/512+ε)。已证因子纤维参数化可处理 k 的剩余类。它提供 Type II 中央平衡盒的光滑余项基准。接到 (3,3) 还须换回实际 Λ 权、处理坏层和宽弧扣除。",
+    "en": "The termwise Weil bound gives DN^(3/4+ε) for these weights. The new factor D^(7/8) gives exponent 503/512+ε at the longest cutoff. Use the verified factor fiber parametrization for the residue of k. This provides a smooth error estimate for the balanced part of the Type II parent. The two Λ weights, the other layers and the wide arc term still need a transfer."
+  }
+}

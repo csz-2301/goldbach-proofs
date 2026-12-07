@@ -1,0 +1,23 @@
+{
+  "id": "L-odd-perfect-red-b-external-radical-top-product",
+  "statement": "by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let rad := t.primeFactors.prod id\n      c^5 < 2^7*a^2*b^2*rad^14",
+  "plain_statement": {
+    "zh": "红队 B · 用外部根基限制最大欧拉素因子",
+    "en": "Red B · Bound the largest Euler prime by the radical outside the top three"
+  },
+  "brief": {
+    "zh": "在原先最大三素数指数 2、2、1 的同一分支，写 n=a²b²cT。已证 (abc)^12<(2n)^7 恰化为 c⁵<2⁷a²b²T⁷，亦改进 Bibby–Vyncke–Zelinsky v3 命题 20。T 是平方，rad(T)²≤T，故新界可恢复两项；外部有四次或更高重数时严格减去重复幂。沿 σ(a²)、σ(b²)、c+1 的入边逐个计算由外部不同素数能供应的因子。它限制真实反例的外部支撑，其他指数型与全局有限性仍未解决。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "On the same top-exponent pattern 2,2,1, write n=a²b²cT. The verified inequality (abc)^12<(2n)^7 reads c⁵<2⁷a²b²T⁷ and improves Bibby–Vyncke–Zelinsky v3, Proposition 20. Since T is square, rad(T)²≤T. The proposed bound implies both benchmarks and saves repeated factors when an outside valuation exceeds two. Follow the incoming edges from σ(a²), σ(b²) and c+1, counting distinct outside primes. This constrains a real counterexample’s support. Other exponent patterns and global finiteness remain open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/OddPerfect/RedBEulerTopThreeProduct.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-odd-perfect-red-b-euler-top-three-product"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.OddPerfect.RedBEulerTopThreeProduct"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-legendre-quadratic-split-mass",
+  "statement": "by\n  classical\n  exact\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (n : ℝ) / 2 ≤\n        ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), if m.Prime ∧ (m % 5 = 1 ∨ m % 5 = 4) then Real.log m else 0",
+  "plain_statement": {
+    "zh": "在实二次域 Q(√5) 的分裂类取得逐窗质量下界",
+    "en": "Give a square-window mass lower bound for split primes of Q(√5)"
+  },
+  "brief": {
+    "zh": "目标是在平方窗中给模 5 的 1、4 类合计至少 n/2 的对数质量。使用 ζ(s)L(s,χ₅) 的联合显式公式，或 ERH 的素理想版本。惰性素理想范数为平方，已从开窗消失。GRH 写作 Lean 的显式前提。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Seek log mass at least n/2 from the classes 1 and 4 modulo 5 in each square window. Use a joint explicit formula for ζ(s)L(s,χ₅) or the prime-ideal version under ERH. Inert prime ideal norms are squares, which lie outside the open window. The Lean statement assumes Dirichlet GRH. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/PrimeDistribution/ArithmeticProgressions.lean",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "Dirichlet GRH"
+  ],
+  "imports": [],
+  "depends_on": []
+}

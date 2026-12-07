@@ -1,0 +1,30 @@
+{
+  "id": "L-goldbach-blue-farey-first-hit-mid-late-band",
+  "statement": "by\n  classical\n  exact\n    let I := fun n : ℕ => Finset.Icc ((n+2)/3) ((2*n)/3)\n    let P := fun z : ℕ => (Finset.Icc 2 z).filter Nat.Prime\n    let V := fun n z : ℕ => ((I n).card:ℝ)*(n.totient:ℝ)/n *\n      ∏ p ∈ (P z).filter (fun p => ¬ p ∣ n), (1-2/(p:ℝ))\n    let hit := fun n p : ℕ => ((I n).filter (fun u =>\n      u.Coprime n ∧ (u*(n-u)).minFac = p)).card\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n : ℕ, N₀ ≤ n → Even n →\n      let a := ⌊(n:ℝ)^(3/8:ℝ)⌋₊\n      let b := ⌊(n:ℝ)^(7/16:ℝ)⌋₊\n      (∑ p ∈ (P b).filter (fun p => a < p),\n        max 0 ((hit n p : ℝ) - (V n (p-1) - V n p))) ≤ (3/20 : ℝ)*V n n.sqrt",
+  "plain_statement": {
+    "zh": "蓝队 · 控制 Farey 末段中间带的首次命中正超额",
+    "en": "Blue · Bound positive first-hit excess in the middle of the late Farey band"
+  },
+  "brief": {
+    "zh": "在 n^(3/8) 与 n^(7/16) 的整数截点之间，使用已证的末段半素数换元。较大因子 q 在至少 n^(9/16)/3 的尺度。在另一端按 Buchstab 展开，分别估计素数层和两个素因子的层，再取正部。待证正超额总和至多为 (3/20)V(n,⌊√n⌋)。借用已证半素数因子矩形的平均式校准局部模型，逐目标的误差另行估计。 三段依次给 1/10、3/20、1/5 的终筛主项预算，合计正好 9/20，接入 Farey 末段正超额父题。与中段下筛相加可给终筛幸存量正下界。三段都保持相同中央分母和实际最小素因子。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use the verified semiprime switch on the band between the two cutoffs. The larger factor q has size at least n^(9/16)/3. Apply the Buchstab decomposition on the opposite side before taking the positive part.Bound the sum of positive excesses by (3/20)V(n,floor(√n)). Use the verified mean over semiprime factor rectangles to check the local model. Estimate the error at each target. Add the 1/10, 3/20 and 1/5 budgets on the disjoint bands. Their sum gives the 9/20 budget of the late-positive-excess parent. The middle lower sieve remains a separate input for the terminal survivor bound. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/#ssu",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-farey-late-first-hit-factor-switch",
+    "L-goldbach-farey-late-prime-square-loss",
+    "L-goldbach-farey-cube-sqrt-density-ratio",
+    "L-goldbach-farey-semiprime-factor-rectangle"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.FareyLateFirstHitFactorSwitch",
+    "Conjectures.Goldbach.FareyLatePrimeSquareLoss",
+    "Conjectures.Goldbach.FareyCubeSqrtDensityRatio",
+    "Conjectures.Goldbach.FareySemiprimeFactorRectangle"
+  ]
+}

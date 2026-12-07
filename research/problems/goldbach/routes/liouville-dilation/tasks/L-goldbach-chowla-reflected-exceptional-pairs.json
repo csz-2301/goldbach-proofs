@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-chowla-reflected-exceptional-pairs",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ k : ℕ, 1 ≤ k →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let typ := fun n : ℕ => 3 * k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n      (((Finset.Ioo 0 H).filter (fun n => ¬ typ n ∧ ¬ typ (H - n))).card : ℝ) ≤\n        C * (H : ℝ) / L ^ (1 - ε)",
+  "plain_statement": {
+    "zh": "对一切偶数（含素数阶乘）一致的 H-互素素数段反射例外对筛法上界",
+    "en": "Primorial-uniform sieve upper bound on reflected exceptional pairs over H-coprime prime intervals"
+  },
+  "brief": {
+    "zh": "待证。对给定 0<ε<1 与 k≥1，在排除 p∣H 的 B=⌊(1/2−ε/4)log L/log 2⌋ 个倍增素数段 P_j^(H)=(e^(λ_j), e^(2λ_j)]∩{p∤H} 中，记命中的段数不足 3k 为例外整数。证明对一切充分大偶数 H（含素数阶乘）一致，反射对 (n, H−n) 同时例外的个数至多 C H/(log H)^(1−ε)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 引理 4.1) 仅处理固定移位 n(n+1)；此处需在任意 H（尤其素数阶乘）上统一排除 p∣H，从而对每个 p∈A_S 保持精确局部密度 g(p)=2/p 且剔除的倒数和至多 L^(1−α)e^(−L^α)≪L^(−A)，再由筛法基本引理（维数 2，水平 D=H^(1/3)）对 O_k(B^(6k−2)) 个例外子集求和得 H·2^(−2B)B^(6k−2)≪H/L^(1−ε)。本题同时被 μ 与 λ 两个单点哥德巴赫–Chowla 目标直接复用（归约见 research/reference-proofs/GoldbachChowlaSplit.lean）。参考文献：Lichtman 引理 4.1 https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1 ；Friedlander–Iwaniec《Opera de Cribro》定理 6.9 https://doi.org/10.1090/coll/057 ；Helfgott–Radziwiłł (2021) https://arxiv.org/abs/2103.06853 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "For fixed 0<ε<1 and k≥1, define the H-coprime Lichtman prime intervals P_j^(H) = (exp(λ_j), exp(2λ_j)] ∩ {p ∤ H} for 0≤j<B=⌊(1/2−ε/4)log L/log 2⌋ with λ_j=2^j L^(ε/8), calling n exceptional if it hits fewer than 3k intervals. Prove uniformly for all sufficiently large even H (including primorials) that the number of reflected pairs (n, H−n) with both n and H−n exceptional is at most C H/(log H)^(1−ε). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Lemma 4.1) treats fixed shifts n(n+1) only; for arbitrary even H one excises p∣H (losing reciprocal mass ≤ L^(1−α)e^(−L^α)) so that 0≢H (mod p) preserves exact local sieve density g(p)=2/p uniformly over primorials, and applies the fundamental lemma of sieve theory (dimension 2, level D=H^(1/3)). Shared directly by both L-goldbach-binary-chowla-moebius and L-goldbach-binary-chowla-liouville (see research/reference-proofs/GoldbachChowlaSplit.lean). References: Lichtman Lemma 4.1 https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1 ; Friedlander–Iwaniec Opera de Cribro Thm. 6.9 https://doi.org/10.1090/coll/057 ; Helfgott–Radziwiłł (2021) https://arxiv.org/abs/2103.06853 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "lemma",
+  "imports": []
+}

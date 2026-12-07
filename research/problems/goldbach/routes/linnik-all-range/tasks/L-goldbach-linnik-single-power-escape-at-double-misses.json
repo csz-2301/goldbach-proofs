@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-single-power-escape-at-double-misses",
+  "statement": "by\n  classical\n  exact\n    let P := fun N d : ℕ => ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N = p+q+d\n    ∃ T : ℕ, ∀ N ≥ T, Even N → ¬ P N 2 → ¬ P N 4 →\n      let I := Finset.Icc 3 (max 3 (Nat.log 2 N / 2))\n      I.card ≤ 4 * (I.filter (fun e => P N (2^e))).card",
+  "plain_statement": {
+    "zh": "在移位 2 和 4 都失败的偶数上，至少四分之一的所选较大指数命中",
+    "en": "At every double miss for shifts 2 and 4, at least a quarter of the selected larger exponents hit"
+  },
+  "brief": {
+    "zh": "在固定的双漏点条件下，沿 3≤e≤max(3,⌊log₂N/2⌋) 统计真正的两个素数之和。可在这些中心上估计移位失败指示函数，而后控制最坏中心。主站的同时丰富性定理允许异常中心；此题专门检验这些中心。指数区间非空，故此下界补齐一幂端点。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Condition on failure at both initial shifts. Count true prime-pair hits for 3≤e≤max(3,floor(log₂N/2)). Study the shifted failure indicators at these centres and control the worst centre. The verified simultaneous-richness theorem allows exceptional centres. The exponent interval is nonempty, so this bound closes the one-power target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

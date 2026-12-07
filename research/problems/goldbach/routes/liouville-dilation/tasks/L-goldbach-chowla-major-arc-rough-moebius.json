@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-chowla-major-arc-rough-moebius",
+  "statement": "by\n  classical\n  exact ∀ A A₀ : ℝ, 0 < A → 0 < A₀ →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n    ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ (Real.log (H : ℝ)) ^ A₀ →\n    ∀ Q : ℕ, [NeZero Q] → Q ∣ q * H →\n    ∀ (χ : DirichletCharacter ℂ Q),\n    ∀ τ : ℝ, |τ| ≤ 2 * (Real.log (H : ℝ)) ^ (A + 25) →\n    ∀ U : ℕ, (H : ℝ) ^ ((1 : ℝ) / 200) ≤ (U : ℝ) → (U : ℝ) ≤ 2 * (H : ℝ) →\n      let z := Real.exp ((Real.log (H : ℝ)) ^ ((3 : ℝ) / 4))\n      ‖∑ m ∈ (Finset.Icc 1 U).filter (fun m => (m = 1 ∨ z < (m.minFac : ℝ)) ∧ Nat.Coprime m H),\n        ((ArithmeticFunction.moebius m : ℤ) : ℂ) * χ (m : ZMod Q) *\n          ((m : ℂ) ^ (Complex.I * (τ : ℂ)))‖ ≤\n        C * (U : ℝ) / (Real.log (H : ℝ)) ^ A",
+  "plain_statement": {
+    "zh": "宏模 Q∣qH 上的粗糙 Möbius 扭曲特征和任意对数幂消去（推广 LWW 命题 2.2）",
+    "en": "Arbitrary logarithmic power saving for rough-Möbius character sums to macroscopic moduli Q∣qH (extending LWW Prop. 2.2)"
+  },
+  "brief": {
+    "zh": "待证。对一切充分大偶数 H（含素数阶乘）、任意 1≤q≤(log H)^A₀、任意因子模 Q∣qH、任意模 Q 特征 χ、多项式频率 |τ|≤2(log H)^(A+25) 及尺度 U∈[H^(1/200), 2H]，在粗糙尺度 z=exp((log H)^(3/4)) 上证明 ‖∑_{m≤U, P⁻(m)>z, (m,H)=1} μ(m)χ(m)m^(iτ)‖ ≤ C U/(log H)^A。对标 Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, 命题 2.2) 仅对多对数小模 q≤(log x)^B 成立；此处将模数范围推进至宏模 Q∣qH（高达 H(log H)^A₀ 且对素数阶乘一致）。证明切入口：利用精确素因子恒等式 μ(m)R_z(m)=∑_{a∣m,P⁺(a)≤z} μ(m/a) 截断 a≤U^(1/2)（Rankin 技巧控尾）化为普通 μ(k)χ(k)k^(iτ) 和；调用生产已开放的 GRH 模块 grh_show_term（New.Main），经 Hadamard 三圆定理得 |1/L(σ+it,χ*)|≪(Q(|t|+2))^η，再显式估计素数阶乘上的非本原 Euler 因子 ∏_{p∣Q,p∤q*} |1−χ*(p)p^(−s)|^(−1) ≤ exp(O(L^(1/4)/log L))=H^(o(1))，最后平移截断 Perron 积分（高度 T=H^(1/1600)）即闭合。直接交付单点哥德巴赫–Chowla 主弧 Gram 对偶闭合所需的全部粗糙 Möbius/Liouville 点界输入。参考文献：Lü–Wang–Wu 命题 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ；Lichtman 第 8 节 https://arxiv.org/html/2611.28392v1#S8 ；Montgomery–Vaughan 定理 13.18 https://doi.org/10.1017/CBO9780511618314 ；Iwaniec (1974) 定理 2 https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "Prove arbitrary logarithmic power saving ‖∑_{m≤U, P⁻(m)>z, (m,H)=1} μ(m)χ(m)m^(iτ)‖ ≤ C U/(log H)^A at z=exp((log H)^(3/4)) uniformly over all large even H (including primorials), 1≤q≤(log H)^A₀, all divisor moduli Q∣qH, all Dirichlet characters χ (mod Q), polynomial twists |τ|≤2(log H)^(A+25), and U∈[H^(1/200), 2H]. Benchmark: Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, Proposition 2.2) covers only polylogarithmic moduli q≤(log x)^B; this extends the bound to macroscopic moduli Q∣qH up to H(log H)^A₀ uniformly over primorials. Strategy: apply the exact identity μ(m)R_z(m)=∑_{a∣m,P⁺(a)≤z} μ(m/a) with Rankin truncation a≤U^(1/2) to reduce to plain μ(k)χ(k)k^(iτ), import grh_show_term (New.Main) for GRH + Hadamard three-circles on 1/L(s,χ*), bound the imprimitive Euler factor on primorials by exp(O(L^(1/4)/log L))=H^(o(1)) on Re(s)=3/4, and shift truncated Perron at height T=H^(1/1600). Supplies the exact pointwise major-arc input for both typical reflected cancellation targets. References: Lü–Wang–Wu Prop. 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ; Lichtman Sec. 8 https://arxiv.org/html/2611.28392v1#S8 ; Montgomery–Vaughan Thm. 13.18 https://doi.org/10.1017/CBO9780511618314 ; Iwaniec (1974) Thm. 2 https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2610.20242v2#S2.Thmlemma2",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "imports": []
+}

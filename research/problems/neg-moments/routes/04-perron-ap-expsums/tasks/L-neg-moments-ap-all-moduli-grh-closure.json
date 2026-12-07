@@ -1,0 +1,29 @@
+{
+  "id": "L-neg-moments-ap-all-moduli-grh-closure",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Dirichlet GRH"
+  ],
+  "depends_on": [
+    "L-neg-moments-euler-divisor-weight-sq-and-r",
+    "L-neg-moments-dirichlet-guinand-weil-inequality",
+    "L-neg-moments-single-modulus-hybrid-moment"
+  ],
+  "imports": [
+    "Conjectures.NegMoments.EulerDivisorWeightSqAndR",
+    "Conjectures.NegMoments.DirichletGuinandWeilInequality",
+    "Conjectures.NegMoments.SingleModulusHybridMoment"
+  ],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/APTransition.lean",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∃ C K x0 : ℝ, 0 < C ∧ 0 < K ∧ Real.exp 2 ≤ x0 ∧ ∀ x : ℝ, x0 ≤ x → ∀ q a : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.sqrt x → Nat.Coprime a q → let bound : ℝ := min (1 + x / (q : ℝ)) (min (Real.sqrt x * Real.exp (C * Real.sqrt (Real.log x) / Real.log (Real.log x))) (Real.sqrt x * (Real.log x) ^ (5 / 4 : ℝ) * Real.exp (C * Real.log x / Real.log (2 * (q : ℝ))))); |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.moebius n : ℝ)| ≤ K * bound ∧ |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.liouville n : ℝ)| ≤ K * bound",
+  "plain_statement": {
+    "zh": "主目标（定理 1.5）· Dirichlet GRH 下全模数算术级数莫比乌斯/刘维尔和的统一谱界（含 q ≥ x^δ 的 √x (log x)^{5/4}）",
+    "en": "Target (Theorem 1.5) · Unified all-modulus arithmetic-progression bound for μ and λ under Dirichlet GRH (yielding O_δ(√x (log x)^{5/4}) for q ≥ x^δ)"
+  },
+  "brief": {
+    "zh": "核心主目标定理：超越 Halupczok–Suger (2013) 与 Ye (2014) 的任意模 AP 界，对全部合数模 q ≥ x^δ 给出无 log log q 损失的多项式对数误差 O_δ(√x (log x)^{5/4})，并在 log q ≍ X^γ (1/2<γ<1) 给出精确亚多项式过渡 √x exp(C X^{1−γ})。思路：用半整数平滑 Mellin 核 W_H(s) 按本原诱导导子 l∣q 分组，大导子 l≥√q 在 η=2/log q 上用 `L-neg-moments-single-modulus-hybrid-moment`，小导子 l<√q 的归一化权为 q^{-1/2+o(1)}，再由 `L-neg-moments-euler-divisor-weight-sq-and-r` 收敛求和。本陈述显式保留 RH / Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌下游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Flagship target (Theorem 1.5): surpasses Halupczok–Suger (2013) and Ye (2014), giving O_δ(√x (log x)^{5/4}) uniformly for all composite moduli q ≥ x^δ and a sharp transition √x exp(C X^{1−γ}) at log q ≍ X^γ. Attack: apply the half-integer Mellin kernel W_H(s) grouped by primitive conductor l ∣ q, bound l ≥ √q on η = 2/log q via `L-neg-moments-single-modulus-hybrid-moment`, absorb l < √q via its q^{-1/2+o(1)} mass, and sum over l ∣ q using `L-neg-moments-euler-divisor-weight-sq-and-r`. The frozen statement keeps RH / Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

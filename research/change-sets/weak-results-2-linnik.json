@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "fd33419e03def610484010776c3d8edcdedfb029",
+  "request_id": "weak-results-2-linnik-one-to-three",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "以外部四幂定理作比较，提出三个无条件弱化的哥德巴赫目标，并把每个目标接到可检验的同一目标素数相关估计。",
+    "en": "Starting from the external four-power benchmark, ask for three unconditional weakenings of binary Goldbach and identify a testable arithmetic input for each."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-linnik-three-unconditional",
+      "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1)",
+      "plain_statement": {
+        "zh": "每个充分大的偶数都是两个素数与恰好三个二的幂之和。",
+        "en": "Every sufficiently large even integer is a sum of two primes and exactly three powers of two."
+      },
+      "brief": {
+        "zh": "指数均为正整数，可以重复。把 0<m<N 的奇数按一个素数加一幂、一个素数加两幂分类。若两类分别超过三分之一、达到三分之二，反射 m↦N−m 后必有相遇点。外仓的四幂定理给出比较基准。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Exponents are positive and may repeat. Count odd m between 0 and N that are a prime plus one power or a prime plus two powers. The proposed thresholds exceed one third and reach two thirds respectively. Reflect the second set about N/2 to obtain a common point. The external four-power theorem is the benchmark. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#23-linnik-representations-with-powers-of-two",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-linnik-single-power-third-support",
+        "L-goldbach-linnik-double-power-two-thirds-support"
+      ],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-two-unconditional",
+      "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 2 → ℕ, N = p + q + ∑ i : Fin 2, 2 ^ (a i + 1)",
+      "plain_statement": {
+        "zh": "每个充分大的偶数都是两个素数与恰好两个二的幂之和。",
+        "en": "Every sufficiently large even integer is a sum of two primes and exactly two powers of two."
+      },
+      "brief": {
+        "zh": "两个指数为正，可以相等。3 整除 N 时，反射保持奇的三倍数，单幂支撑过半即够。其余 N 要估计该支撑与另一余类中反射支撑的实际交集。分别取两条估计的阈值后取最大值。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Both exponents are positive and may coincide. At multiples of three, reflection preserves the odd multiples of three, so a majority there suffices. For other N, bound the actual intersection with the reflected support in the complementary residue. Take the larger of the two thresholds. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-linnik-romanov-majority-mod-three",
+        "L-goldbach-linnik-romanov-reflection-off-three"
+      ],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-one-unconditional",
+      "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 1 → ℕ, N = p + q + ∑ i : Fin 1, 2 ^ (a i + 1)",
+      "plain_statement": {
+        "zh": "每个充分大的偶数都是两个素数与恰好一个二的幂之和。",
+        "en": "Every sufficiently large even integer is a sum of two primes and exactly one power of two."
+      },
+      "brief": {
+        "zh": "指数至少为 1。先试 2 和 4。两者都失败时，集合中还须有一个真实的较大指数命中。已有 central-hit 和 shared-exponent 是另外两条充分条件，前者限制素数位置，后者要求相邻目标共用指数。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "The exponent is at least one. First try shifts 2 and 4. When both fail, seek a successful larger exponent for the same N. The existing central-hit and shared-exponent tasks give two other sufficient conditions with extra restrictions on the prime pair or on an adjacent target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-linnik-single-power-escape-at-double-misses"
+      ],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-single-power-third-support",
+      "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N →\n      let U := (Finset.Ioo 0 N).filter Odd\n      U.card < 3 * (U.filter W).card",
+      "plain_statement": {
+        "zh": "一个素数加一幂的支撑超过奇数的三分之一",
+        "en": "One prime and one power cover more than one third of the odd integers below each large even cutoff"
+      },
+      "brief": {
+        "zh": "只数不同的奇数 m。目标相当于在全体整数上取得至少 1/6 的下密度。可按奇模数余类估计表示次数的头两个矩，处理同一 m 的多重表示。对子题给出的两幂支撑作反射后，每个大偶数得到三幂表示。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Count distinct odd integers. The target gives lower density at least 1/6 among all integers. Estimate the first two moments by residue class and account for multiple representations of the same integer. Combine with the two-power support estimate by reflection. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://doi.org/10.5281/zenodo.23539871",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-double-power-two-thirds-support",
+      "statement": "by\n  classical\n  exact\n    let V := fun m : ℕ => ∃ p a b : ℕ, p.Prime ∧ m = p + 2^(a+1) + 2^(b+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N →\n      let U := (Finset.Ioo 0 N).filter Odd\n      2 * U.card ≤ 3 * (U.filter V).card",
+      "plain_statement": {
+        "zh": "一个素数加两幂的支撑至少覆盖奇数的三分之二",
+        "en": "One prime and two powers cover at least two thirds of the odd integers below each large even cutoff"
+      },
+      "brief": {
+        "zh": "指数可重，按 m 去重。可从移位差 2ᵃ+2ᵇ−2ᶜ−2ᵈ 的同余重数控制未覆盖的 m。该比例与单幂子题合取给三幂，单独把这类支撑与自身反射还给四幂。已证的二幂临界尺度定理给正密度，尚需这个具体比例。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Allow repeated exponents and count each m once. Group collisions by the congruences of differences of two binary sums and bound the uncovered odd integers. Combining both support bounds gives three powers. Self-reflection already gives four. The verified critical-scale result supplies positive density with an unspecified constant. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#23-linnik-representations-with-powers-of-two",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-majority-mod-three",
+      "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      U.card < 2 * (U.filter W).card",
+      "plain_statement": {
+        "zh": "在奇的三倍数中证明单幂支撑严格过半",
+        "en": "Prove a strict Romanov majority among odd multiples of three"
+      },
+      "brief": {
+        "zh": "只在 3∣N 的偶截点考察 0<m<N。奇数 m≡0 mod 3 时，两种指数奇偶性都有可用的素数余类。分别估计表示重数再扣交叠。反射保持这一余类，过半即解出 3∣N 的二幂情形。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Use even cutoffs divisible by three. For m congruent to zero modulo three, each exponent parity has an admissible prime residue. Bound multiplicities within each parity and subtract the overlap. Reflection preserves this class and a strict majority handles all these targets. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2605.17825v2#S4.SS2",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-reflection-off-three",
+      "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → ¬ 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      let A := U.filter W\n      A.card ≤ 10 * (A.filter (fun m => W (N-m))).card",
+      "plain_statement": {
+        "zh": "对非三倍偶数，反射后保留至少十分之一的单幂支撑",
+        "en": "At even targets outside 0 modulo three, retain at least a tenth of the Romanov support under reflection"
+      },
+      "brief": {
+        "zh": "分母只数 m≡0 mod 3 的真实单幂支撑，分子还要求 N−m 在余类 N mod 3 中同样有表示。可按指数模 2 及两个素数的模三类展开联合矩。m=9 是分母中的固定点，因此这个统一比例给出二幂表示。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "The denominator counts actual supported odd multiples of three. The numerator also requires a representation for N−m in the class of N modulo three. Expand the joint moment by exponent parity and the two prime residues. The fixed element 9=7+2 ensures a nonempty denominator for large N. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-adjacent-binary-exception-count",
+      "statement": "by\n  classical\n  exact\n    let bad := fun m : ℕ => ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ m = p+q\n    ∃ T : ℕ, ∀ X ≥ T,\n      let A := (Finset.Ico X (2*X)).filter (fun m => Even m ∧ bad m ∧ bad (m+2))\n      A.card ^ 9 ≤ X",
+      "plain_statement": {
+        "zh": "把相邻两个二元哥德巴赫漏点的起点数压到 X 的九次根",
+        "en": "Bound adjacent pairs of binary Goldbach failures by the ninth root of X in each dyadic block"
+      },
+      "brief": {
+        "zh": "对真实漏点指示函数在差 2 处取乘积。投影到第一个点只能给出任意 θ>29/225 的 O(X^θ) 界。尝试在共享小素数的条件下分别估计两个负偏差同时发生的频率。令 N=m+4，便定位了移位 2、4 都失败的硬目标；数量界仍允许单个例外。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Use the product of the two true failure indicators at difference two. Projection onto the first coordinate gives O(X^θ) for θ>29/225 from the external dyadic theorem. Estimate simultaneous deficits while retaining the shared small-prime conditions. With N=m+4 these are the targets missed by shifts 2 and 4. A count alone can leave a single target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#21-textbook-form-exceptional-set-dyadic-exceptional-set-and-additive-energy-at-exponent-29225",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-single-power-escape-at-double-misses",
+      "statement": "by\n  classical\n  exact\n    let P := fun N d : ℕ => ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ N = p+q+d\n    ∃ T : ℕ, ∀ N ≥ T, Even N → ¬ P N 2 → ¬ P N 4 →\n      let I := Finset.Icc 3 (max 3 (Nat.log 2 N / 2))\n      I.card ≤ 4 * (I.filter (fun e => P N (2^e))).card",
+      "plain_statement": {
+        "zh": "在移位 2 和 4 都失败的偶数上，至少四分之一的所选较大指数命中",
+        "en": "At every double miss for shifts 2 and 4, at least a quarter of the selected larger exponents hit"
+      },
+      "brief": {
+        "zh": "在固定的双漏点条件下，沿 3≤e≤max(3,⌊log₂N/2⌋) 统计真正的两个素数之和。可在这些中心上估计移位失败指示函数，而后控制最坏中心。主站的同时丰富性定理允许异常中心；此题专门检验这些中心。指数区间非空，故此下界补齐一幂端点。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+        "en": "Condition on failure at both initial shifts. Count true prime-pair hits for 3≤e≤max(3,floor(log₂N/2)). Study the shifted failure indicators at these centres and control the worst centre. The verified simultaneous-richness theorem allows exceptional centres. The exponent interval is nonempty, so this bound closes the one-power target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-single-power-third-support",
+        "L-goldbach-linnik-double-power-two-thirds-support"
+      ],
+      "output": "L-goldbach-linnik-three-unconditional",
+      "explanation": {
+        "zh": "同一奇数全集中的 1/3 严格下界与 2/3 闭下界保证反射相遇。组合证明随 PR 交付。",
+        "en": "The strict one-third and closed two-thirds bounds on one odd universe force an intersection after reflection. The PR includes the proof."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-romanov-majority-mod-three",
+        "L-goldbach-linnik-romanov-reflection-off-three"
+      ],
+      "output": "L-goldbach-linnik-two-unconditional",
+      "explanation": {
+        "zh": "以 3∣N 分情形，前者反射后有交点，后者由 9=7+2 给非空分母。",
+        "en": "Split by divisibility by three. Reflection gives a common element in the first case. The support in the second contains 9=7+2."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-single-power-escape-at-double-misses"
+      ],
+      "output": "L-goldbach-linnik-one-unconditional",
+      "explanation": {
+        "zh": "先试两个固定移位，再从非空指数区间的四分之一提取一个见证。",
+        "en": "Try the two fixed shifts and then extract a witness from the quarter bound on a nonempty interval."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-adjacent-binary-exception-count"
+      ],
+      "output": "L-goldbach-linnik-one-unconditional",
+      "explanation": {
+        "zh": "m=N−4 将难目标单射到相邻漏点对。计数给其规模，还需要逐目标命中。",
+        "en": "The injection m=N−4 counts the remaining difficult centres. Each such centre still needs a hit."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-binary-shift-central-hit"
+      ],
+      "output": "L-goldbach-linnik-one-unconditional",
+      "explanation": {
+        "zh": "丢掉中央窗和幂的上界。",
+        "en": "Forget the central window and the upper bound on the shift."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-binary-shift-shared-exponent"
+      ],
+      "output": "L-goldbach-linnik-one-unconditional",
+      "explanation": {
+        "zh": "提取同一指数在第一个偶数上的素数对。",
+        "en": "Extract the pair at the first of the two adjacent targets."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-three-unconditional",
+        "L-goldbach-linnik-two-unconditional",
+        "L-goldbach-linnik-one-unconditional"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "各题在减去非零移位后得到素数对。要证原目标，还须恢复零移位的逐点正性，并覆盖有限首段。",
+        "en": "These targets find prime pairs after positive shifts. The binary endpoint also needs pointwise positivity at zero shift and the finite initial range."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "三、二、一幂的渐近题采用正指数，允许重复。三幂比较两类奇数支撑。二幂按模三研究反射交集。一幂先定位移位 2、4 同时失败的中心，再控制这些中心的其他指数。",
+    "en": "The asymptotic three-, two- and one-power tasks use positive exponents with repetitions allowed. Compare two odd supports for three powers, study reflected intersections modulo three for two powers, and test other exponents at double misses of shifts 2 and 4 for one power."
+  }
+}

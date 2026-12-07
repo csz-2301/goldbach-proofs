@@ -1,0 +1,11 @@
+{
+  "id": "blue-sieve",
+  "title": {
+    "zh": "蓝队 · 加权筛与半素数扣除",
+    "en": "Blue · Weighted sieves and semiprime subtraction"
+  },
+  "description": {
+    "zh": "给出同一组 Richert 权的下界和两个半素数区段的上界，并研究逐窗的粗筛二几乎素数。",
+    "en": "Bound one Richert sum from below. Cap its semiprime contribution in two ranges. Study rough two-almost-primes in each window."
+  }
+}

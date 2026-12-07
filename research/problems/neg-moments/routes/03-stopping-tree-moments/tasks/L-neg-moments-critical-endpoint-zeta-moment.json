@@ -1,0 +1,31 @@
+{
+  "id": "L-neg-moments-critical-endpoint-zeta-moment",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "RH"
+  ],
+  "depends_on": [
+    "L-neg-moments-fejer-fourier-hybrid-identity",
+    "L-neg-moments-zeta-guinand-weil-inequality",
+    "L-neg-moments-halving-tree-tilted-hoeffding",
+    "L-neg-moments-short-window-stopping-algebra"
+  ],
+  "imports": [
+    "Conjectures.NegMoments.FejerFourierHybridIdentity",
+    "Conjectures.NegMoments.ZetaGuinandWeilInequality",
+    "Conjectures.NegMoments.HalvingTreeTiltedHoeffding",
+    "Conjectures.NegMoments.ShortWindowStoppingAlgebra"
+  ],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in RiemannHypothesis → ∀ c : ℝ, 0 < c → ∃ c1 c2 T0 : ℝ, 0 < c1 ∧ 0 < c2 ∧ 10 ≤ T0 ∧ ∀ T η : ℝ, T0 ≤ T → c / Real.log T ≤ η → η ≤ 1 / 4 → c1 * η ^ (-(1 / 4 : ℝ)) ≤ (∫ t in Set.Icc T (2 * T), ‖riemannZeta ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ^ (-(1 : ℝ))) / T ∧ (∫ t in Set.Icc T (2 * T), ‖riemannZeta ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ^ (-(1 : ℝ))) / T ≤ c2 * η ^ (-(1 / 4 : ℝ))",
+  "plain_statement": {
+    "zh": "主目标（定理 1.1(i)）· RH 下 ζ 临界端点负一阶矩精确阶 I_{-1/2}(η, T) ≍_c η^{-1/4}",
+    "en": "Target (Theorem 1.1(i)) · Sharp critical-endpoint negative moment I_{-1/2}(η, T) ≍_c η^{-1/4} under RH"
+  },
+  "brief": {
+    "zh": "核心主目标定理：补全 Bui–Florea–Heycock (2026) Theorem 1.2 在临界端点 k = 1/2 处缺失的精确量级（此前仅达 0 < k < 1/2 或更大偏移）。上界：用二分停止树 L_i = 2D/2^i、截断指数 Taylor 权 |P_i|²、`L-neg-moments-halving-tree-tilted-hoeffding`、`L-neg-moments-fejer-fourier-hybrid-identity` (q=1) 与 `L-neg-moments-zeta-guinand-weil-inequality`；下界：将 ζ(s)^{-1/2} 与短狄利克雷多项式配对并结合水平单调性。本陈述显式保留 RH / Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌下游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Flagship target (Theorem 1.1(i)): establishes the sharp order I_{-1/2}(η, T) ≍_c η^{-1/4} at the critical endpoint k = 1/2 down to η = c / log T, resolving the endpoint left open by Bui–Florea–Heycock (2026, Theorem 1.2). Attack: upper bound via the halving stopping tree with |P_i|² weights, `L-neg-moments-halving-tree-tilted-hoeffding`, `L-neg-moments-fejer-fourier-hybrid-identity`, and `L-neg-moments-zeta-guinand-weil-inequality`; lower bound via short Dirichlet-polynomial pairing. The frozen statement keeps RH / Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "problem": "odd-perfect",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-odd-perfect-finiteness",
+  "parent": {
+    "id": "L-odd-perfect-finiteness",
+    "statement_sha256": "a2d7d492d63d0ebf8ab2f71c2e5a22a4cb69d2fe02f0ae69628d2c95aadad340"
+  },
+  "motivation": {
+    "zh": "蓝队终点 · 证明奇完全数集合有限。\n奇完全数的真因子严格亏。已知候选支撑的根基 R 后，每个仍可能成立的分支必须在某个 p 上满足 a+1<log(2R)/log p，可提前展开对应的真实 σ 因子链。有限性还需要独立控制支撑数。\n最小素因子为 5 的真实奇完全数满足逆 Euler 乘积小于 1/2，故形成一个同类首次越界的前缀。对固定 k，前缀的最大候选素数受 F_k(1.6) 控制，可提前分支检查。超出该前缀的剩余支撑和支撑数仍需另证。\n若有无穷多个真奇完全数沿 2,2,1 分支，三个高位素数的对数总量必须小于 (7/12)log(2n)，其余素因子须供给原估计允许集中在高位的差额。其他指数型和短阶覆盖仍各有待证输入。",
+    "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite.\nEvery proper divisor of a perfect number is deficient. With a candidate support of radical R, some source must have a+1<log(2R)/log p. Use this range to expand its actual σ factors. Finiteness still needs a bound on the support size.\nAn odd perfect number with least prime 5 has inverse Euler product below 1/2. Its first crossing fits the same prefix conditions. For fixed k this reduces the largest prime to check in the prefix. The remaining support and the uniform support count still require bounds.\nFor an infinite family in the 2,2,1 branch, the three top log-primes must sum to less than (7/12)log(2n). The rest of the factor chain must supply the corresponding mass. The other exponent profiles and short-order coverage still need bounds."
+  },
+  "tasks": [
+    {
+      "id": "L-odd-perfect-blue-primitive-component-radical",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    ∀ n : ℕ, 0 < n → 2 * n ≤ sigma n →\n      (∀ d : ℕ, d ∣ n → d < n → sigma d < 2 * d) →\n      ∃ p ∈ n.primeFactors, p ^ (n.factorization p + 1) < 2 * (∏ q ∈ n.primeFactors, q)",
+      "plain_statement": {
+        "zh": "蓝队 · 本原非亏数必有一个素数幂小于其余不同素因子乘积的两倍",
+        "en": "Blue · A primitive non-deficient number has a component below twice the product of its other primes"
+      },
+      "brief": {
+        "zh": "设 n 的每个真因子均为亏数。证明至少一个 p^a∥n 满足 p^(a+1)<2 rad(n)。从 H=∏ p/(p−1) 的精确有理差 H−2 入手，控制其很小的情形。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Assume every proper divisor of n is deficient. Prove p^(a+1)<2 rad(n) for at least one component p^a of n. Start with the exact rational difference H−2 for H=∏ p/(p−1), and control the case where it is small. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2005.12115v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-blue-five-start-radical-prefix",
+      "statement": "by\n  classical\n  exact\n    let product := fun A : Finset ℕ => ∏ p ∈ A, (1 - (1 : ℚ) / p)\n    ∀ (A : Finset ℕ) (hne : A.Nonempty),\n      5 ∈ A → (∀ p ∈ A, 5 ≤ p ∧ p.Prime) →\n      product A ≤ 1 / 2 → (1 : ℚ) / 2 < product (A.erase (A.max' hne)) →\n      (∏ p ∈ A, (p : ℚ)) ≤ (8/5 : ℚ) ^ (2 ^ A.card) - (8/5 : ℚ) ^ (2 ^ (A.card - 1))",
+      "plain_statement": {
+        "zh": "蓝队 · 从 5 起步的首个丰度阈值前缀改进根基界",
+        "en": "Blue · Improve the radical bound for the first abundancy crossing that starts at five"
+      },
+      "brief": {
+        "zh": "令 A 为递增奇素数前缀，最小值 5。要求 ∏(1−1/p) 首次降至 1/2 或以下。证明 ∏p≤F_k(8/5)，其中 F_k(t)=t^(2^k)−t^(2^(k−1))、k=|A|。先按第二个素数展开有理差，再利用后续各项必须为奇素数，改进 Stone 的尾端递推。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let A be an increasing prefix of odd primes starting at 5. Its product of (1−1/p) first reaches 1/2 or below. Prove that ∏p≤F_k(8/5), where F_k(t)=t^(2^k)−t^(2^(k−1)) and k=|A|. Split by the second prime and use the odd-prime condition in the tail recurrence. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://math.colgate.edu/~integers/y114/y114.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-red-b-euler-top-three-product",
+      "statement": "by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      (a * b * c)^12 < (2*n)^7",
+      "plain_statement": {
+        "zh": "红队 B · 欧拉素数最大时三个最大分量的因子链乘积预算",
+        "en": "Red Team B · A factor-chain product budget when the Euler prime is the largest"
+      },
+      "brief": {
+        "zh": "设 a<b<c 是真实奇完全数 n 的三个最大素因子，指数依次为 2,2,1。证明 (abc)^12<(2n)^7。逐一使用 a、c 是否进入 σ(b²) 和 b 是否进入 c+1 的赋值信息。重点处理旧论证仍只得到 3/5 的重叠分支。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let a<b<c be the three largest primes of an odd perfect n, with exponents 2,2,1. Prove (abc)^12<(2n)^7. Track the valuations from σ(b²) at a and c and from c+1 at b. Focus on the overlaps for which the current bound has exponent 3/5. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1908.09420v3",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "red-escape",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-blue-primitive-component-radical"
+      ],
+      "output": "L-odd-perfect-finiteness",
+      "explanation": {
+        "zh": "奇完全数的真因子严格亏。已知候选支撑的根基 R 后，每个仍可能成立的分支必须在某个 p 上满足 a+1<log(2R)/log p，可提前展开对应的真实 σ 因子链。有限性还需要独立控制支撑数。",
+        "en": "Every proper divisor of a perfect number is deficient. With a candidate support of radical R, some source must have a+1<log(2R)/log p. Use this range to expand its actual σ factors. Finiteness still needs a bound on the support size."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-blue-five-start-radical-prefix"
+      ],
+      "output": "L-odd-perfect-finiteness",
+      "explanation": {
+        "zh": "最小素因子为 5 的真实奇完全数满足逆 Euler 乘积小于 1/2，故形成一个同类首次越界的前缀。对固定 k，前缀的最大候选素数受 F_k(1.6) 控制，可提前分支检查。超出该前缀的剩余支撑和支撑数仍需另证。",
+        "en": "An odd perfect number with least prime 5 has inverse Euler product below 1/2. Its first crossing fits the same prefix conditions. For fixed k this reduces the largest prime to check in the prefix. The remaining support and the uniform support count still require bounds."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-red-b-euler-top-three-product"
+      ],
+      "output": "L-odd-perfect-finiteness",
+      "explanation": {
+        "zh": "若有无穷多个真奇完全数沿 2,2,1 分支，三个高位素数的对数总量必须小于 (7/12)log(2n)，其余素因子须供给原估计允许集中在高位的差额。其他指数型和短阶覆盖仍各有待证输入。",
+        "en": "For an infinite family in the 2,2,1 branch, the three top log-primes must sum to less than (7/12)log(2n). The rest of the factor chain must supply the corresponding mass. The other exponent profiles and short-order coverage still need bounds."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "奇完全数的真因子严格亏。已知候选支撑的根基 R 后，每个仍可能成立的分支必须在某个 p 上满足 a+1<log(2R)/log p，可提前展开对应的真实 σ 因子链。有限性还需要独立控制支撑数。\n最小素因子为 5 的真实奇完全数满足逆 Euler 乘积小于 1/2，故形成一个同类首次越界的前缀。对固定 k，前缀的最大候选素数受 F_k(1.6) 控制，可提前分支检查。超出该前缀的剩余支撑和支撑数仍需另证。\n若有无穷多个真奇完全数沿 2,2,1 分支，三个高位素数的对数总量必须小于 (7/12)log(2n)，其余素因子须供给原估计允许集中在高位的差额。其他指数型和短阶覆盖仍各有待证输入。",
+    "en": "Every proper divisor of a perfect number is deficient. With a candidate support of radical R, some source must have a+1<log(2R)/log p. Use this range to expand its actual σ factors. Finiteness still needs a bound on the support size.\nAn odd perfect number with least prime 5 has inverse Euler product below 1/2. Its first crossing fits the same prefix conditions. For fixed k this reduces the largest prime to check in the prefix. The remaining support and the uniform support count still require bounds.\nFor an infinite family in the 2,2,1 branch, the three top log-primes must sum to less than (7/12)log(2n). The rest of the factor chain must supply the corresponding mass. The other exponent profiles and short-order coverage still need bounds."
+  }
+}

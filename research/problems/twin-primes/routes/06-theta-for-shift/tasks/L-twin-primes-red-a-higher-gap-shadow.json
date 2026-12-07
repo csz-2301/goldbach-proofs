@@ -1,0 +1,23 @@
+{
+  "id": "L-twin-primes-red-a-higher-gap-shadow",
+  "statement": "by\n  classical\n  exact\n    let w := fun n : ℕ => if 3<n ∧ Nat.Prime n then Real.log (n : ℝ) else 0\n    let E := fun (t θ : ℝ) (n : ℕ) => Complex.exp\n      (((t*Real.log (n : ℝ) + 2*Real.pi*θ*n : ℝ) : ℂ)*Complex.I)\n    ∃ b : ℕ → ℝ,\n      (∀ n, 0≤b n ∧ b n≤2*w n ∧ b n*b (n+2)=0) ∧\n      ∀ A : ℕ, ∃ C : ℝ, 0<C ∧ ∃ X₀ : ℕ, 4≤X₀ ∧ ∀ X≥X₀,\n        ∀ l u q a : ℕ, l≤u → u≤X → 0<q → q≤X → a<q →\n        ∀ t θ : ℝ, |t|≤(X : ℝ)^A → 0≤θ → θ≤1 →\n          let W := (Finset.Ioc l u).filter (fun n => n%q=a)\n          ‖∑ n ∈ W, ((b n-w n : ℝ) : ℂ)*E t θ n‖ ≤\n            C*Real.sqrt (X : ℝ)*Real.log ((X : ℝ)+2) ∧\n          (∀ T : Finset ℕ, 0 ∈ T → 3 ≤ T.card →\n            (T.card : ℝ)^2 ≤ Real.log (Real.log ((X : ℝ)+16)) →\n            (∀ h ∈ T, ∀ k ∈ T, h+2 ≠ k) →\n            ‖∑ n ∈ W.filter (fun n => ∀ h ∈ T, n+h ≤ X),\n              (((∏ h ∈ T, b (n+h)) - (∏ h ∈ T, w (n+h)) : ℝ) : ℂ) * E t θ n‖ ≤\n              C*(8*(T.card : ℝ))^T.card*Real.sqrt (X : ℝ)*(Real.log ((X : ℝ)+2))^T.card) ∧\n          ∀ h : ℕ, 0<h → h≠2 →\n            ‖∑ n ∈ W.filter (fun n => n+h≤X),\n              ((b n*b (n+h)-w n*w (n+h) : ℝ) : ℂ)*E t θ n‖ ≤\n                C*Real.sqrt (X : ℝ)*(Real.log ((X : ℝ)+2))^2",
+  "plain_statement": {
+    "zh": "红队 A · 一组替代素数权同时保留增长阶的无差二点型",
+    "en": "Red A · Match higher correlations on patterns that avoid gap two"
+  },
+  "brief": {
+    "zh": "原定理同时匹配一点及所有非二差的两点测试。删去新增测试即可恢复。现在同一个 b 还需在 k²≤log log(X+16) 的每个无差二偏移集合上匹配 k 点相关，含相同相位与进程窗。每个反向染色变量可影响 O(k) 个平移；控制乘积的 2^k 放大，并同时支付所有点型及相位网格。若成立，有限阶边缘乃至这段增长阶都容许 b(n)b(n+2)=0，指定 Θ 差二能量还需要直接观测。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Dropping the higher tests recovers the verified one- and two-point theorem. One b must match each k-point pattern avoiding gap two for k²≤log log(X+16), with the original windows and phases. A paired sign can alter O(k) translates. Account for product growth and all pattern and phase grids simultaneously. A witness would preserve these tests while erasing gap two, a concrete limit on prescribed theta-energy deductions. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/TwinPrimes/RedAGapTwoPairShadow.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-twin-primes-red-a-gap-two-pair-shadow"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.TwinPrimes.RedAGapTwoPairShadow"
+  ]
+}

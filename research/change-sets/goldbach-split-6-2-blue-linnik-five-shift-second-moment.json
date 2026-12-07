@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-linnik-five-shift-second-moment",
+  "parent": {
+    "id": "L-goldbach-red-team-b-linnik-five-shift-profile",
+    "statement_sha256": "7ee4405924ad479e9e9c2825f6d91d3e3bc3f48419fe667c682d0b79595335d1"
+  },
+  "motivation": {
+    "zh": "蓝队 · 给五个互异短二幂移位的奇异因子二阶矩作统一上界",
+    "en": "Blue · Bound the singular factor second moment over five distinct short powers of two"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-linnik-five-shift-second-moment",
+      "statement": "by\n  classical\n  exact\n    let localFactor := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := Nat.log 2 N / 20\n      let D := (((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, (2 : ℕ)^j)).filter\n        (fun d => d < N)\n      (∑ d ∈ D, (localFactor (N-d))^2) ≤ C*(D.card : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 给五个互异短二幂移位的奇异因子二阶矩作统一上界",
+        "en": "Blue · Bound the singular factor second moment over five distinct short powers of two"
+      },
+      "brief": {
+        "zh": "待证。令 L=⌊log₂N/20⌋，取五个互异指数生成的位移集 D。对每个充分大偶数 N，要求 ∑_{d∈D}D_odd(N−d)²≤C|D|，其中 D_odd(m)=∏_{ℓ∣m, ℓ>2}(ℓ−1)/(ℓ−2)，ℓ 为素数。展开平方为平方自由除数和。用 2 的乘法阶计数短移位落入固定余类的频数，并单列超过指数窗长度的阶。 经典逐点奇异因子上界接到同一组位移只能给 |D|(log log N)²。要求去掉两次对数。Li–Liu 引理 3.1 的 Romanov 权求和作用于两组二幂的差，这里需要固定 N 的平移中心。代入二元上界筛可得 ∑R(N−d)²≪N²|D|。同窗一阶矩达标后，Cauchy 给出正比例好位移。回到未移位 N 仍需逐点输入。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix L=floor(log₂N/20). Use the set D of five-power shifts with distinct exponents. Bound the mean square of the odd-prime singular factor of N−d uniformly in N. Expand the square over squarefree divisors. Count congruences by the multiplicative order of 2, with a separate estimate for orders larger than L. The pointwise singular factor bound gives a mean square of order (log log N)² on these shifts. Seek a bounded mean square. Li and Liu, Lemma 3.1, average differences of power sums. Here the center is a prescribed N. The upper bound sieve converts the new estimate to ∑R(N−d)²≪N²|D|. With the first moment, Cauchy gives a positive proportion of good shifts. The original target still needs a pointwise input. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S3",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "linnik-all-range",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-linnik-five-shift-second-moment"
+      ],
+      "output": "L-goldbach-red-team-b-linnik-five-shift-profile",
+      "explanation": {
+        "zh": "经典逐点奇异因子上界接到同一组位移只能给 |D|(log log N)²。要求去掉两次对数。Li–Liu 引理 3.1 的 Romanov 权求和作用于两组二幂的差，这里需要固定 N 的平移中心。代入二元上界筛可得 ∑R(N−d)²≪N²|D|。同窗一阶矩达标后，Cauchy 给出正比例好位移。回到未移位 N 仍需逐点输入。",
+        "en": "The pointwise singular factor bound gives a mean square of order (log log N)² on these shifts. Seek a bounded mean square. Li and Liu, Lemma 3.1, average differences of power sums. Here the center is a prescribed N. The upper bound sieve converts the new estimate to ∑R(N−d)²≪N²|D|. With the first moment, Cauchy gives a positive proportion of good shifts. The original target still needs a pointwise input."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "经典逐点奇异因子上界接到同一组位移只能给 |D|(log log N)²。要求去掉两次对数。Li–Liu 引理 3.1 的 Romanov 权求和作用于两组二幂的差，这里需要固定 N 的平移中心。代入二元上界筛可得 ∑R(N−d)²≪N²|D|。同窗一阶矩达标后，Cauchy 给出正比例好位移。回到未移位 N 仍需逐点输入。",
+    "en": "The pointwise singular factor bound gives a mean square of order (log log N)² on these shifts. Seek a bounded mean square. Li and Liu, Lemma 3.1, average differences of power sums. Here the center is a prescribed N. The upper bound sieve converts the new estimate to ∑R(N−d)²≪N²|D|. With the first moment, Cauchy gives a positive proportion of good shifts. The original target still needs a pointwise input."
+  }
+}

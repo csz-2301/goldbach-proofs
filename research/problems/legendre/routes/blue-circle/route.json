@@ -1,0 +1,11 @@
+{
+  "id": "blue-circle",
+  "title": {
+    "zh": "蓝队 · 圆法与窗口相位",
+    "en": "Blue · Circle method and window phase"
+  },
+  "description": {
+    "zh": "保留平方起点的相位。主弧提供正项，带符号的余弧亏损须留出严格余量。",
+    "en": "Keep the phase at the square start. A positive central contribution must exceed the signed loss off the central arc."
+  }
+}

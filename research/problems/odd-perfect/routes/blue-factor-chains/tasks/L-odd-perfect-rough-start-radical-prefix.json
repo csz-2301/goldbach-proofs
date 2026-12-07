@@ -1,0 +1,23 @@
+{
+  "id": "L-odd-perfect-rough-start-radical-prefix",
+  "statement": "by\n  classical\n  exact\n    let product := fun A : Finset ℕ => ∏ p ∈ A, (1 - (1 : ℚ) / p)\n    ∀ (A : Finset ℕ) (hne : A.Nonempty),\n      (∀ p ∈ A, 5 ≤ p ∧ p.Prime) →\n      product A ≤ 1 / 2 → (1 : ℚ) / 2 < product (A.erase (A.max' hne)) →\n      (∏ p ∈ A, (p : ℚ)) ≤ (if 5 ∈ A then (8/5 : ℚ) else 3/2) ^ (2 ^ A.card) - (if 5 ∈ A then (8/5 : ℚ) else 3/2) ^ (2 ^ (A.card - 1))",
+  "plain_statement": {
+    "zh": "蓝队 · 控制首个素数可变的根基前缀",
+    "en": "Blue · Bound the radical prefix with a variable least prime"
+  },
+  "brief": {
+    "zh": "Stone 定理 1 的首次跨越乘积界及已证首素数 5 的分支给比较基准。保留起于 5 的 Fₖ(8/5)，在最小素数至少 7 的全部前缀上要求 Fₖ(3/2)，其中 Fₖ(t)=t^(2^k)−t^(2^(k−1))。把最小素数置回 5 即恢复验收结果。其证明固定了第一项；新分支要同时控制可变的首素数与尾端长度，可尝试用首段的 Euler 乘积缺额优化 Stone 的递推。奇完全数的丰度要求前缀跨越 1/2，这个输入界住跨越时的根基。尚缺后续支撑大小上界。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use Stone, Theorem 1, on first-crossing products and the accepted result for least prime five. Retain Fₖ(8/5) there and require Fₖ(3/2) for every prefix starting at seven or above, where Fₖ(t)=t^(2^k)−t^(2^(k−1)). Specializing to five recovers the accepted theorem. Its proof fixes the first factor. Control the moving first prime and the remaining length together in Stone’s recursion. An odd perfect number must cross the half-product threshold. This bounds its radical at that crossing. Later support still needs a bound. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/OddPerfect/BlueFiveStartRadicalPrefix.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-odd-perfect-blue-five-start-radical-prefix"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.OddPerfect.BlueFiveStartRadicalPrefix"
+  ]
+}

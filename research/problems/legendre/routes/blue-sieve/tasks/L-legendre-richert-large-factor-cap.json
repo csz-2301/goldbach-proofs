@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-richert-large-factor-cap",
+  "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ n < q ^ 2),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ (7 / 8 : ℝ) * n / Real.log n",
+  "plain_statement": {
+    "zh": "扣除较小因子超过 √n 的半素数正权",
+    "en": "Cap positive semiprime weight from smaller factors above √n"
+  },
+  "brief": {
+    "zh": "每个半素数 qr 在平方窗中满足 q≤n<r。以 log q/log √(n²+2n) 加权，目标上界为 (7 / 8)n/log n。靠近 q≈n 时商窗口只有常数长度。试把双素数计数换到曲线 qr≈n² 的近邻，避免逐个 q 要求有商素数。与另一段及 Richert 下界合并，净余量为 n/(12 log n)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Each semiprime qr in the window has q≤n<r. Weight it by log q/log √(n²+2n). The cap is (7 / 8)n/log n. Near q≈n the quotient interval has bounded length. Count prime pairs near the curve qr≈n² instead of estimating each q separately. Use both caps with the Richert floor to leave n/(12 log n). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

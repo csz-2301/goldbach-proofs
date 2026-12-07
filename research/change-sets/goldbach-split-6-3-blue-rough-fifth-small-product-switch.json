@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5dbf745a6b43b4a1e58e435ae67220d4b93ce790",
+  "request_id": "goldbach-split-6-3-blue-rough-fifth-small-product-switch",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-triples",
+    "statement_sha256": "5d0003ab1be1d3345a0810a69f3645b4e85b42226bf36e85d06a495577db3c46"
+  },
+  "motivation": {
+    "zh": "蓝队 · 估计中央五次根筛的小乘积三因子切换余项",
+    "en": "Blue · Bound the small-product triple-factor switch in the central fifth-root sieve"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-rough-fifth-small-product-switch",
+      "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p : ℝ)-1)^2 else 1\n    let D := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.Icc 2 N).filter Nat.Prime\n      let B := (P.product (P.product P)).filter (fun i =>\n        let u := i.1\n        let v := i.2.1\n        let w := i.2.2\n        let a := u*v\n        u < v ∧ v < w ∧ N < u^5 ∧ u^4 ≤ N ∧\n          a^12 ≤ N^5 ∧ a.Coprime N ∧ N < 3*a*w ∧ 3*a*w < 2*N)\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ i ∈ B,\n        let a := i.1*i.2.1\n        let p := N-a*i.2.2\n        (if p.Prime then (1 : ℝ) else 0) - 2*C₂*D (a*N)/Real.log p)\n          ≤ ε*(C.card : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 估计中央五次根筛的小乘积三因子切换余项",
+        "en": "Blue · Bound the small-product triple-factor switch in the central fifth-root sieve"
+      },
+      "brief": {
+        "zh": "沿用真实的中央反射素数和 u<v<w 三素数。取 u>N^(1/5)、u≤N^(1/4)、a=uv≤N^(5/12) 和 (a,N)=1。减去同一局部模型后，要求本盒余项至多 εM。按 a 集中估计 w 与 N−aw，把允许水平送到较长的 w 窗口。 同窗的标准二线性形式上筛给带乘常数的局部主项。新界以系数 1 付给此盒。a≤N^(5/12) 使 w 在至少 N^(7/12)/3 的尺度。与 #7989 的 a>N^(5/12) 盒互补，两项可在同一截断按任意小的共同预算相加。评价这两项主项和其余盒后，才能判断是否满足全窗 3M/10。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep the central reflection and the three distinct primes u<v<w. Use the early box with a=uv≤N^(5/12). Bound the upper error after subtracting the same local model by εM. Group by a and use the longer interval for w. The standard upper sieve for the two linear forms gives a multiplier on the local density. The new estimate charges this box at coefficient one. Its w scale is at least N^(7/12)/3. Combine it with the disjoint larger-product box from #7989. The full 3M/10 budget still needs the main terms and remaining boxes. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2207.09452v6#S5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-mass",
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-rough-fifth-small-product-switch"
+      ],
+      "output": "L-goldbach-rough-fifth-triples",
+      "explanation": {
+        "zh": "同窗的标准二线性形式上筛给带乘常数的局部主项。新界以系数 1 付给此盒。a≤N^(5/12) 使 w 在至少 N^(7/12)/3 的尺度。与 #7989 的 a>N^(5/12) 盒互补，两项可在同一截断按任意小的共同预算相加。评价这两项主项和其余盒后，才能判断是否满足全窗 3M/10。",
+        "en": "The standard upper sieve for the two linear forms gives a multiplier on the local density. The new estimate charges this box at coefficient one. Its w scale is at least N^(7/12)/3. Combine it with the disjoint larger-product box from #7989. The full 3M/10 budget still needs the main terms and remaining boxes."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "同窗的标准二线性形式上筛给带乘常数的局部主项。新界以系数 1 付给此盒。a≤N^(5/12) 使 w 在至少 N^(7/12)/3 的尺度。与 #7989 的 a>N^(5/12) 盒互补，两项可在同一截断按任意小的共同预算相加。评价这两项主项和其余盒后，才能判断是否满足全窗 3M/10。",
+    "en": "The standard upper sieve for the two linear forms gives a multiplier on the local density. The new estimate charges this box at coefficient one. Its w scale is at least N^(7/12)/3. Combine it with the disjoint larger-product box from #7989. The full 3M/10 budget still needs the main terms and remaining boxes."
+  }
+}

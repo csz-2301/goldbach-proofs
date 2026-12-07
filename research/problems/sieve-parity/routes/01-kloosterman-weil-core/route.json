@@ -1,0 +1,15 @@
+{
+  "id": "01-kloosterman-weil-core",
+  "title": {
+    "zh": "Kloosterman 和与初等 Weil 界",
+    "en": "Kloosterman sums and elementary Weil bounds"
+  },
+  "description": {
+    "zh": "零 RH/GRH 依赖的 5 道纯 Mathlib 基础题：Kloosterman 和的扭转 CRT 乘性、Bombieri–Stepanov 初等素数模 Weil 界、素数幂静止相界、一般模完整 Weil 界，以及 Kuznetsov 贝塞尔核的精确衰减界。",
+    "en": "Five unconditional pure-Mathlib foundation tasks: twisted CRT multiplicativity of Kloosterman sums, prime-modulus Weil bound via Bombieri–Stepanov, prime-power stationary-phase lifting, general-modulus Weil bound, and Kuznetsov Bessel transform decay."
+  },
+  "feeds": [
+    "02-hecke-oldform-spectral-core",
+    "03-smooth-dispersion-and-zarith"
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "e019e1add71dfbfab5e4d57a2eb7aae722bcf315",
+  "request_id": "goldbach-chowla-single-point-split",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "将单点二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 按 H-互素反射例外对筛法、典型反射双线性消去、det G̃_H=−H 纤维等分布及宏模 Q∣qH 粗糙 Möbius 特征和四个独立瓶颈拆解给社区，并随 PR 交付从例外对与典型消去推出两个主目标的零 sorry Lean 4 组合参考证明。",
+    "en": "Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) into four independent community bottlenecks—primorial-uniform reflected exceptional pairs, super-logarithmic typical reflected cancellation, determinant-(−H) H-adic fiber equidistribution, and macroscopic-modulus Q∣qH rough-Möbius character bounds—with a zero-sorry Lean 4 reference proof verifying both target reductions."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-binary-chowla-moebius",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      |∑ n ∈ Finset.Ioo 0 H,\n        (ArithmeticFunction.moebius n : ℝ) * (ArithmeticFunction.moebius (H - n) : ℝ)| ≤\n        C * (H : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
+      "plain_statement": {
+        "zh": "单点二元哥德巴赫–Chowla（Möbius 版）：对一切充分大偶数 H，证明 |∑_{0<n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε)",
+        "en": "Single-point binary Goldbach–Chowla (Möbius): for all large even H, |∑_{0<n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε)"
+      },
+      "brief": {
+        "zh": "待证。对固定偶数 H，无任何对 H 的平均，要求全支撑反射卷积 ∑_{1≤n<H} μ(n)μ(H−n) 达到近完整对数幂节省 H/(log H)^(1−ε)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 定理 1.1) 仅证固定移位 n+1，MRT (2015, arXiv:1503.05121) 仅对移位平均，Tao (2016, arXiv:1509.05422) 为对数平均；单点反射 H−n 此前连 o(H) 都未证明。证明可由参考文件 research/reference-proofs/GoldbachChowlaSplit.lean 经典型/例外对拆分直接归约到 L-goldbach-chowla-reflected-exceptional-pairs 与 L-goldbach-chowla-typical-moebius-cancellation（只需取 A=1 并用 n↦H−n 对合对称）。一般偶数上的主弧特征界可直接导入生产已开放的 GRH 模块 grh_show_term（New.Main），无需额外写进命题；有界根基情形（如 H=2^k）更可由 Iwaniec (1974) 定理 2 与 Siegel 定理无条件闭合。参考文献：Lichtman 定理 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ；Lü–Wang–Wu https://arxiv.org/html/2610.20242v2 ；MRT (2015) https://arxiv.org/abs/1503.05121 ；Tao (2016) https://arxiv.org/abs/1509.05422 ；OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ；Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ；Iwaniec (1974) https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "Prove the single-point binary Goldbach–Chowla bound |∑_{1≤n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε) uniformly for all sufficiently large even H with no averaging over H. Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Theorem 1.1) treats fixed shifts n+1 only, MRT (2015, arXiv:1503.05121) averages over shifts, and Tao (2016, arXiv:1509.05422) uses logarithmic averaging; even o(H) at a single reflected target H−n was open. As formalized in research/reference-proofs/GoldbachChowlaSplit.lean, this target follows directly from L-goldbach-chowla-reflected-exceptional-pairs and L-goldbach-chowla-typical-moebius-cancellation (taking A=1 and applying the involution n↦H−n). For general even H, the required GRH input on the major arcs is unconditionally available via grh_show_term (import New.Main), while bounded-radical targets such as H=2^k also close unconditionally via Iwaniec (1974) Theorem 2 and Siegel's theorem. References: Lichtman Thm. 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ; Lü–Wang–Wu https://arxiv.org/html/2610.20242v2 ; MRT (2015) https://arxiv.org/abs/1503.05121 ; Tao (2016) https://arxiv.org/abs/1509.05422 ; OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ; Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ; Iwaniec (1974) https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-reflected-exceptional-pairs",
+        "L-goldbach-chowla-typical-moebius-cancellation"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-binary-chowla-liouville",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      |∑ n ∈ Finset.Ioo 0 H,\n        (ArithmeticFunction.liouville n : ℝ) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤\n        C * (H : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
+      "plain_statement": {
+        "zh": "单点二元哥德巴赫–Chowla（Liouville 版）：对一切充分大偶数 H，证明 |∑_{0<n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε)",
+        "en": "Single-point binary Goldbach–Chowla (Liouville): for all large even H, |∑_{0<n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε)"
+      },
+      "brief": {
+        "zh": "待证。对固定偶数 H 给出全支撑 Liouville 反射相关 C_λ(H) 的近完整对数幂抵消 H/(log H)^(1−ε)，直接回答 liouville-dilation 路线（LD-8003）中关于单点相关 C(H) 的公开核心问题。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 定理 1.1) 仅证固定移位 n+1，MRT (2015, arXiv:1503.05121) 仅对移位平均，Tao (2016, arXiv:1509.05422) 为对数平均。由参考文件 research/reference-proofs/GoldbachChowlaSplit.lean，本题可由 L-goldbach-chowla-reflected-exceptional-pairs 与 L-goldbach-chowla-typical-liouville-cancellation 经 n↦H−n 对合拆分严格推出。主弧所需的 GRH 输入已由生产模块 grh_show_term（New.Main）无条件提供；有界根基情形（如 H=2^k）亦可由 Iwaniec (1974) 定理 2 无条件闭合。参考文献：Lichtman 定理 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ；MRT (2015) https://arxiv.org/abs/1503.05121 ；Tao (2016) https://arxiv.org/abs/1509.05422 ；OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ；Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ；Iwaniec (1974) https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "Establish the single-point binary Goldbach–Chowla cancellation |∑_{1≤n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε) uniformly for all sufficiently large even H, directly resolving the central open question of the liouville-dilation route (LD-8003). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Theorem 1.1) covers fixed shifts n+1 only, MRT (2015, arXiv:1503.05121) averages over shifts, and Tao (2016, arXiv:1509.05422) uses logarithmic averaging. As proved in research/reference-proofs/GoldbachChowlaSplit.lean, this target reduces directly to L-goldbach-chowla-reflected-exceptional-pairs and L-goldbach-chowla-typical-liouville-cancellation via the involution n↦H−n. The GRH input on the major arcs is unconditionally available via grh_show_term (import New.Main), and bounded-radical targets such as H=2^k also close unconditionally via Iwaniec (1974) Theorem 2. References: Lichtman Thm. 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ; MRT (2015) https://arxiv.org/abs/1503.05121 ; Tao (2016) https://arxiv.org/abs/1509.05422 ; OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ; Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ; Iwaniec (1974) https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-reflected-exceptional-pairs",
+        "L-goldbach-chowla-typical-liouville-cancellation",
+        "L-goldbach-liouville-dilation-bessel"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-reflected-exceptional-pairs",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ k : ℕ, 1 ≤ k →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let typ := fun n : ℕ => 3 * k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n      (((Finset.Ioo 0 H).filter (fun n => ¬ typ n ∧ ¬ typ (H - n))).card : ℝ) ≤\n        C * (H : ℝ) / L ^ (1 - ε)",
+      "plain_statement": {
+        "zh": "对一切偶数（含素数阶乘）一致的 H-互素素数段反射例外对筛法上界",
+        "en": "Primorial-uniform sieve upper bound on reflected exceptional pairs over H-coprime prime intervals"
+      },
+      "brief": {
+        "zh": "待证。对给定 0<ε<1 与 k≥1，在排除 p∣H 的 B=⌊(1/2−ε/4)log L/log 2⌋ 个倍增素数段 P_j^(H)=(e^(λ_j), e^(2λ_j)]∩{p∤H} 中，记命中的段数不足 3k 为例外整数。证明对一切充分大偶数 H（含素数阶乘）一致，反射对 (n, H−n) 同时例外的个数至多 C H/(log H)^(1−ε)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 引理 4.1) 仅处理固定移位 n(n+1)；此处需在任意 H（尤其素数阶乘）上统一排除 p∣H，从而对每个 p∈A_S 保持精确局部密度 g(p)=2/p 且剔除的倒数和至多 L^(1−α)e^(−L^α)≪L^(−A)，再由筛法基本引理（维数 2，水平 D=H^(1/3)）对 O_k(B^(6k−2)) 个例外子集求和得 H·2^(−2B)B^(6k−2)≪H/L^(1−ε)。本题同时被 μ 与 λ 两个单点哥德巴赫–Chowla 目标直接复用（归约见 research/reference-proofs/GoldbachChowlaSplit.lean）。参考文献：Lichtman 引理 4.1 https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1 ；Friedlander–Iwaniec《Opera de Cribro》定理 6.9 https://doi.org/10.1090/coll/057 ；Helfgott–Radziwiłł (2021) https://arxiv.org/abs/2103.06853 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "For fixed 0<ε<1 and k≥1, define the H-coprime Lichtman prime intervals P_j^(H) = (exp(λ_j), exp(2λ_j)] ∩ {p ∤ H} for 0≤j<B=⌊(1/2−ε/4)log L/log 2⌋ with λ_j=2^j L^(ε/8), calling n exceptional if it hits fewer than 3k intervals. Prove uniformly for all sufficiently large even H (including primorials) that the number of reflected pairs (n, H−n) with both n and H−n exceptional is at most C H/(log H)^(1−ε). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Lemma 4.1) treats fixed shifts n(n+1) only; for arbitrary even H one excises p∣H (losing reciprocal mass ≤ L^(1−α)e^(−L^α)) so that 0≢H (mod p) preserves exact local sieve density g(p)=2/p uniformly over primorials, and applies the fundamental lemma of sieve theory (dimension 2, level D=H^(1/3)). Shared directly by both L-goldbach-binary-chowla-moebius and L-goldbach-binary-chowla-liouville (see research/reference-proofs/GoldbachChowlaSplit.lean). References: Lichtman Lemma 4.1 https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1 ; Friedlander–Iwaniec Opera de Cribro Thm. 6.9 https://doi.org/10.1090/coll/057 ; Helfgott–Radziwiłł (2021) https://arxiv.org/abs/2103.06853 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S4.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-typical-moebius-cancellation",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ A : ℝ, 0 < A →\n    ∃ k : ℕ, 1 ≤ k ∧ ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let typ := fun n : ℕ => 3 * k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n      ∀ b : Bool,\n        |∑ n ∈ (Finset.Ioo 0 H).filter (fun n => typ (H - n) ∧ (b = true → ¬ typ n)),\n          (ArithmeticFunction.moebius n : ℝ) * (ArithmeticFunction.moebius (H - n) : ℝ)| ≤\n          C * (H : ℝ) / L ^ A",
+      "plain_statement": {
+        "zh": "单点反射典型 Möbius 双线性任意对数幂消去（同时覆盖全权与例外掩码）",
+        "en": "Arbitrary logarithmic power saving for reflected typical Möbius bilinear sums (both full and exceptional-masked)"
+      },
+      "brief": {
+        "zh": "待证。对任意 0<ε<1 与 A>0，存在固定 k≥1 使对一切充分大偶数 H，反射项 H−n 为典型整数（命中至少 3k 个 H-互素段）的 Möbius 相关和在无掩码（b=false）和 n 例外掩码（b=true）两种情形下均满足 O(H/(log H)^A)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 命题 7.1) 仅处理固定移位 n+1。证明切入口：用光滑-粗糙 Vaughan 恒等式（LWW 命题 2.1）拆出 Type I（由 Murty–Vatwani 2018 命题 3 的 BV 型界无条件处理）与正性 (1+κ)-盒子平滑 Mellin Type II；Ramaré 抽取后行纤维锁死主次弧拆分（均保留 1_{H∣t}）：主弧经 mod H Parseval + 正交 g=gcd(n,qH) 拆分 + 稀疏特征大值集 + Gram 对偶归约到 L-goldbach-chowla-major-arc-rough-moebius（可导入 New.Main 的 GRH）；次弧经指数 H 子格 Λ_α 与简约基 G̃_H（det=−H）实现 R-无关块插值 max_α|Λ_α^*∩B|≪DY，并用 L-goldbach-chowla-hadic-fiber-equidistribution 接入 Lichtman 第 9–11 节碰撞秩收缩。与 L-goldbach-chowla-reflected-exceptional-pairs 合并即推得 L-goldbach-binary-chowla-moebius（已由 research/reference-proofs/GoldbachChowlaSplit.lean 核验）。参考文献：Lichtman 命题 7.1 及第 8–11 节 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ；LWW 命题 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ；OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ；Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "For any 0<ε<1 and A>0, prove there exists a fixed k≥1 such that uniformly for all large even H, the reflected Möbius sum restricted to typical H−n (hitting ≥3k H-coprime intervals) satisfies O(H/(log H)^A) both unmasked (b=false) and with exceptional-n mask (b=true). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Proposition 7.1) treats fixed shifts n+1 only. Strategy: smooth-rough Vaughan (LWW Prop. 2.1) separates Type I (unconditional via Murty–Vatwani 2018 Prop. 3) from positivity-preserving (1+κ)-box smooth-Mellin Type II; after Ramaré extraction, apply a fiber-locked major/minor split retaining 1_{H∣t} in both kernels. Major arcs reduce via mod-H Parseval, orthogonal g=gcd(n,qH) split, sparse character set, and Gram duality to L-goldbach-chowla-major-arc-rough-moebius (GRH available via New.Main). Minor arcs decompose block-diagonally across the H index-H sublattices Λ_α with reduced bases G̃_H (det=−H), yielding R-independent interpolation max_α|Λ_α^*∩B|≪DY and entering Lichtman Sec. 9–11 collision-rank contraction via L-goldbach-chowla-hadic-fiber-equidistribution. Combined with L-goldbach-chowla-reflected-exceptional-pairs, this proves L-goldbach-binary-chowla-moebius (checked in research/reference-proofs/GoldbachChowlaSplit.lean). References: Lichtman Prop. 7.1 & Sec. 8–11 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ; LWW Prop. 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ; OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ; Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution",
+        "L-goldbach-chowla-major-arc-rough-moebius",
+        "L-goldbach-moebius-goldbach-complement"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-typical-liouville-cancellation",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ A : ℝ, 0 < A →\n    ∃ k : ℕ, 1 ≤ k ∧ ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let typ := fun n : ℕ => 3 * k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n      ∀ b : Bool,\n        |∑ n ∈ (Finset.Ioo 0 H).filter (fun n => typ (H - n) ∧ (b = true → ¬ typ n)),\n          (ArithmeticFunction.liouville n : ℝ) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤\n          C * (H : ℝ) / L ^ A",
+      "plain_statement": {
+        "zh": "单点反射典型 Liouville 双线性任意对数幂消去（同时覆盖全权与例外掩码）",
+        "en": "Arbitrary logarithmic power saving for reflected typical Liouville bilinear sums (both full and exceptional-masked)"
+      },
+      "brief": {
+        "zh": "待证。L-goldbach-chowla-typical-moebius-cancellation 的 Liouville 对应版本：对任意 0<ε<1 与 A>0，存在固定 k≥1 使对一切充分大偶数 H，反射项 H−n 典型时的 Liouville 相关和在 b=false（全权）和 b=true（例外掩码）下均满足 O(H/(log H)^A)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 命题 7.1) 仅证固定移位 n+1。只需将 Vaughan 逆替换为 μ²R_z（Type I 截断平方因子后由 Murty–Vatwani 2018 命题 3 的 BV 型界处理），主弧利用粗糙恒等式 λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) 以 O(M/z) 误差直接归约到 L-goldbach-chowla-major-arc-rough-moebius（可导入 New.Main 的 GRH），次弧共用 L-goldbach-chowla-hadic-fiber-equidistribution 与 H-进子格 Λ_α 碰撞秩收缩。与 L-goldbach-chowla-reflected-exceptional-pairs 合并即推得 L-goldbach-binary-chowla-liouville（已由 research/reference-proofs/GoldbachChowlaSplit.lean 核验）。参考文献：Lichtman 命题 7.1 及第 8–11 节 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ；LWW 命题 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ；OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ；Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "Liouville counterpart of L-goldbach-chowla-typical-moebius-cancellation: for any 0<ε<1 and A>0, prove there exists a fixed k≥1 such that uniformly for all large even H, the reflected Liouville sum on typical H−n satisfies O(H/(log H)^A) for both b=false (full weight) and b=true (exceptional-n mask). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Proposition 7.1) treats fixed shifts n+1 only. Replace the Dirichlet inverse in Vaughan's identity by μ²R_z (handling Type I via truncated square-divisor expansion and Murty–Vatwani 2018 Prop. 3), reduce the major-arc rough Liouville sum to L-goldbach-chowla-major-arc-rough-moebius with error O(M/z) using λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) (GRH available via New.Main), and reuse L-goldbach-chowla-hadic-fiber-equidistribution for the Λ_α minor-arc contraction. Combined with L-goldbach-chowla-reflected-exceptional-pairs, this proves L-goldbach-binary-chowla-liouville (checked in research/reference-proofs/GoldbachChowlaSplit.lean). References: Lichtman Prop. 7.1 & Sec. 8–11 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ; LWW Prop. 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ; OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ; Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution",
+        "L-goldbach-chowla-major-arc-rough-moebius",
+        "L-goldbach-liouville-reflected-moments"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-hadic-fiber-equidistribution",
+      "statement": "by\n  classical\n  exact ∃ c₀ C : ℝ, 0 < c₀ ∧ 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n    ∀ A B₀ : ℝ, (H : ℝ) ^ ((1 : ℝ) / 100) ≤ A → (H : ℝ) ^ ((1 : ℝ) / 100) ≤ B₀ → (H : ℝ) ≤ A * B₀ →\n    ∀ S : ℕ, 1 ≤ S → Squarefree S → Nat.Coprime S H → (S : ℝ) ≤ (H : ℝ) ^ ((1 : ℝ) / 10000) →\n    ∀ ap bp : ℕ → ℤ, (∀ p ∈ S.primeFactors, ¬ ((p : ℤ) ∣ ap p ∧ (p : ℤ) ∣ bp p)) →\n    ∀ a₁ a₂ b₁ b₂ c₁ c₂ : ℝ,\n      1 ≤ a₁ → a₁ ≤ a₂ → a₂ ≤ 16 →\n      1 ≤ b₁ → b₁ ≤ b₂ → b₂ ≤ 2 →\n      0 ≤ c₁ → c₁ ≤ c₂ → c₂ ≤ 1 →\n      let pts := ((Finset.range H) ×ˢ ((Finset.Icc (Nat.ceil (A * a₁)) (Nat.floor (A * a₂))) ×ˢ (Finset.Icc (Nat.ceil (B₀ * b₁)) (Nat.floor (B₀ * b₂))))).filter\n        (fun t : ℕ × ℕ × ℕ =>\n          let α : ℕ := t.1\n          let x : ℕ := t.2.1\n          let y : ℕ := t.2.2\n          ∃ z : ℤ, (y : ℤ) = (α : ℤ) * (x : ℤ) + (H : ℤ) * z ∧ Nat.Coprime x z.natAbs ∧\n            ∃ x₀ ∈ Finset.range x, (x : ℤ) ∣ z * (x₀ : ℤ) - 1 ∧\n              c₁ * (x : ℝ) ≤ (x₀ : ℝ) ∧ (x₀ : ℝ) ≤ c₂ * (x : ℝ) ∧\n              ∀ p ∈ S.primeFactors, (p : ℤ) ∣ ap p * (x : ℤ) + bp p * (x₀ : ℤ))\n      |(pts.card : ℝ) / (A * B₀) -\n        (6 / Real.pi ^ 2) * (a₂ - a₁) * (b₂ - b₁) * (c₂ - c₁) *\n          (∏ p ∈ S.primeFactors, (1 : ℝ) / ((p : ℝ) + 1))| ≤\n        C * (S : ℝ) ^ 5 * (H : ℝ) ^ (-c₀)",
+      "plain_statement": {
+        "zh": "行列式 −H 的 H-进纤维子格基点与模 S 射影直线同余等分布（扩展 LWW 引理 A.1）",
+        "en": "Base-point and projective-line equidistribution across H-adic fiber sublattices of determinant −H (extended LWW Lemma A.1)"
+      },
+      "brief": {
+        "zh": "待证。对任意大偶数 H（含素数阶乘），将 H 条指数 H 子格 Λ_α={(x,y): y≡αx (mod H)} 上的格本原基点 (α,x,y) 合并计数，同时约束盒位置 x/A∈[a₁,a₂]、y/B₀∈[b₁,b₂]、简约基补全参数 x₀/x∈[c₁,c₂]（z x₀≡1 mod x）及与 H 互素的无平方模 S 上各素数 p 的射影直线条件 p∣a_p x+b_p x₀。要求归一化计数以幂节省 O(S^5 H^(−c₀)) 等分布至 (6/π²)(a₂−a₁)(b₂−b₁)(c₂−c₁)∏_{p∣S}(p+1)^(−1)，对两种长宽比 A≤B₀ 与 B₀<A 一致。对标 Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, 附录 A 引理 A.1) 与 Lichtman (arXiv:2611.28392v1, 推论 10.1) 仅覆盖幺模情形 H=1；此处推广至任意增长偶数 H。切入口：剔除 gcd(x,H)>min(A,B₀)^0.05 与 gcd(y,H)>min(A,B₀)^0.05；情形 1（A≤B₀）利用双射 (α,m)↦t=α+mH 将 y=Hz₀+xt 化为模 x 算术级数，经 Poisson 求和与 Kloosterman Weil/初等界闭合；情形 2（B₀<A）用精确 e∣H Möbius 反演、边长 Δ₀=B₀^(−0.02) 方格平均及精确移位 ỹ₀/v=(d₂^(0)+mv₂)/(g₀v₂)，主项由 ∑_{e∣H}(μ(e)/e)∑_{g₀∣H/e}(1/g₀)=1 恒等消去 H 依赖！本题是次弧从算术矩 T_R 过渡到相对矩 M_R 的核心解析输入，直接喂给两个典型反射消去目标。参考文献：Lü–Wang–Wu 引理 A.1 https://arxiv.org/html/2610.20242v2#A1.Thmlemma1 ；Lichtman 推论 10.1 https://arxiv.org/html/2611.28392v1#S10.Thmtheorem1 ；OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "Establish uniform base-point, completion-parameter, and projective-line equidistribution across the union of all H index-H fiber sublattices Λ_α = {(x,y) : y ≡ αx (mod H)} for arbitrary large even H (uniformly over primorials) and both aspect ratios A ≤ B₀ and B₀ < A, with power saving O(S^5 H^(-c₀)). Benchmark: Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, Appendix A Lemma A.1) and Lichtman (arXiv:2611.28392v1, Corollary 10.1) cover only the unimodular case H=1. Strategy: excise gcd(x,H), gcd(y,H) > min(A,B₀)^0.05; in Case 1 (A ≤ B₀) use the bijection (α,m) ↦ t = α + mH sending y = Hz₀ + xt to a progression mod x, then Poisson summation + Kloosterman bounds; in Case 2 (B₀ < A) apply exact e∣H Möbius inversion, Δ₀ = B₀^(-0.02) cube averaging, and the exact shift ỹ₀/v = (d₂^(0) + m v₂)/(g₀ v₂), whose main term cancels all H-dependence via ∑_{e∣H}(μ(e)/e)∑_{g₀∣H/e}(1/g₀) = 1. Supplies the minor-arc averaged-moment bridge T_R → M_R for both typical reflected cancellation targets. References: Lü–Wang–Wu Lemma A.1 https://arxiv.org/html/2610.20242v2#A1.Thmlemma1 ; Lichtman Cor. 10.1 https://arxiv.org/html/2611.28392v1#S10.Thmtheorem1 ; OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2610.20242v2#A1.Thmlemma1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-major-arc-rough-moebius",
+      "statement": "by\n  classical\n  exact ∀ A A₀ : ℝ, 0 < A → 0 < A₀ →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n    ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ (Real.log (H : ℝ)) ^ A₀ →\n    ∀ Q : ℕ, [NeZero Q] → Q ∣ q * H →\n    ∀ (χ : DirichletCharacter ℂ Q),\n    ∀ τ : ℝ, |τ| ≤ 2 * (Real.log (H : ℝ)) ^ (A + 25) →\n    ∀ U : ℕ, (H : ℝ) ^ ((1 : ℝ) / 200) ≤ (U : ℝ) → (U : ℝ) ≤ 2 * (H : ℝ) →\n      let z := Real.exp ((Real.log (H : ℝ)) ^ ((3 : ℝ) / 4))\n      ‖∑ m ∈ (Finset.Icc 1 U).filter (fun m => (m = 1 ∨ z < (m.minFac : ℝ)) ∧ Nat.Coprime m H),\n        ((ArithmeticFunction.moebius m : ℤ) : ℂ) * χ (m : ZMod Q) *\n          ((m : ℂ) ^ (Complex.I * (τ : ℂ)))‖ ≤\n        C * (U : ℝ) / (Real.log (H : ℝ)) ^ A",
+      "plain_statement": {
+        "zh": "宏模 Q∣qH 上的粗糙 Möbius 扭曲特征和任意对数幂消去（推广 LWW 命题 2.2）",
+        "en": "Arbitrary logarithmic power saving for rough-Möbius character sums to macroscopic moduli Q∣qH (extending LWW Prop. 2.2)"
+      },
+      "brief": {
+        "zh": "待证。对一切充分大偶数 H（含素数阶乘）、任意 1≤q≤(log H)^A₀、任意因子模 Q∣qH、任意模 Q 特征 χ、多项式频率 |τ|≤2(log H)^(A+25) 及尺度 U∈[H^(1/200), 2H]，在粗糙尺度 z=exp((log H)^(3/4)) 上证明 ‖∑_{m≤U, P⁻(m)>z, (m,H)=1} μ(m)χ(m)m^(iτ)‖ ≤ C U/(log H)^A。对标 Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, 命题 2.2) 仅对多对数小模 q≤(log x)^B 成立；此处将模数范围推进至宏模 Q∣qH（高达 H(log H)^A₀ 且对素数阶乘一致）。证明切入口：利用精确素因子恒等式 μ(m)R_z(m)=∑_{a∣m,P⁺(a)≤z} μ(m/a) 截断 a≤U^(1/2)（Rankin 技巧控尾）化为普通 μ(k)χ(k)k^(iτ) 和；调用生产已开放的 GRH 模块 grh_show_term（New.Main），经 Hadamard 三圆定理得 |1/L(σ+it,χ*)|≪(Q(|t|+2))^η，再显式估计素数阶乘上的非本原 Euler 因子 ∏_{p∣Q,p∤q*} |1−χ*(p)p^(−s)|^(−1) ≤ exp(O(L^(1/4)/log L))=H^(o(1))，最后平移截断 Perron 积分（高度 T=H^(1/1600)）即闭合。直接交付单点哥德巴赫–Chowla 主弧 Gram 对偶闭合所需的全部粗糙 Möbius/Liouville 点界输入。参考文献：Lü–Wang–Wu 命题 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ；Lichtman 第 8 节 https://arxiv.org/html/2611.28392v1#S8 ；Montgomery–Vaughan 定理 13.18 https://doi.org/10.1017/CBO9780511618314 ；Iwaniec (1974) 定理 2 https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "Prove arbitrary logarithmic power saving ‖∑_{m≤U, P⁻(m)>z, (m,H)=1} μ(m)χ(m)m^(iτ)‖ ≤ C U/(log H)^A at z=exp((log H)^(3/4)) uniformly over all large even H (including primorials), 1≤q≤(log H)^A₀, all divisor moduli Q∣qH, all Dirichlet characters χ (mod Q), polynomial twists |τ|≤2(log H)^(A+25), and U∈[H^(1/200), 2H]. Benchmark: Lü–Wang–Wu (arXiv:2610.20242v2, 2026-11-19, Proposition 2.2) covers only polylogarithmic moduli q≤(log x)^B; this extends the bound to macroscopic moduli Q∣qH up to H(log H)^A₀ uniformly over primorials. Strategy: apply the exact identity μ(m)R_z(m)=∑_{a∣m,P⁺(a)≤z} μ(m/a) with Rankin truncation a≤U^(1/2) to reduce to plain μ(k)χ(k)k^(iτ), import grh_show_term (New.Main) for GRH + Hadamard three-circles on 1/L(s,χ*), bound the imprimitive Euler factor on primorials by exp(O(L^(1/4)/log L))=H^(o(1)) on Re(s)=3/4, and shift truncated Perron at height T=H^(1/1600). Supplies the exact pointwise major-arc input for both typical reflected cancellation targets. References: Lü–Wang–Wu Prop. 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ; Lichtman Sec. 8 https://arxiv.org/html/2611.28392v1#S8 ; Montgomery–Vaughan Thm. 13.18 https://doi.org/10.1017/CBO9780511618314 ; Iwaniec (1974) Thm. 2 https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2610.20242v2#S2.Thmlemma2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "liouville-dilation"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution",
+        "L-goldbach-chowla-major-arc-rough-moebius",
+        "L-goldbach-moebius-goldbach-complement"
+      ],
+      "output": "L-goldbach-chowla-typical-moebius-cancellation",
+      "explanation": {
+        "zh": "宏模 Q∣qH 粗糙 Möbius 点界经 Option-2 mod H Parseval、正交 g=gcd(n,qH) 拆分与 Gram 对偶闭合主弧；det G̃_H=−H 的 H-进纤维等分布将块对角算术矩 T_R 转为相对碰撞秩矩 M_R 闭合次弧；已有已证模块 L-goldbach-moebius-goldbach-complement 提供反射素数端基准。",
+        "en": "The macroscopic-modulus Q∣qH rough-Möbius bound closes the fiber-locked major arcs via mod-H Parseval, orthogonal g-splitting, and Gram duality; determinant-(−H) H-adic fiber equidistribution transfers the block-diagonal minor-arc moment T_R to the relative collision-rank moment M_R; verified module L-goldbach-moebius-goldbach-complement supplies the prime-complement baseline."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution",
+        "L-goldbach-chowla-major-arc-rough-moebius",
+        "L-goldbach-liouville-reflected-moments"
+      ],
+      "output": "L-goldbach-chowla-typical-liouville-cancellation",
+      "explanation": {
+        "zh": "利用粗糙恒等式 λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) 将 Liouville 主弧以 O(M/z) 误差归约到同一宏模粗糙 Möbius 输入，次弧复用同一 H-进纤维等分布，并参考已证反射矩模块 L-goldbach-liouville-reflected-moments。",
+        "en": "The rough identity λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) reduces the Liouville major arc to the same macroscopic rough-Möbius input up to O(M/z), while the minor arc reuses the same H-adic fiber equidistribution alongside verified L-goldbach-liouville-reflected-moments."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-reflected-exceptional-pairs",
+        "L-goldbach-chowla-typical-moebius-cancellation"
+      ],
+      "output": "L-goldbach-binary-chowla-moebius",
+      "explanation": {
+        "zh": "在 Finset.Ioo 0 H 上将 n 分为典型、例外且 H−n 典型、双例外三互斥集合，对首项用对合 n↦H−n 换元即化为典型消去的 b=false 与 b=true 两支（取 A=1）加双例外计数。该组合证明已在 research/reference-proofs/GoldbachChowlaSplit.lean 中零 sorry 机检通过。",
+        "en": "Partition Finset.Ioo 0 H into typical n, exceptional n with typical H−n, and double-exceptional pairs; applying the involution n↦H−n to the first block matches the b=false and b=true branches of typical cancellation at A=1 plus the double-exceptional count. Formally proved with zero sorry in research/reference-proofs/GoldbachChowlaSplit.lean."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-reflected-exceptional-pairs",
+        "L-goldbach-chowla-typical-liouville-cancellation",
+        "L-goldbach-liouville-dilation-bessel"
+      ],
+      "output": "L-goldbach-binary-chowla-liouville",
+      "explanation": {
+        "zh": "同三段对合拆分由共享的反射例外对界与典型 Liouville 消去严格推出单点二元哥德巴赫–Chowla（Liouville 版），组合证明已在 research/reference-proofs/GoldbachChowlaSplit.lean 机检通过，并直接闭合 L-goldbach-liouville-dilation-bessel (LD-8003) 路线中的单点相关目标。",
+        "en": "The same three-way involution split combines the shared reflected exceptional-pair bound with typical Liouville cancellation to yield single-point binary Goldbach–Chowla for λ (formally verified in research/reference-proofs/GoldbachChowlaSplit.lean), resolving the target correlation C(H) of L-goldbach-liouville-dilation-bessel (LD-8003)."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-binary-chowla-moebius",
+        "L-goldbach-binary-chowla-liouville"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "两项单点二元哥德巴赫–Chowla 目标在每个固定偶数 H 上彻底解决全支撑奇偶符号抵消（通过 H-进子格 Λ_α 克服增长反射破坏阿基米德斜率局域化的障碍）。距二元哥德巴赫真素数对仍隔 1/(log H)² 素数密度壁垒与粗筛支持上的真素数正性下界（rough-fifth-parity）。",
+        "en": "Both single-point binary Goldbach–Chowla targets resolve full-support parity sign cancellation at every fixed even H via H-adic fiber sublattices Λ_α. Reaching genuine prime pairs still requires bridging the 1/(log H)² prime-density gap and rough-support lower bounds in rough-fifth-parity."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "对固定目标量化素因子整除条件下的二元 Liouville/Möbius 反射相关。在单点偶数 H 上，将全支撑二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 精确拆解为对一切偶数（含素数阶乘）一致的反射例外对筛法界、典型反射双线性消去，以及两项核心解析输入：det G̃_H = −H 的 H-进纤维等分布与宏模 Q∣qH 粗糙 Möbius 特征和界。",
+    "en": "Quantify two-point Liouville and Möbius reflected correlations at a fixed even target H. Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) into a primorial-uniform reflected exceptional-pair sieve bound, super-logarithmic typical reflected cancellation, and two analytic inputs: H-adic fiber equidistribution at determinant −H and macroscopic-modulus rough-Möbius character-sum bounds for Q∣qH."
+  }
+}

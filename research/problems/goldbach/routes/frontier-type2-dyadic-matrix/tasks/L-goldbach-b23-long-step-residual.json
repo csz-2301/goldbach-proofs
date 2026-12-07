@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-b23-long-step-residual",
+  "plain_statement": {
+    "zh": "B23 超过已核验截点的长步长余项",
+    "en": "B23 long-step residual beyond the checked cap"
+  },
+  "brief": {
+    "zh": "第三带按短 Möbius 除子 d 与长因子 ℓ 的乘积截取。保留 dℓ 严格超过已核验短步长上界的所有项。",
+    "en": "Keep the strict complement dℓ > cap of the accepted short-step estimate on the third-band side."
+  },
+  "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let J := fun (n : ℕ) (u v : ℕ → ℝ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let cap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n    let R := fun n m : ℕ =>\n      ∑ a ∈ m.divisors.filter (fun a => B₂ n < a ∧ U n < m / a),\n        ∑ d ∈ a.divisors.filter (fun d => d ≤ U n ∧ cap n < d * (m / a) ∧ a ≤ B₃ n),\n          -μ d * Λ (m / a)\n    let F := fun n : ℕ => J n (coeff n (B₁ n) (B₂ n) Λ) (R n)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+  "depends_on": [
+    "L-goldbach-frontier-type2-b2-b3-short-step"
+  ],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b3",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
+  ]
+}

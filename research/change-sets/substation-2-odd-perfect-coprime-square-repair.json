@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "odd-perfect",
+  "base_revision": "4f7694897395da0c0aa889d5c77f978c5665429d",
+  "request_id": "substation-2-odd-perfect-coprime-square-repair",
+  "parent": {
+    "id": "L-odd-perfect-coprime-square-repair",
+    "statement_sha256": "9bc7066b539a3879dddefc03a85fe3490e08712c2e90579c801274901b119ff9"
+  },
+  "motivation": {
+    "zh": "红队 A · 同一种子的第一步平方补全恰好偿付旧缺额",
+    "en": "Red A · Pay the old deficit exactly in the first square repair step"
+  },
+  "tasks": [
+    {
+      "id": "L-odd-perfect-red-a-first-repair-prime",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      20 * j * sigma (squareMultiple s) * s + s * squareMultiple s ≤ 20 * j * r * squareMultiple s ∧\n      ∃ z : ℕ, z.Prime ∧ j < z ∧ Nat.Coprime z (n*s) ∧\n        let b := squareMultiple s\n        let v := b*z^2\n        r ∣ sigma (z^2) ∧ ¬ r^2 ∣ sigma v ∧ Nat.gcd (sigma v) n = r ∧\n          40*j*sigma v*s + s*v ≤ 40*j*r*v",
+      "plain_statement": {
+        "zh": "红队 A · 同一种子的第一步平方补全恰好偿付旧缺额",
+        "en": "Red A · Pay the old deficit exactly in the first square repair step"
+      },
+      "brief": {
+        "zh": "保留已验收种子的全部条件与最小强制平方 b 的丰度余量。新增一个与 ns 互素的 z，要求 σ(z²) 负责 r，一次赋值恰好，σ(bz²) 与 n 的公因子恰为 r，并保留 1/(40j) 的丰度余量。删去 z 即得旧定理。先检验 σ(b) 对旧支撑的互素约束，再在允许三次单位根的 r 上对 z 作提升。成功后同一局部平方已通过缺额与丰度两次检验；新支撑的全部整除和捕获预算仍待完成。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Keep every condition of the verified seed and its abundance room after the forced square b. A new prime z coprime to ns must supply r via σ(z²), with exact valuation one and gcd(σ(bz²),n)=r. Require remaining abundance room 1/(40j). Forget z to recover the benchmark. First examine σ(b) on the old support, then lift a cubic root condition on z at a compatible r. This pays the old deficit in one candidate square. Divisibility on the new support and short-order capture remain open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/OddPerfect/RedASquareBudgetRoom.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-odd-perfect-red-a-square-budget-room",
+        "L-odd-perfect-single-deficit-seeds"
+      ],
+      "route": "red-escape"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-red-a-first-repair-prime"
+      ],
+      "output": "L-odd-perfect-coprime-square-repair",
+      "explanation": {
+        "zh": "保留已验收种子的全部条件与最小强制平方 b 的丰度余量。新增一个与 ns 互素的 z，要求 σ(z²) 负责 r，一次赋值恰好，σ(bz²) 与 n 的公因子恰为 r，并保留 1/(40j) 的丰度余量。删去 z 即得旧定理。先检验 σ(b) 对旧支撑的互素约束，再在允许三次单位根的 r 上对 z 作提升。成功后同一局部平方已通过缺额与丰度两次检验；新支撑的全部整除和捕获预算仍待完成。",
+        "en": "Keep every condition of the verified seed and its abundance room after the forced square b. A new prime z coprime to ns must supply r via σ(z²), with exact valuation one and gcd(σ(bz²),n)=r. Require remaining abundance room 1/(40j). Forget z to recover the benchmark. First examine σ(b) on the old support, then lift a cubic root condition on z at a compatible r. This pays the old deficit in one candidate square. Divisibility on the new support and short-order capture remain open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 同一种子的第一步平方补全恰好偿付旧缺额",
+    "en": "Red A · Pay the old deficit exactly in the first square repair step"
+  }
+}

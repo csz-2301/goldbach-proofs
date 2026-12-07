@@ -1,0 +1,12 @@
+{
+  "id": "04-perron-ap-expsums",
+  "title": {
+    "zh": "围道移动与莫比乌斯/指数和主定理闭合",
+    "en": "Contour shifts and Mertens / AP / exponential-sum closures"
+  },
+  "description": {
+    "zh": "振荡 Mellin 核衰减（无条件）、无权 ζ 移位好高度，以及 RH 下 Mertens/Liouville 和、Dirichlet GRH 下全模数 AP 莫比乌斯和、BDH 方差与一致指数和的端到端目标定理。",
+    "en": "Unconditional oscillatory Mellin kernel decay, unweighted ζ-shift good height, and end-to-end target theorems for Mertens/Liouville sums (RH), all-modulus AP Möbius sums, uncentered BDH variance, and uniform exponential sums (Dirichlet GRH)."
+  },
+  "feeds": []
+}

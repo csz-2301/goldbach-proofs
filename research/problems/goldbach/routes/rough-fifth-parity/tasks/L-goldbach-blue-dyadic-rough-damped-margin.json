@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-blue-dyadic-rough-damped-margin",
+  "statement": "by\n  classical\n  exact\n    ∃ δ : ℝ, 0 < δ ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,\n      let N : ℕ := 2^k\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ p ∈ C, (-1/4 : ℝ)^ArithmeticFunction.cardFactors (N-p))\n        ≤ -(1/64+δ)*(C.card : ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 在二次幂的中央粗筛中交付固定阻尼的严格负裕度",
+    "en": "Blue · Prove a negative margin for a fixed damped Liouville moment at powers of two"
+  },
+  "brief": {
+    "zh": "待证。N=2^k 固定中央五次根粗筛 C。证明存在 δ>0，使所有充分大 k 的 ∑_{p∈C}(−1/4)^Ω(N−p)≤−(1/64+δ)|C|。按真实补数的素因子数作 Buchstab 分解。用已核验平方误差支付非平方自由项，核对阻尼和候选计数采用同一支撑。 合数补数每项至少 −1/64，素数项为 −1/4。因此 P≥64δ|C|/15。结合已证 rough-fifth-mass 得 P≫N/log²N，中央对数权再给父题的线性下界。相对 Li–Liu 1+1.9 加权筛的分解型结论，本题要在这一子族上给真素数对的正比例质量。余下偶数需另证。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Set N=2^k and use the central rough candidate set C. Bound the damped moment above by −(1/64+δ)|C| for one δ>0 and all large k. Apply Buchstab decomposition by the number of prime factors of each complement. Use the verified square error to remove repeated prime factors. Keep both the moment and the mass on C. Each composite complement contributes at least −1/64. Each prime complement contributes −1/4. The bound gives P≥64δ|C|/15 true pairs. The verified rough candidate mass gives P≫N/log²N. The central prime-log weights then give the linear bound of the parent. This improves the factor-count conclusion from weighted sieves on this family. Other even targets require a separate estimate. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/math/9811186",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-rough-fifth-mass",
+    "L-goldbach-rough-fifth-square-error",
+    "L-goldbach-rough-fifth-bridge"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass",
+    "Conjectures.Goldbach.RoughFifthSquareError",
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ]
+}

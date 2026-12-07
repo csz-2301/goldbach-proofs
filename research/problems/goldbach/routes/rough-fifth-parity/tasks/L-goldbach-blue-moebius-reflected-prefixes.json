@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-moebius-reflected-prefixes",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      ∀ y q r : ℕ, y ≤ N → 0 < q → (q : ℝ) ≤ Real.log ((N : ℝ)+2) → r < q →\n        let P := (Finset.range N).filter Nat.Prime\n        |∑ p ∈ P.filter (fun p => p ≤ y ∧ p%q = r), (ArithmeticFunction.moebius (N-p) : ℝ)|\n          ≤ (P.card : ℝ)/(2*Real.log (Real.log ((N : ℝ)+16)))",
+  "plain_statement": {
+    "zh": "蓝队 · 在小进程内统一控制反射 Möbius 前缀",
+    "en": "Blue · Bound reflected Möbius prefix sums in small progressions"
+  },
+  "brief": {
+    "zh": "待证。对每个充分大偶数 N，取 p<N、p≤y、p≡r mod q 的真素数，q≤log(N+2)。要求其 μ(N−p) 和的绝对值至多 π(<N)/(2 log log(N+16))，对 y、q、r 一致。可沿已证全段证明的短补数分解，保留素数端的进程条件。靠近端点与大 q 的稀疏类可单列处理。 取 y=N、q=1 即恢复已验收的全段 o(π(<N))，并给定速率。两前缀相减直接交付父题的 d=1、t=1、Möbius 分支。Huang–Li 的扭曲分布接口还需 Λ 权、中心项、远大于对数尺度的模数和累计误差。剩余蓝题还要处理其它平方层和阻尼。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use primes p<N in a prefix p≤y and residue r modulo q, with q≤log(N+2). Bound the absolute Möbius sum by π(<N)/(2 log log(N+16)) uniformly. Retain the residue condition when adapting the verified decomposition of short complements. Estimate endpoints and sparse classes separately. Take y=N and q=1 to recover the verified whole-range cancellation with a specified rate. Subtract two prefixes to supply the d=1, t=1 Möbius slice of the parent. Huang and Li also need Λ weights, centering, larger moduli and a summed error bound. The other square layers and damping parameters stay open. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/92d5b3f6294dc07c2159a65bbaba8dd799fe995b/lean/Conjectures/Goldbach/MoebiusGoldbachComplement.lean#L17614",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-moebius-goldbach-complement"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.MoebiusGoldbachComplement"
+  ]
+}

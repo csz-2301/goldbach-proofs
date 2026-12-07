@@ -1,0 +1,11 @@
+{
+  "id": "blue-theta",
+  "title": {
+    "zh": "蓝队 · 自守形式与 Theta 提升",
+    "en": "Blue · Automorphic forms and theta lifts"
+  },
+  "description": {
+    "zh": "把上游单点余项换成三个截点的同一加权差，目标是留出超过真素数幂的正余量。",
+    "en": "Use one signed combination of three cutoffs for the upstream remainder. Seek a positive margin beyond proper prime powers."
+  }
+}

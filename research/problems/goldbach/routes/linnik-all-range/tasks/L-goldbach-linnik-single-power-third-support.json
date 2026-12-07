@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-single-power-third-support",
+  "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N →\n      let U := (Finset.Ioo 0 N).filter Odd\n      U.card < 3 * (U.filter W).card",
+  "plain_statement": {
+    "zh": "一个素数加一幂的支撑超过奇数的三分之一",
+    "en": "One prime and one power cover more than one third of the odd integers below each large even cutoff"
+  },
+  "brief": {
+    "zh": "只数不同的奇数 m。目标相当于在全体整数上取得至少 1/6 的下密度。可按奇模数余类估计表示次数的头两个矩，处理同一 m 的多重表示。对子题给出的两幂支撑作反射后，每个大偶数得到三幂表示。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Count distinct odd integers. The target gives lower density at least 1/6 among all integers. Estimate the first two moments by residue class and account for multiple representations of the same integer. Combine with the two-power support estimate by reflection. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://doi.org/10.5281/zenodo.23539871",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

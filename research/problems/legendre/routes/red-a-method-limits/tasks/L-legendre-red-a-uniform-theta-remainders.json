@@ -1,0 +1,23 @@
+{
+  "id": "L-legendre-red-a-uniform-theta-remainders",
+  "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ w : ℕ → ℝ,\n      (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n      (∀ N : ℕ, ∃ n ≥ max 3 N, ∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n      ∃ C : ℝ, 0 < C ∧ ∀ q d : ℕ, 0 < q → 18480 ∣ q → d.Prime → d % q = q / 2 - 1 →\n        ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta q d m * H x m| ≤ C * ((q : ℝ) * d)^2 / x ^ (3 / 4 : ℝ)",
+  "plain_statement": {
+    "zh": "红队 A · 同一空窗权在增长模数上保留 Theta 余项",
+    "en": "Red A · Match theta remainders at growing conductors on one weight"
+  },
+  "brief": {
+    "zh": "保留原 Dirichlet GRH、三角核、全部空窗与同一个 w。已证定理给逐 (q,d) 常数；新题给单一 C 及明确的 (qd)² 因子，固定参数恢复原界。在 qd≤x^(1/16) 时全部测试同时有 O(x^(−5/8)) 误差。旧逐次修补对新测试启动之前的误差无此代价保证。可按导子分块支付两矩修正，检验单边 Theta 方法能否只依靠这些余项排除空窗。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Keep Dirichlet GRH, the tent kernel and all empty windows for one w. The verified theorem allows a separate constant for each pair. One C times (qd)² recovers it at fixed parameters and gives O(x^(−5/8)) throughout qd≤x^(1/16). The existing successive repairs do not budget the cost before each test starts. Group the two moment corrections by conductor. A witness would test the information available to the three-cutoff argument. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Legendre/RedAThetaRemainderModel.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-legendre-red-a-theta-remainder-model"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.Legendre.RedAThetaRemainderModel"
+  ]
+}

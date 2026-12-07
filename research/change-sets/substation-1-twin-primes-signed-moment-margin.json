@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-twin-primes-signed-moment-margin",
+  "parent": {
+    "id": "L-twin-primes-signed-moment-margin",
+    "statement_sha256": "1581ea52d49604938b7df4dd67cfd0cc058213b5b76fad08eaaa38b926fcbd0e"
+  },
+  "motivation": {
+    "zh": "新路线 · Fourier 选频 · TP-0014 · 在无界尺度取得实际双矩的线性余量\nParseval 与素数定理在同一支撑上给 O(X log X)，单独积分 Vaughan 点态界的估计更粗。新界将该段真实交叉积分的预算降至 o(X)。与已证双矩恒等式和同权的幂污染上界拼接，剩下的次弧必须在同一尺度上保住主弧正量。",
+    "en": "New route · Fourier isolation · TP-0014 · Find a linear surplus in the two actual moments on unbounded scales\nParseval and the prime number theorem give O(X log X) on the same support. The proposed bound would pay this part of the signed integral at cost o(X). Use the verified two-moment identity and contamination bound to recover the exact window weight. The remaining minor arcs need a lower bound on the same scales that preserves the positive major-arc term."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-blue-gap-two-upper-denominator-band",
+      "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n    let bump := fun a b v : ℝ => if a<v ∧ v<b then Real.exp (-1/((v-a)*(b-v))) else 0\n    let B := fun v : ℝ => bump (-1/40) (1/40) v\n    let K := fun v : ℝ => ∫ u : ℝ, B u*B (v-u)\n    let w := fun v : ℝ => bump 1 (51/50) v*Real.sqrt (K (2/v-2)/(2*v))\n    let F := fun X c : ℕ => fun α : ℝ =>\n      ∑ p ∈ (Finset.range (2*X+1)).filter (fun p => p.Prime ∧ p%3=c),\n        ((Real.log (p : ℝ)*w ((p : ℝ)/X) : ℝ) : ℂ)*e ((p : ℝ)*α)\n    let band := fun X : ℕ => {t : ℝ | ∃ q a : ℕ, ∃ j : ℤ, 0<q ∧ a≤q ∧ Nat.Coprime a q ∧\n      X^2<q^5 ∧ q^12≤X^5 ∧ |t-(a : ℝ)/q-(j : ℝ)/3| ≤\n        1/((q : ℝ)*Real.sqrt (X : ℝ))}\n    ∃ C : ℝ, 0<C ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n      ‖∫ t in (Set.Icc (0 : ℝ) 1 ∩ band X),\n        F X 1 t * star (F X 2 t) * e (-2*t)‖ ≤ C*(X : ℝ)^(119/120 : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 压低实际差二相关在上部分母带的损失",
+        "en": "Blue · Bound the actual gap-two correlation in the upper denominator band"
+      },
+      "brief": {
+        "zh": "用双矩的原窗尖峰及其差二权重。分别对模 3 的余类 1、2 取实际素数对数权 Fourier 和。只积分 X^{2/5}<q≤X^{5/12}、半宽 1/(q√X) 的既约弧及它们的模三平移闭包。求带 e(−2t) 的交叉积分范数 O(X^{119/120})。可用 Vaughan 分解后对既约分子求和，保留固定移位的 Ramanujan 权。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the exact narrow window and the gap-two weight of the two-moment identity. Take true prime-log Fourier sums in classes 1 and 2 modulo three. Integrate only at reduced denominators X^{2/5}<q≤X^{5/12}, with half-width 1/(q√X), together with their translates by thirds. Seek O(X^{119/120}) for the norm of the cross integral carrying e(−2t). Use Vaughan’s identity and sum over reduced numerators with the phase for the fixed shift. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.4064/aa-37-1-111-115",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-twin-primes-two-moment-identity",
+        "L-twin-primes-window-contamination-square-root"
+      ],
+      "route": "02-fourier-isolation",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-blue-gap-two-upper-denominator-band"
+      ],
+      "output": "L-twin-primes-signed-moment-margin",
+      "explanation": {
+        "zh": "Parseval 与素数定理在同一支撑上给 O(X log X)，单独积分 Vaughan 点态界的估计更粗。新界将该段真实交叉积分的预算降至 o(X)。与已证双矩恒等式和同权的幂污染上界拼接，剩下的次弧必须在同一尺度上保住主弧正量。",
+        "en": "Parseval and the prime number theorem give O(X log X) on the same support. The proposed bound would pay this part of the signed integral at cost o(X). Use the verified two-moment identity and contamination bound to recover the exact window weight. The remaining minor arcs need a lower bound on the same scales that preserves the positive major-arc term."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Parseval 与素数定理在同一支撑上给 O(X log X)，单独积分 Vaughan 点态界的估计更粗。新界将该段真实交叉积分的预算降至 o(X)。与已证双矩恒等式和同权的幂污染上界拼接，剩下的次弧必须在同一尺度上保住主弧正量。",
+    "en": "Parseval and the prime number theorem give O(X log X) on the same support. The proposed bound would pay this part of the signed integral at cost o(X). Use the verified two-moment identity and contamination bound to recover the exact window weight. The remaining minor arcs need a lower bound on the same scales that preserves the positive major-arc term."
+  }
+}

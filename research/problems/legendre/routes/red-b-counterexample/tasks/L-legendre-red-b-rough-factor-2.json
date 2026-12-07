@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-red-b-rough-factor-2",
+  "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => m.primeFactorsList.length = 2 ∧ (n + 1) ^ 2 ≤ m.minFac ^ 5 ∧ m.minFac ^ 2 ≤ n)).card : ℝ)",
+  "plain_statement": {
+    "zh": "真实空窗须在中段承载定量粗半素数",
+    "en": "A genuine empty window must carry many rough semiprimes in a middle range"
+  },
+  "brief": {
+    "zh": "只约束真实反例。较小因子限在 [(n+1)^(2/5),√n]，较大因子必超过 n。尝试比较修正 Richert 权在这一段的质量和其他区段污染。 这些成员也在 Uₙ 中。两题合起来迫使 |F_Uₙ(−1)|≤M_Uₙ−2c n/log n，同时 F_Uₙ(ω) 的致盲投影仍取等号。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "This applies to genuine counterexamples. Restrict the smaller factor to [(n+1)^(2/5),√n]. The other factor exceeds n. Compare a modified Richert sum with contamination from other ranges. These members also belong to Uₙ. The two estimates would force |F_Uₙ(−1)|≤M_Uₙ−2c n/log n, while the blind projection at the cubic root still attains equality. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

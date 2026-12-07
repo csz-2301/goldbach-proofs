@@ -1,0 +1,26 @@
+{
+  "id": "L-twin-primes-red-a-gap-two-pair-shadow",
+  "statement": "by\n  classical\n  exact\n    let w := fun n : ℕ => if 3<n ∧ Nat.Prime n then Real.log (n : ℝ) else 0\n    let E := fun (t θ : ℝ) (n : ℕ) => Complex.exp\n      (((t*Real.log (n : ℝ) + 2*Real.pi*θ*n : ℝ) : ℂ)*Complex.I)\n    ∃ b : ℕ → ℝ,\n      (∀ n, 0≤b n ∧ b n≤2*w n ∧ b n*b (n+2)=0) ∧\n      ∀ A : ℕ, ∃ C : ℝ, 0<C ∧ ∃ X₀ : ℕ, 4≤X₀ ∧ ∀ X≥X₀,\n        ∀ l u q a : ℕ, l≤u → u≤X → 0<q → q≤X → a<q →\n        ∀ t θ : ℝ, |t|≤(X : ℝ)^A → 0≤θ → θ≤1 →\n          let W := (Finset.Ioc l u).filter (fun n => n%q=a)\n          ‖∑ n ∈ W, ((b n-w n : ℝ) : ℂ)*E t θ n‖ ≤\n            C*Real.sqrt (X : ℝ)*Real.log ((X : ℝ)+2) ∧\n          ∀ h : ℕ, 0<h → h≠2 →\n            ‖∑ n ∈ W.filter (fun n => n+h≤X),\n              ((b n*b (n+h)-w n*w (n+h) : ℝ) : ℂ)*E t θ n‖ ≤\n                C*Real.sqrt (X : ℝ)*(Real.log ((X : ℝ)+2))^2",
+  "plain_statement": {
+    "zh": "红队 A · 保留边缘与其他差值时能否单独消去差二",
+    "en": "Red Team A · Erase gap two while retaining the marginals and all other gaps"
+  },
+  "brief": {
+    "zh": "在真实素数对数权 w 的支撑上构造同一个非负序列 b≤2w，要求 b(n)b(n+2)=0。对所有测试区间、有理加性相位和任意固定幂范围内的对数频率，保留一点评价至 O(√X log X)。对所有正差 h≠2，在两端均≤X 的同一类测试上保留双点评价至 O(√X log²X)。可沿用模 6 成对的反向符号。双点评价对每个符号只改动有限条边，对窗口和相位网格同时使用有界差分。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Construct one sequence 0≤b≤2w on the support of the true prime-log weights w. Require b(n)b(n+2)=0. Preserve one-point tests over intervals, residue classes and phases with any fixed power bound on the logarithmic frequency, to O(√X log X). At every positive gap h≠2, preserve the same two-point tests with both endpoints at most X to O(√X log²X). Try opposite random signs on the pairs 6k−1 and 6k+1. Each sign affects a bounded number of edges for a fixed gap. Use bounded differences simultaneously on grids of the windows and phases. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/39eea39d27ca957d4fe8db35c67ad5967a9b9d2c/research/checkpoint/%E5%AD%AA%E7%94%9F%E7%B4%A0%E6%95%B0%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md#L279",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-twin-primes-wheel-marginal-counterexample",
+    "L-twin-primes-cosine-plancherel"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.TwinPrimes.WheelMarginalCounterexample",
+    "Conjectures.TwinPrimes.CosinePlancherel"
+  ]
+}

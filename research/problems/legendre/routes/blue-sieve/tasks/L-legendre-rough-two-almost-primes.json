@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-rough-two-almost-primes",
+  "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 10 ^ 15 ≤ n →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 2)).card : ℝ)",
+  "plain_statement": {
+    "zh": "从 10¹⁵ 起逐窗给定量粗筛二几乎素数",
+    "en": "Give a quantitative supply of rough two-almost-primes from 10¹⁵ onwards"
+  },
+  "brief": {
+    "zh": "保留最小素因子≥n^(1/4)。Chen 已证充分大窗口有 Ω≤2。使阈值降到 10¹⁵ 可接 Campbell 引理 2.1，得到每一窗都有 Ω≤2。大窗还要求 n/log n 级计数。用显式 Buchstab 切换并跟踪两小因子标记项。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep least prime factor at least n^(1/4). Chen gives Ω≤2 for sufficiently large windows. A cutoff of 10¹⁵ joins Campbell’s Lemma 2.1 to give Ω≤2 for every window. Large windows must also have counts of order n/log n. Try explicit Buchstab switching and track two marked small factors. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

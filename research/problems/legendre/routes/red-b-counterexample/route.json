@@ -1,0 +1,11 @@
+{
+  "id": "red-b-counterexample",
+  "title": {
+    "zh": "红队 B · 真实空窗与 Liouville 致盲",
+    "en": "Red B · Genuine empty windows and Liouville blindness"
+  },
+  "description": {
+    "zh": "在同一真实反例上约束粗筛幸存者、零点相位与 Theta 素数幂污染。Liouville 致盲条件由同一个因子计数剖面承担。",
+    "en": "Constrain rough survivors, zero phases and theta prime-power contamination at the same genuine counterexample. One factor-count profile accounts for all blind Liouville tests."
+  }
+}

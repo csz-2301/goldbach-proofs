@@ -1,0 +1,21 @@
+{
+  "id": "L-sieve-parity-smooth-moving-twf-139-228",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-smooth-moving-2factor-107-189"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+  "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (D₁ D₂ D₃ : ℝ) (α β γ : ℕ → ℝ), 1 ≤ D₁ → 1 ≤ D₂ → 1 ≤ D₃ → D₁ * D₂ * D₃ ≤ x ^ ((139 : ℝ) / 228 - ε) → (∀ d : ℕ, |α d| ≤ 1) → (∀ d : ℕ, |β d| ≤ 1) → (∀ d : ℕ, |γ d| ≤ 1) → |∑ d₁ ∈ Finset.Icc 1 ⌊D₁⌋₊, ∑ d₂ ∈ Finset.Icc 1 ⌊D₂⌋₊, ∑ d₃ ∈ Finset.Icc 1 ⌊D₃⌋₊, if Nat.Coprime (d₁ * d₂ * d₃) a then α d₁ * β d₂ * γ d₃ * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % (d₁ * d₂ * d₃) = a % (d₁ * d₂ * d₃)), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient (d₁ * d₂ * d₃) : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+  "plain_statement": {
+    "zh": "主目标（世界纪录 4）· 无条件光滑移动余数三可分素数分布水平 θ = 139/228",
+    "en": "Target (Record 4) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228"
+  },
+  "brief": {
+    "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`，将三可分素数分布水平推进至 `139/228 ≈ 0.609649`，严格超越 Maynard (2025) `3/5 = 0.6000`、Lichtman (2023) `153/256 = 0.5977` 与 Zhu (2026) `233/384 = 0.6068`，在 `2^k` 上直接导出无条件哥德巴赫上界 `r₂(2^k) ≤ 3.28732 HL`、陈氏常数 `1.6742` 与粗糙度 `0.2717`。思路：将 5 行除数 Hecke 平方四阶矩与上游已形式化多面体 `smooth_moving_twf_139_228_q1` 接入 Lichtman Prop 5.2（阿基米德上限 `66/107` 保留正余量 `175/24396`）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional flagship target: establishes triply well-factorable level `139/228 ≈ 0.609649` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`, strictly surpassing Maynard (2025, `3/5`), Lichtman (2023, `153/256`), and Zhu (2026, `233/384`), yielding `r₂(2^k) ≤ 3.28732 HL`, `C_Chen = 1.6742`, and roughness `0.2717`. Attack: pair the 5-line divisor Hecke-squaring fourth moment with the formalized polytope `smooth_moving_twf_139_228_q1` inside Lichtman Prop 5.2. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

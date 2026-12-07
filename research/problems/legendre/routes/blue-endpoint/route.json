@@ -1,0 +1,11 @@
+{
+  "id": "blue-endpoint",
+  "title": {
+    "zh": "蓝队 · 勒让德猜想",
+    "en": "Blue · Legendre’s conjecture"
+  },
+  "description": {
+    "zh": "在每一对相邻平方之间找一个素数。渐近界还要和可核验的有限覆盖相接。",
+    "en": "Find a prime between each pair of consecutive squares. Join any eventual bound to a verified finite prefix."
+  }
+}

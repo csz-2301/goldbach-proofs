@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-kloosterman-modulation",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "蓝队 · 对 Kloosterman 和证明调制一致的例外集输入",
+    "en": "Blue · Bound the modulated Kloosterman average for exception set compression"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-kloosterman-modulation",
+      "statement": "by\n  classical\n  exact\n    let S : (q : ℕ) → [NeZero q] → ZMod q → ZMod q → ℂ := fun q _ a b =>\n      ∑ x : (ZMod q)ˣ, ZMod.stdAddChar (a*(x : ZMod q) + b*(↑x⁻¹ : ZMod q))\n    let Jd := fun J : ℝ => Finset.Ioc ⌊J⌋₊ ⌊2*J⌋₊\n    let phase := fun t : ℝ => Complex.exp (2*(Real.pi : ℂ)*Complex.I*(t : ℂ))\n    ∀ (ω : ℝ → ℂ), (∀ j : ℕ, ContDiff ℝ j ω) → Function.support ω ⊆ Set.Icc (1/2 : ℝ) (5/2) →\n      ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, 0 < K ∧\n        ∀ (R m : ℕ) (H J τ : ℝ) (s : ℤ) (γ : ℕ → ℂ),\n          0 < R → 0 < m → 1 ≤ H → 1/2 ≤ J → (s = 1 ∨ s = -1) →\n          let C : ℝ := H * Real.sqrt R\n          let g : ℝ := Nat.gcd R m\n          let M : ℝ := (m : ℝ)*J\n          let T : ℝ := C / (Real.sqrt (max (m : ℝ) ((R : ℝ)^2/g))*Real.sqrt (max J (R : ℝ)))\n          let A : ℝ := Real.sqrt (∑ j ∈ Jd J, ‖γ j‖^2)\n          ‖∑ j ∈ Jd J, γ j *\n            ∑ i ∈ Finset.range ⌈(5/2 : ℝ)*H⌉₊,\n              if (i+1).Coprime R then\n                ω ((i+1 : ℕ)/H) * phase (τ*((i+1 : ℕ)/H)) *\n                  S (i+1) (m : ZMod (i+1)) ((s : ZMod (i+1))*(j : ZMod (i+1))*(R : ZMod (i+1))⁻¹)\n              else 0‖ ≤\n            K*(1+|τ|)^(7 : ℕ)*((R : ℝ)*m*J*C)^ε*(1+T)^(7/32 : ℝ) *\n              (C^2*A/(C+Real.sqrt M))*Real.sqrt (1+M/C^2+Real.sqrt (g*m)/(R : ℝ)) *\n                Real.sqrt (1+M/C^2+J/(R : ℝ))",
+      "plain_statement": {
+        "zh": "蓝队 · 对 Kloosterman 和证明调制一致的例外集输入",
+        "en": "Blue · Bound the modulated Kloosterman average for exception set compression"
+      },
+      "brief": {
+        "zh": "待证。固定支撑于 [1/2,5/2] 的光滑权 ω 和 ε>0。对全部调制 τ、两个符号和全部层级共用一个常数，调制损失至多 (1+|τ|)⁷。按 Pascadi 推论 5.5 的证明分别追踪 Fourier 反演和各谱部分的导数。保留固定指标项 √(g m)/R 和 Kim–Sarnak 的 7/32 谱指数。 令 τ=0 恢复推论 5.5 的这一固定权实例。新量词要求显式的调制代价。放宽 7/32 至 1/2 后所得输入等于 goldbach-frontier 的 PublishedKloostermanBoundWith (1/2)，可用其条件归约把真实例外指数推进到任意 θ>19/150。预期仍容许稀疏漏点。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix a smooth weight ω on [1/2,5/2] and ε>0. Use one constant for all modulations, signs and levels, with loss (1+|τ|)⁷. Track the derivatives in Fourier inversion and in each spectral term of Pascadi, Corollary 5.5. Keep the fixed-index factor √(g m)/R and spectral exponent 7/32. Set τ=0 to recover this fixed-weight case of Corollary 5.5. The new bound gives an explicit cost for modulation. Enlarge 7/32 to 1/2 to supply PublishedKloostermanBoundWith (1/2) in goldbach-frontier. Its conditional theorem would then give the true exception set bound for every θ>19/150. Individual exceptions can remain. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1017/fmp.2026.10025",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-exception-four-sevenths-unconditional"
+      ],
+      "route": "exceptions",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-kloosterman-modulation"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "令 τ=0 恢复推论 5.5 的这一固定权实例。新量词要求显式的调制代价。放宽 7/32 至 1/2 后所得输入等于 goldbach-frontier 的 PublishedKloostermanBoundWith (1/2)，可用其条件归约把真实例外指数推进到任意 θ>19/150。预期仍容许稀疏漏点。",
+        "en": "Set τ=0 to recover this fixed-weight case of Corollary 5.5. The new bound gives an explicit cost for modulation. Enlarge 7/32 to 1/2 to supply PublishedKloostermanBoundWith (1/2) in goldbach-frontier. Its conditional theorem would then give the true exception set bound for every θ>19/150. Individual exceptions can remain."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "令 τ=0 恢复推论 5.5 的这一固定权实例。新量词要求显式的调制代价。放宽 7/32 至 1/2 后所得输入等于 goldbach-frontier 的 PublishedKloostermanBoundWith (1/2)，可用其条件归约把真实例外指数推进到任意 θ>19/150。预期仍容许稀疏漏点。",
+    "en": "Set τ=0 to recover this fixed-weight case of Corollary 5.5. The new bound gives an explicit cost for modulation. Enlarge 7/32 to 1/2 to supply PublishedKloostermanBoundWith (1/2) in goldbach-frontier. Its conditional theorem would then give the true exception set bound for every θ>19/150. Individual exceptions can remain."
+  }
+}

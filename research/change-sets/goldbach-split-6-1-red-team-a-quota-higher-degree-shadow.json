@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "444ced06a832bd71f7b11215de1dce4798edbd3e",
+  "request_id": "goldbach-split-6-1-red-team-a-quota-higher-degree-shadow",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "红队 A · 消去目标配额的一阶类并保留完整邻域的高阶质量",
+    "en": "Red A · Erase first homology at the target quota while matching nearby higher-degree masses"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-quota-higher-degree-shadow",
+      "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let w := fun n p : ℕ => if p ≤ n ∧ p.Prime then Real.log p else 0\n    let rep := fun (v : ℕ → ℝ) (m : ℕ) => ∑ k ∈ Finset.range (m+1), v k * v (m-k)\n    let pairs := fun n m : ℕ => ((Finset.range (m+1)).filter (fun k =>\n      k ≤ n ∧ m-k ≤ n ∧ k.Prime ∧ (m-k).Prime)).card\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∃ h : ℕ → ℝ, (∀ k, 0 ≤ h k ∧ h k ≤ 2*w n k) ∧ rep h n = 0 ∧\n        (∀ t : ℝ, ‖∑ k ∈ Finset.range (n+1), ((h k - w n k : ℝ) : ℂ)*e (k*t)‖\n          ≤ C * Real.sqrt n * (Real.log n)^2) ∧\n        (∀ m ≤ 2*n, m ≠ n →\n          |rep h m - rep (w n) m| ≤ C*(Real.log n)^2 *\n            (1 + Real.sqrt ((pairs n m:ℝ)*Real.log n))) ∧\n        (∀ k Q : ℕ, (k = 3 ∨ k = 4) → Q ≤ 4*n+2 →\n          let F := (((Finset.Icc 3 n).filter Nat.Prime).powersetCard k).filter (fun J =>\n            let s := ∑ p ∈ J, p\n            Q ≤ s+2 ∧ s < Q)\n          let B := fun v : ℕ → ℝ => ∑ J ∈ F, ∏ p ∈ J, v p\n          |B h - B (w n)| ≤ C*(n:ℝ)^((k:ℝ)-3/2)*(Real.log n)^(k+1))",
+      "plain_statement": {
+        "zh": "红队 A · 消去目标配额的一阶类并保留完整邻域的高阶质量",
+        "en": "Red A · Erase first homology at the target quota while matching nearby higher-degree masses"
+      },
+      "brief": {
+        "zh": "待证。保留 Linnik 红 A 的全部对数加权 Fourier 与非目标二元估计。对同一个无配对权 h，在所有配额 Q≤4N+2 上同时近似配额复形第 2、3 阶的加权质量。每个相异奇素数顶点集合 J 在 Q−2≤∑J<Q 时贡献 ∏_{p∈J}h(p)，按 |J|=3、4 分层。误差须至多 C N^(|J|−3/2)log^(|J|+1)N。先拆出包含完整反射对的集合，再对反射块使用有界差分。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the verified Linnik Red A Fourier and off-target bounds. Use the same weight to approximate the weighted degree-two and degree-three masses at every quota Q≤4N+2. A set J of distinct odd prime vertices contributes the product of its vertex weights when Q−2≤sum J<Q. The error must be at most C N^(|J|−3/2) log^(|J|+1)N. Separate vertex sets that contain a complete reflection pair, then use bounded differences on the reflection blocks. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/1104.4324",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-linnik-shift-shadow",
+        "L-goldbach-log-correlation-iff"
+      ],
+      "route": "representations",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-quota-higher-degree-shadow"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "删去高阶条件即恢复 Linnik 红 A。Pakianathan–Winfree 定理 1.3–1.4 给出这些加权量背后的无权计数模型。若成立，则即使同时读到完整配额范围的两阶统计且误差较低，也不能从此类重加权模型恢复目标一阶质量。",
+        "en": "Dropping the higher-degree tests recovers Linnik Red A. Pakianathan–Winfree Theorems 1.3–1.4 identify the underlying unweighted counts. A witness would show that the two higher-degree profiles, even at these smaller error scales, do not determine positivity of the weighted first-degree mass at the target."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "删去高阶条件即恢复 Linnik 红 A。Pakianathan–Winfree 定理 1.3–1.4 给出这些加权量背后的无权计数模型。若成立，则即使同时读到完整配额范围的两阶统计且误差较低，也不能从此类重加权模型恢复目标一阶质量。",
+    "en": "Dropping the higher-degree tests recovers Linnik Red A. Pakianathan–Winfree Theorems 1.3–1.4 identify the underlying unweighted counts. A witness would show that the two higher-degree profiles, even at these smaller error scales, do not determine positivity of the weighted first-degree mass at the target."
+  }
+}

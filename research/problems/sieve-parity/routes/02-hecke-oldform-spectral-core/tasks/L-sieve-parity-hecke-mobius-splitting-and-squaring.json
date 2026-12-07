@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/UniversalDivisorHeckeSquaring.lean",
+  "statement": "∀ (lam χ : ℕ → ℂ), lam 1 = 1 → χ 1 = 1 → (∀ a b : ℕ, 1 ≤ a → 1 ≤ b → χ (a * b) = χ a * χ b) → (∀ a b : ℕ, 1 ≤ a → 1 ≤ b → Nat.Coprime a b → lam (a * b) = lam a * lam b) → (∀ p r : ℕ, p.Prime → lam (p ^ (r + 2)) = lam p * lam (p ^ (r + 1)) - χ p * lam (p ^ r)) → (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → lam m * lam n = ∑ d ∈ (Nat.gcd m n).divisors, χ d * lam (m * n / (d * d))) ∧ (∀ b D₂ : ℕ, 1 ≤ b → 1 ≤ D₂ → Squarefree D₂ → lam (b * D₂) = ∑ g ∈ (Nat.gcd b D₂).divisors, (ArithmeticFunction.moebius g : ℂ) * χ g * lam (b / g) * lam (D₂ / g))",
+  "plain_statement": {
+    "zh": "由素数幂 Hecke 递推推出完整 Hecke 乘积恒等式与无平方因子 Möbius–Hecke 裂分",
+    "en": "Full Hecke multiplication relation and squarefree Möbius–Hecke splitting from prime-power recursion"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 代数数论引理（消解上游 `HeckeMultiplicativityInput` 与 5 行除数 Hecke 平方四阶矩的前置裂分条件）。思路：先在单素数幂 `m = p^a, n = p^b` 上对 `min(a, b)` 归纳证出 Hecke 卷积公式，再由互素乘性合并为一般 `m, n`；第二式对无平方因子 `D₂` 用 Möbius 反演（对 `gcd(b, D₂)` 的每个素因子逐一拆开 `lam(b D₂) = lam(b) lam(D₂) - χ(p) lam(b/p) lam(D₂/p)`）即可闭环。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma discharging `HeckeMultiplicativityInput` and the exact Möbius–Hecke splitting hypothesis of `UniversalDivisorHeckeSquaring`. Attack: induct on `min(a, b)` for prime powers `p^a, p^b`, lift via coprime multiplicativity to general `m, n`, and apply Möbius inversion over divisors of `gcd(b, D₂)` for squarefree `D₂`. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

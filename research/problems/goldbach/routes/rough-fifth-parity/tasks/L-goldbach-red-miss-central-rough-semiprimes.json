@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-miss-central-rough-semiprimes",
+  "statement": "by\n  classical\n  exact\n    let twin : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1 - 1/((p : ℝ)-1)^2 else 1\n    let Θ := fun n : ℕ => twin * (∏ p ∈ n.primeFactors.filter (fun p => 2 < p),\n      ((p : ℝ)-1)/((p : ℝ)-2)) * (n : ℝ)/(Real.log (n : ℝ))^2\n    let witnesses := fun n : ℕ => (Finset.range n).filter (fun p =>\n      p.Prime ∧ ((n-p).Prime ∨\n        (n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5 ∧\n          ArithmeticFunction.cardFactors (n-p) = 2)))\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      (1233/625 : ℝ) * Θ n ≤ ((witnesses n).card : ℝ)",
+  "plain_statement": {
+    "zh": "红队：真实漏点能把陈氏下界集中到中央五次根粗半素数吗？",
+    "en": "At a missed even number, how many central fifth-root-rough semiprimes are forced?"
+  },
+  "brief": {
+    "zh": "对每个充分大偶数保留全部真素数对，只计 N/3<p<2N/3 且补数两个素因子都大于 N^(1/5) 的半素数，平方按重数计。求两类之和 ≥1.9728 Θ，Θ 为半奇异级数乘 N/log²N。放宽半素数范围即恢复 Li（2026，定理 1.1）的陈氏下界。可在 Chen 切换前分别标记素数项和半素数项，对后者按最小因子和 p 的窗口核算损失。真实漏点必须由同一中央粗筛集的 B₂ 独自支付 1.9728 Θ。已有两道开放的中央半素数上界题若成立，合计至多 1.925 Θ，可留下 239Θ/5000 个有序真素数对。 可跨题引用已核验模块，在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import。gap.imports 推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "For every sufficiently large even N keep all genuine prime pairs. Count semiprime complements only when N/3<p<2N/3 and both factors exceed N^(1/5). Count multiplicity in squares. Seek a combined lower bound of 1.9728 Θ, where Θ is half the singular series times N/log²N. Removing the semiprime restrictions recovers Li (2026), Theorem 1.1. Mark primes and semiprimes separately before Chen switching, then track the least factor and the p-window for semiprimes. At a genuine miss the central rough B₂ alone must supply 1.9728 Θ. The two open central semiprime caps together would give at most 1.925 Θ, leaving 239Θ/5000 ordered prime pairs. Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://doi.org/10.59277/mrar.2026.28.78.1.2.39",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-rough-fifth-bridge",
+    "L-goldbach-rough-fifth-mass"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthBridge",
+    "Conjectures.Goldbach.RoughFifthMass"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "2a7e552048b9cecc24c5bff6a8648401910663e4",
+  "request_id": "audit3-goldbach-red-team-b-linnik-five-short-first-moment",
+  "parent": {
+    "id": "L-goldbach-red-team-b-linnik-five-short-first-moment",
+    "statement_sha256": "dc64b6d1675d96023c351f37c6d28f255c64bcaebba3273ecb0221710d27e47f"
+  },
+  "motivation": {
+    "zh": "红队 B · 补齐五幂短窗大值区域中的非径向能量",
+    "en": "Red B · Control the missing nonradial energy in the five-power short window"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-linnik-five-short-shaped-energy",
+      "statement": "by\n  classical\n  exact\n    let GRH : Prop :=\n      ∀ (d : ℕ) (_ : NeZero d), ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let E := fun x : ℝ => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    GRH → ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∀ ε : ℝ, 0 < ε →\n      ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n        let R := Real.sqrt N\n        let P := R / (Nat.log 2 N : ℝ)^8\n        let M := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q:ℝ) ≤ P ∧ a ≤ q ∧ a.Coprime q ∧\n          |t - (a:ℝ)/q| ≤ 1/((q:ℝ)*R)}\n        let S := fun t : ℝ => ∑ p ∈ (Finset.Ioc ⌊(N:ℝ)^(1-κ)⌋₊ N).filter Nat.Prime,\n          (Real.log p : ℂ) * E ((p:ℝ)*t)\n        let log₂ := Real.log N / Real.log 2\n        ∀ L : ℕ, 1 ≤ L → Nat.log 2 N / 20 ≤ L → L ≤ ⌊log₂-Real.sqrt log₂⌋₊ →\n          let G := fun t : ℝ => ∑ j ∈ Finset.Icc 1 L, E (((2:ℕ)^j : ℕ)*t)\n          let z := fun t : ℝ => G t / (L : ℂ)\n          let r : ℝ := (25/32 : ℝ)^2/2\n          intervalIntegral\n            ({t : ℝ | t ∉ M ∧ ‖z t‖ < 25/32 ∧ r < (1+r-(z t).re)*‖z t‖^2}.indicator (fun t => ‖S t‖^2))\n            (0:ℝ) 1 MeasureTheory.volume ≤ ε * (N:ℝ)",
+      "plain_statement": {
+        "zh": "红队 B · 补齐五幂短窗大值区域中的非径向能量",
+        "en": "Red B · Control the missing nonradial energy in the five-power short window"
+      },
+      "brief": {
+        "zh": "Li–Liu 命题 5.2、引理 4.4 与第 7 节在长指数窗给出外部区域的能量估计。z=G/L，r=(25/32)²/2。已证径向带只控制 |z|≥25/32；本题补上其内满足 (1+r−Re z)|z|²>r 的部分，指数窗可短至原长的约 1/20。相加后在整个外部区域、同一 GRH 弧划分上有 o(N)，乘去重五幂核至多损失 |D|。其余弧的一阶矩正余量仍需证明。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Li–Liu, Proposition 5.2, Lemma 4.4 and §7, control the outside region at the long exponent cutoff. Write z=G/L and r=(25/32)²/2. The accepted radial estimate handles |z|≥25/32. Cover the part below that threshold where (1+r−Re z)|z|²>r, down to the short cutoff. Together the bounds give o(N) on the full exterior under the same GRH arc split. The distinct-shift kernel costs at most |D|. The other arcs must still supply a positive first moment. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S5.SS2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-linnik-short-large-value-energy",
+        "L-goldbach-blue-linnik-five-shift-second-moment"
+      ],
+      "route": "linnik-all-range"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-five-short-shaped-energy"
+      ],
+      "output": "L-goldbach-red-team-b-linnik-five-short-first-moment",
+      "explanation": {
+        "zh": "Li–Liu 命题 5.2、引理 4.4 与第 7 节在长指数窗给出外部区域的能量估计。z=G/L，r=(25/32)²/2。已证径向带只控制 |z|≥25/32；本题补上其内满足 (1+r−Re z)|z|²>r 的部分，指数窗可短至原长的约 1/20。相加后在整个外部区域、同一 GRH 弧划分上有 o(N)，乘去重五幂核至多损失 |D|。其余弧的一阶矩正余量仍需证明。",
+        "en": "Li–Liu, Proposition 5.2, Lemma 4.4 and §7, control the outside region at the long exponent cutoff. Write z=G/L and r=(25/32)²/2. The accepted radial estimate handles |z|≥25/32. Cover the part below that threshold where (1+r−Re z)|z|²>r, down to the short cutoff. Together the bounds give o(N) on the full exterior under the same GRH arc split. The distinct-shift kernel costs at most |D|. The other arcs must still supply a positive first moment."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 B · 补齐五幂短窗大值区域中的非径向能量",
+    "en": "Red B · Control the missing nonradial energy in the five-power short window"
+  }
+}

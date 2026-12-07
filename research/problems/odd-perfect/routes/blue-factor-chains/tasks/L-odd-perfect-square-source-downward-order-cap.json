@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-square-source-downward-order-cap",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Even (n.factorization p) ∧ q < p)).card ≤ A",
+  "plain_statement": {
+    "zh": "蓝队 · 控制平方部分的下行短阶目标",
+    "en": "Blue · Bound downward short-order targets from the square part"
+  },
+  "brief": {
+    "zh": "对偶数指数源 p，只计 q < p 且真实阶在 [2,D] 中的 σ 边，合并相同目标后求只依赖 D 的上界。在每个目标 q 固定 d，源落在模 q 的 φ(d) 个原根剩余类。大于 q 的源可重复剩余类，因此需要直接控制 n 的素因子支撑在这些剩余类中的重叠，并使用真实 σ 赋值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use σ-edges from even-exponent sources p with q < p and actual order in [2,D]. Bound the number of distinct targets in terms of D. For each fixed order d and target q, the sources lie in φ(d) primitive residue classes modulo q. Sources above q can repeat a residue. Use the actual support of n and the σ valuations to control these overlaps. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

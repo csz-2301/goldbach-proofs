@@ -1,0 +1,21 @@
+{
+  "id": "L-neg-moments-fejer-fourier-hybrid-identity",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-neg-moments-primitive-char-gram-identity"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/HybridFejerKernel.lean",
+  "statement": "open MeasureTheory in letI := Classical.propDecidable; ∀ (q : ℕ) (B tc : ℝ) (S : Finset ℕ) (a : ℕ → ℂ), 1 ≤ q → 1 ≤ B → (∀ n ∈ S, 1 ≤ n ∧ Nat.Coprime n q) → let W (u : ℝ) : ℝ := if u = 0 then 1 else (Real.sin (u / 4) / (u / 4)) ^ 2; let gramEntry (m n : ℕ) : ℝ := ∑ d ∈ q.divisors, if d ∣ Nat.dist m n then (ArithmeticFunction.moebius (q / d) : ℝ) * (Nat.totient d : ℝ) else 0; let fejerMult (m n : ℕ) : ℝ := max 0 (1 - 2 * B * |Real.log ((n : ℝ) / (m : ℝ))|); (1 / (4 * Real.pi * B)) * (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (·.IsPrimitive), ∫ t : ℝ, W ((t - tc) / B) * ‖∑ n ∈ S, a n * χ (n : ZMod q) * ((n : ℂ) ^ (-(t : ℂ) * Complex.I))‖ ^ 2) = ∑ m ∈ S, ∑ n ∈ S, (gramEntry m n * fejerMult m n) * ((a m * ((m : ℂ) ^ (-(tc : ℂ) * Complex.I))) * star (a n * ((n : ℂ) ^ (-(tc : ℂ) * Complex.I)))).re",
+  "plain_statement": {
+    "zh": "Fejér 窗傅里叶变换与本原特征-时间混合均方恒等式",
+    "en": "Fejér window Fourier transform and hybrid primitive-character mean-square identity"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（对应 `HybridFejerIdentityInputs` 与论文 Lemma 2.2）。思路：对 W(u)=(sin(u/4)/(u/4))² 用 [-1/4,1/4] 指示函数自卷积 + Plancherel 证 ∫ W(u)e^{-iξu}du = 4π max(0, 1−2|ξ|)，作变量替换 t=tc+Bu，交换有限和与积分，并调用 `L-neg-moments-primitive-char-gram-identity`。与已证显式阈值 log log(qB)≥100 结合后，立即给出对全部合数模 q 零 φ(q)/φ*(q) 损失的无条件混合大筛。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma discharging `HybridFejerIdentityInputs` (Paper Lemma 2.2). Attack: evaluate ∫ W(u) e^{-iξu} du = 4π max(0, 1 − 2|ξ|) by Plancherel on the self-convolution of 1_{[-1/4,1/4]}, substitute t = tc + B u, interchange finite sums and the Bochner integral, and apply `L-neg-moments-primitive-char-gram-identity`. Feeds single-line and hybrid moment bounds without φ(q)/φ*(q) density loss. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

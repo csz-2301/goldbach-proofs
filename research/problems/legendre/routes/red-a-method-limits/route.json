@@ -1,0 +1,11 @@
+{
+  "id": "red-a-method-limits",
+  "title": {
+    "zh": "红队 A · 方法输入的充分性",
+    "en": "Red A · Sufficiency of method inputs"
+  },
+  "description": {
+    "zh": "构造保留除数、主弧或自守余项数据的零窗权模型。每项结论对应题面指定的输入。",
+    "en": "Construct zero-window weight models that preserve divisor, arc or automorphic remainder data. Each conclusion applies to the specified inputs."
+  }
+}

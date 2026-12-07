@@ -1,0 +1,1378 @@
+import Conjectures.Erdos.P501V2.Flypitch4.ToMathlib
+import Mathlib.SetTheory.ZFC.Basic
+import Mathlib.SetTheory.ZFC.Ordinal
+import Mathlib.SetTheory.Ordinal.Arithmetic
+
+universe u
+
+noncomputable section
+
+theorem one_lt_two_root : (1 : Ordinal) < 2 := one_lt_two
+
+
+
+
+
+namespace Ordinal
+
+lemma lt_zero_false {x : Ordinal} : x < 0 → False :=
+  fun h => absurd h (not_lt.mpr (bot_le (a := x)))
+
+end Ordinal
+
+
+
+
+
+
+namespace PSet
+
+
+abbrev ordinalMk : Ordinal.{u} → PSet.{u} := Ordinal.toPSet
+
+
+
+abbrev succ_ord (x : PSet) : PSet := insert x x
+
+
+
+lemma powerset_type {x : PSet} : (powerset x).Type = Set (x.Type) := by
+  cases x; rfl
+
+@[simp]  lemma mem_mk' {x : PSet} {i} : x.Func i ∈ x := PSet.func_mem x i
+
+lemma mem_unfold {x y : PSet} : x ∈ y ↔ ∃ j : y.Type, Equiv x (y.Func j) := by
+  cases y; rfl
+
+lemma ext_iff {x y : PSet} : Equiv x y ↔ ∀ z, z ∈ x ↔ z ∈ y :=
+  PSet.equiv_iff_mem
+
+lemma mem_mem_false {x y : PSet.{u}} (H₁ : x ∈ y) (H₂ : y ∈ x) : False :=
+  PSet.mem_asymm H₂ H₁
+
+@[simp]  lemma mem_self {x : PSet.{u}} (H : x ∈ x) : False :=
+  PSet.mem_irrefl x H
+
+
+lemma typein_lt_type' {ξ : Ordinal} {i : ξ.out.α} :
+    @Ordinal.typein _ ξ.out.r ξ.out.wo i < ξ := by
+  have h := @Ordinal.typein_lt_type _ ξ.out.r ξ.out.wo i
+  
+  
+  rwa [show Ordinal.type ξ.out.r = ξ from ξ.out_eq] at h
+
+
+
+
+@[simp]  lemma ordinalMk_type {η : Ordinal} : (ordinalMk η).Type = η.ToType :=
+  Ordinal.type_toPSet η
+
+
+lemma mem_ordinalMk_iff {η : Ordinal} {x : PSet} :
+    x ∈ ordinalMk η ↔ ∃ a < η, Equiv x (ordinalMk a) :=
+  Ordinal.mem_toPSet_iff
+
+
+lemma mk_mem_mk_of_lt {ξ η : Ordinal} (H_lt : ξ < η) :
+    ordinalMk ξ ∈ ordinalMk η :=
+  mem_ordinalMk_iff.mpr ⟨ξ, H_lt, PSet.Equiv.refl _⟩
+
+
+
+lemma ordinalMk_zero_equiv : PSet.Equiv (ordinalMk (0 : Ordinal.{u})) (∅ : PSet.{u}) := by
+  apply PSet.Mem.ext; intro z
+  simp [mem_ordinalMk_iff]
+
+
+@[simp]  lemma ordinalMk_zero_zfset : ZFSet.mk (ordinalMk (0 : Ordinal.{u})) = ∅ := by
+  rw [ZFSet.eq_empty]
+  intro y hy
+  
+  induction y using Quotient.inductionOn with
+  | h p =>
+    
+    
+    rw [show (⟦p⟧ : ZFSet) = ZFSet.mk p from rfl] at hy
+    rw [ZFSet.mk_mem_iff] at hy
+    rw [mem_ordinalMk_iff] at hy
+    obtain ⟨a, ha, _⟩ := hy
+    exact absurd ha (not_lt.mpr (bot_le))
+
+
+
+
+
+lemma ordinalMk_zero_type : IsEmpty (ordinalMk (0 : Ordinal.{u})).Type := by
+  rw [ordinalMk_type]
+  exact Ordinal.isEmpty_toType_zero
+
+
+lemma ordinalMk_succ_mem_iff {η : Ordinal} {x : PSet} :
+    x ∈ ordinalMk (Order.succ η) ↔ x ∈ ordinalMk η ∨ Equiv x (ordinalMk η) := by
+  rw [mem_ordinalMk_iff, mem_ordinalMk_iff]
+  constructor
+  · rintro ⟨a, ha, heq⟩
+    rw [Order.lt_succ_iff] at ha
+    rcases ha.eq_or_lt with rfl | hlt
+    · right; exact heq
+    · left; exact ⟨a, hlt, heq⟩
+  · rintro (⟨a, ha, heq⟩ | heq)
+    · exact ⟨a, ha.trans (Order.lt_succ η), heq⟩
+    · exact ⟨η, Order.lt_succ η, heq⟩
+
+
+@[simp]  lemma succ_ord_type {x : PSet} : (succ_ord x).Type = Option (x.Type) := by
+  cases x; rfl
+
+@[simp]  lemma option_succ_ord_type {x : PSet} :
+    Option (succ_ord x).Type = Option (Option (x.Type)) := by simp
+
+def succ_type_cast {x : PSet} : (succ_ord x).Type → Option (x.Type) := cast succ_ord_type
+def succ_type_cast' {x : PSet} : Option (x.Type) → (succ_ord x).Type := cast succ_ord_type.symm
+
+def option_cast' {x : PSet} : Option (Option x.Type) → Option (succ_ord x).Type :=
+  cast option_succ_ord_type.symm
+
+@[simp]  lemma succ_ord_func_none {x : PSet} :
+    (succ_ord x).Func (succ_type_cast' none) = x := by cases x; rfl
+
+@[simp]  lemma succ_ord_func_some {x : PSet} {i} :
+    (succ_ord x).Func (succ_type_cast' (some i)) = x.Func i := by cases x; rfl
+
+lemma succ_type_forall {x : PSet} {P : (succ_ord x).Type → Prop} :
+    (∀ (i : (succ_ord x).Type), P i) = ∀ (i : Option (x.Type)), P (succ_type_cast' i) := by
+  cases x; rfl
+
+lemma succ_type_exists {x : PSet} {P : (succ_ord x).Type → Prop} :
+    (∃ (i : (succ_ord x).Type), P i) = ∃ (i : Option (x.Type)), P (succ_type_cast' i) := by
+  cases x; rfl
+
+lemma option_succ_type_forall {x : PSet} {P : Option (succ_ord x).Type → Prop} :
+    (∀ i : Option (succ_ord x).Type, P i) =
+    ∀ (i : Option (Option x.Type)), P (option_cast' i) := by
+  cases x; rfl
+
+
+@[simp]  lemma ordinalMk_limit_type {η : Ordinal} (H_limit : Order.IsSuccLimit η) :
+    (ordinalMk η).Type = η.ToType :=
+  ordinalMk_type
+
+@[simp]  lemma mem_mk_limit_of_lt {η : Ordinal} (_H_limit : Order.IsSuccLimit η)
+    (ξ : Ordinal) (Hξ : ξ < η) : ordinalMk ξ ∈ ordinalMk η :=
+  mk_mem_mk_of_lt Hξ
+
+
+
+def epsilon_well_orders (x : PSet.{u}) : Prop :=
+  (∀ y, y ∈ x → (∀ z, z ∈ x → (Equiv y z ∨ y ∈ z ∨ z ∈ y))) ∧
+  (∀ u, u ⊆ x → (¬ (Equiv u (∅ : PSet.{u})) → ∃ y, (y ∈ u ∧ (∀ z', z' ∈ u → ¬ z' ∈ y))))
+
+def is_transitive (x : PSet) : Prop := ∀ y, y ∈ x → y ⊆ x
+
+def Ord (x : PSet) : Prop := epsilon_well_orders x ∧ is_transitive x
+
+@[simp]  lemma is_transitive_of_Ord {x} (H : Ord x) : is_transitive x := H.right
+
+@[simp]  lemma is_ewo_of_Ord {x} (H : Ord x) : epsilon_well_orders x := H.left
+
+@[simp]  lemma equiv_refl' {x : PSet} : PSet.Equiv x x := PSet.Equiv.refl _
+
+lemma equiv_of_eq {x y : PSet} : ZFSet.mk x = ZFSet.mk y → PSet.Equiv x y :=
+  ZFSet.exact
+
+lemma equiv_iff_eq {x y : PSet} : Equiv x y ↔ ZFSet.mk x = ZFSet.mk y :=
+  ⟨ZFSet.sound, ZFSet.exact⟩
+
+
+lemma mem_iff {x y : PSet} : x ∈ y ↔ ZFSet.mk x ∈ ZFSet.mk y := by
+  simp [ZFSet.mk_mem_iff]
+
+lemma not_mem_iff {x y : PSet} : x ∉ y ↔ ¬ (ZFSet.mk x ∈ ZFSet.mk y) := by
+  simp [ZFSet.mk_mem_iff]
+
+lemma mem_sound {x y : PSet} : x ∈ y ↔ ZFSet.mk x ∈ ZFSet.mk y := mem_iff
+
+
+lemma mem_insert_mem {x y z : PSet} (H : x ∈ insert y z) : Equiv x y ∨ x ∈ z :=
+  PSet.mem_insert_iff.mp H
+
+lemma mem_insert_intro {x y z : PSet} (H : Equiv x y ∨ x ∈ z) : x ∈ insert y z :=
+  PSet.mem_insert_iff.mpr H
+
+@[simp]  lemma mem_succ_ord (x : PSet) : x ∈ succ_ord x :=
+  PSet.mem_insert_iff.mpr (Or.inl (PSet.Equiv.refl _))
+
+lemma subset_of_all_mem {x y : PSet} (H : ∀ z, z ∈ y → z ∈ x) : y ⊆ x :=
+  PSet.subset_iff.mpr (fun _ hz => H _ hz)
+
+lemma all_mem_of_subset {x y : PSet} (H : y ⊆ x) : ∀ z, z ∈ y → z ∈ x :=
+  fun z hz => PSet.mem_of_subset H hz
+
+lemma subset_iff_all_mem {x y : PSet} : y ⊆ x ↔ ∀ z, z ∈ y → z ∈ x :=
+  PSet.subset_iff
+
+lemma ZFSet_mem_mk' {x : PSet} {i} : ZFSet.mk (x.Func i) ∈ ZFSet.mk x := by
+  rw [← mem_iff]; exact mem_mk' (x := x) (i := i)
+
+lemma mem_trans_of_transitive {x y z : PSet} (H₁ : x ∈ y) (H₂ : y ∈ z)
+    (H_trans : is_transitive z) : x ∈ z :=
+  all_mem_of_subset (H_trans y H₂) x H₁
+
+lemma empty_empty : (∅ : ZFSet) = ZFSet.mk (∅ : PSet) := rfl
+
+
+@[simp]  lemma empty_type : PSet.Type (∅ : PSet) = PEmpty := by
+  rw [PSet.empty_def]
+
+lemma exists_mem_of_nonempty {x : PSet.{u}} (H : ¬ Equiv x (∅ : PSet.{u})) : ∃ y, y ∈ x := by
+  by_contra h
+  push_neg at h
+  exact H (PSet.Mem.ext (fun w => ⟨fun hw => absurd hw (h w),
+    fun hw => absurd hw (PSet.notMem_empty w)⟩))
+
+lemma not_empty_of_not_equiv_empty {x : PSet.{u}} (H : ¬ Equiv x (∅ : PSet.{u})) :
+    ZFSet.mk x ≠ ∅ := by
+  intro H'
+  apply H
+  
+  have : ZFSet.mk x = ZFSet.mk (∅ : PSet.{u}) := by
+    rw [H']; rfl
+  exact ZFSet.exact this
+
+lemma is_epsilon_well_founded (x : PSet.{u}) :
+    ∀ (u : PSet.{u}), u ⊆ x → ¬ Equiv u (∅ : PSet.{u}) →
+    ∃ (y : PSet), y ∈ u ∧ ∀ (z' : PSet), z' ∈ u → z' ∉ y := by
+  intro u _Hu Hu_ne_empty
+  classical
+  by_contra h
+  push_neg at h
+  
+  have Hu_ne : ZFSet.mk u ≠ ∅ := not_empty_of_not_equiv_empty Hu_ne_empty
+  obtain ⟨y, Hy₁, Hy₂⟩ := ZFSet.regularity (ZFSet.mk u) Hu_ne
+  
+  
+  have Hy₁' : y.out ∈ u := by
+    have : ZFSet.mk y.out ∈ ZFSet.mk u := by
+      rw [ZFSet.mk_out y]; exact Hy₁
+    exact mem_iff.mpr this
+  obtain ⟨z, Hz₁, Hz₂⟩ := h y.out Hy₁'
+  
+  apply ZFSet.notMem_empty (ZFSet.mk z)
+  rw [← Hy₂]
+  apply ZFSet.mem_inter.mpr
+  exact ⟨mem_iff.mp Hz₁, by rw [← ZFSet.mk_out y]; exact mem_iff.mp Hz₂⟩
+
+@[simp]  lemma Ord_empty : Ord (∅ : PSet.{u}) := by
+  refine ⟨⟨fun y hy => absurd hy (PSet.notMem_empty y), ?_⟩,
+    fun y hy => absurd hy (PSet.notMem_empty y)⟩
+  intro u Hu H₂
+  exact absurd (PSet.Mem.ext (fun w => ⟨
+    fun hw => absurd (all_mem_of_subset Hu w hw) (PSet.notMem_empty w),
+    fun hw => absurd hw (PSet.notMem_empty w)⟩)) H₂
+
+lemma well_founded (u : PSet.{u}) (H_nonempty : ¬ Equiv u (∅ : PSet.{u})) :
+    ∃ (y : PSet), y ∈ u ∧ ∀ (z' : PSet), z' ∈ u → z' ∉ y := by
+  have Hu_ne : ZFSet.mk u ≠ ∅ := not_empty_of_not_equiv_empty H_nonempty
+  obtain ⟨y, H₁, H₂⟩ := ZFSet.regularity (ZFSet.mk u) Hu_ne
+  refine ⟨y.out, ?_, ?_⟩
+  · have : ZFSet.mk y.out ∈ ZFSet.mk u := by rw [ZFSet.mk_out y]; exact H₁
+    exact mem_iff.mpr this
+  · intro z' Hz' Hz''
+    apply ZFSet.notMem_empty (ZFSet.mk z')
+    rw [← H₂]
+    exact ZFSet.mem_inter.mpr
+      ⟨mem_iff.mp Hz', by rw [← ZFSet.mk_out y]; exact mem_iff.mp Hz''⟩
+
+lemma transitive_succ_ord (x : PSet) (H : is_transitive x) : is_transitive (succ_ord x) := by
+  intro y Hy
+  rcases mem_insert_mem Hy with heq | hin
+  · exact subset_of_all_mem fun z hz =>
+      mem_insert_intro (Or.inr ((PSet.Mem.congr_right heq).mp hz))
+  · exact subset_of_all_mem fun z hz =>
+      mem_insert_intro (Or.inr (all_mem_of_subset (H y hin) z hz))
+
+@[simp]  lemma Ord_succ_ord (x : PSet) (H : Ord x) : Ord (succ_ord x) := by
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro y Hy z Hz
+    rcases mem_insert_mem Hy with heq1 | hin1 <;>
+    rcases mem_insert_mem Hz with heq2 | hin2
+    · left; exact PSet.Equiv.trans heq1 heq2.symm
+    · right; right; exact (PSet.Mem.congr_right heq1).mpr hin2
+    · right; left; exact (PSet.Mem.congr_right heq2).mpr hin1
+    · exact H.left.left y hin1 z hin2
+  · intro u _Hu H_nonempty; exact well_founded u H_nonempty
+  · exact transitive_succ_ord x H.right
+
+lemma ordinalMk_lt_of_mem {ξ η : Ordinal} (H : ordinalMk ξ ∈ ordinalMk η) : ξ < η := by
+  rw [mem_ordinalMk_iff] at H
+  obtain ⟨a, ha, heq⟩ := H
+  rcases lt_trichotomy ξ a with h | rfl | h
+  · exact h.trans ha
+  · exact ha
+  · exfalso
+    have h1 : ordinalMk a ∈ ordinalMk ξ := mk_mem_mk_of_lt h
+    
+    
+    have h2 : ordinalMk a ∈ ordinalMk a := (PSet.Mem.congr_right heq).mp h1
+    exact PSet.mem_irrefl _ h2
+
+lemma transitive_Union (x : PSet) (H : ∀ y ∈ x, is_transitive y) : is_transitive (⋃₀ x) := by
+  intro z Hz
+  apply subset_of_all_mem; intro w Hw
+  rw [PSet.mem_sUnion] at Hz ⊢
+  obtain ⟨y, Hy, Hz'⟩ := Hz
+  exact ⟨y, Hy, all_mem_of_subset (H y Hy z Hz') w Hw⟩
+
+lemma equiv_mk_of_mem_mk {η : Ordinal} :
+    ∀ x, x ∈ ordinalMk η → ∃ ρ < η, Equiv x (ordinalMk ρ) :=
+  fun x hx => mem_ordinalMk_iff.mp hx
+
+lemma Ord_limit : ∀ (o : Ordinal), Order.IsSuccLimit o →
+    (∀ (o' : Ordinal), o' < o → Ord (ordinalMk o')) → Ord (ordinalMk o) := by
+  intro η _Hη _ih
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro x Hx z Hz
+    obtain ⟨ξ₁, H₁, H₂⟩ := equiv_mk_of_mem_mk x Hx
+    obtain ⟨ξ₂, H₁', H₂'⟩ := equiv_mk_of_mem_mk z Hz
+    rcases lt_trichotomy ξ₁ ξ₂ with hlt | rfl | hlt
+    · right; left
+      rw [PSet.Mem.congr_left H₂, PSet.Mem.congr_right H₂']
+      exact mk_mem_mk_of_lt hlt
+    · left; exact PSet.Equiv.trans H₂ H₂'.symm
+    · right; right
+      rw [PSet.Mem.congr_right H₂, PSet.Mem.congr_left H₂']
+      exact mk_mem_mk_of_lt hlt
+  · intro u _Hu H_nonempty; exact well_founded u H_nonempty
+  · intro y Hy
+    obtain ⟨ρ, Hρ, Heq⟩ := equiv_mk_of_mem_mk y Hy
+    rw [PSet.Subset.congr_left Heq]
+    apply subset_of_all_mem; intro z Hz
+    obtain ⟨σ, Hσ, Heq'⟩ := equiv_mk_of_mem_mk z Hz
+    rw [PSet.Mem.congr_left Heq']
+    exact mk_mem_mk_of_lt (Hσ.trans Hρ)
+
+
+lemma Ord_equiv {x y : PSet.{u}} (hxy : PSet.Equiv x y) (hx : Ord x) : Ord y := by
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · 
+    intro a Ha b Hb
+    have Ha' : a ∈ x := (PSet.Mem.congr_right hxy.symm).mp Ha
+    have Hb' : b ∈ x := (PSet.Mem.congr_right hxy.symm).mp Hb
+    exact hx.left.left a Ha' b Hb'
+  · 
+    intro u _Hu H_ne; exact well_founded u H_ne
+  · 
+    intro a Ha
+    have Ha' : a ∈ x := (PSet.Mem.congr_right hxy.symm).mp Ha
+    
+    have hax : a ⊆ x := hx.right a Ha'
+    
+    apply subset_of_all_mem
+    intro w Hw
+    exact (PSet.Mem.congr_right hxy).mp (all_mem_of_subset hax w Hw)
+
+
+lemma ordinalMk_succ_equiv {η : Ordinal} :
+    PSet.Equiv (ordinalMk (Order.succ η)) (succ_ord (ordinalMk η)) := by
+  apply PSet.Mem.ext; intro z
+  rw [ordinalMk_succ_mem_iff, PSet.mem_insert_iff]
+  tauto
+
+@[simp]  lemma Ord_mk (η : Ordinal) : Ord (ordinalMk η) := by
+  induction η using Ordinal.limitRecOn with
+  | zero => exact Ord_equiv ordinalMk_zero_equiv.symm Ord_empty
+  | add_one η ih =>
+    
+    
+    
+    rw [← Order.succ_eq_add_one]
+    exact Ord_equiv ordinalMk_succ_equiv.symm (Ord_succ_ord _ ih)
+  | limit η H_limit ih => exact Ord_limit η H_limit ih
+
+lemma mem_mem_mem_false {x y z : PSet.{u}} (H₁ : x ∈ y) (H₂ : y ∈ z) (H₃ : z ∈ x) : False := by
+  
+  set S : ZFSet := {ZFSet.mk x, ZFSet.mk y, ZFSet.mk z}
+  have H_nonempty : S ≠ ∅ := by
+    intro h
+    have hmem : ZFSet.mk x ∈ S := by simp [S]
+    exact ZFSet.notMem_empty _ (h ▸ hmem)
+  obtain ⟨w, Hw₁, Hw₂⟩ := ZFSet.regularity S H_nonempty
+  
+  simp only [ZFSet.mem_insert_iff, ZFSet.mem_singleton, S] at Hw₁
+  
+  have contradiction : ∃ q, q ∈ S ∩ w := by
+    rcases Hw₁ with rfl | rfl | rfl
+    · 
+      
+      exact ⟨ZFSet.mk z, ZFSet.mem_inter.mpr ⟨by simp [S], mem_iff.mp H₃⟩⟩
+    · 
+      
+      exact ⟨ZFSet.mk x, ZFSet.mem_inter.mpr ⟨by simp [S], mem_iff.mp H₁⟩⟩
+    · 
+      
+      exact ⟨ZFSet.mk y, ZFSet.mem_inter.mpr ⟨by simp [S], mem_iff.mp H₂⟩⟩
+  obtain ⟨q, hq⟩ := contradiction
+  exact ZFSet.notMem_empty q (Hw₂ ▸ hq)
+
+def mem_witness {y w : PSet.{u}} (H : w ∈ y) : Σ' (y_a : y.Type), (Equiv w (y.Func y_a)) := by
+  rw [PSet.mem_def] at H
+  obtain ⟨a, ha⟩ := Classical.indefiniteDescription _ H
+  exact ⟨a, ha⟩
+
+lemma transitive_of_mem_Ord (y x : PSet.{u}) (H : Ord x) (H_mem : y ∈ x) : is_transitive y := by
+  intro w Hw
+  apply subset_of_all_mem; intro z Hz
+  have H_w_in_x : w ∈ x := all_mem_of_subset (H.right y H_mem) w Hw
+  have H_z_in_x : z ∈ x := all_mem_of_subset (H.right w H_w_in_x) z Hz
+  by_contra hzny
+  rcases H.left.left y H_mem z H_z_in_x with heq | hin | hin
+  · 
+    exact mem_mem_false ((PSet.Mem.congr_right heq).mp Hw) Hz
+  · 
+    exact mem_mem_mem_false hin Hz Hw
+  · 
+    exact hzny hin
+
+lemma mk_equiv_of_eq {β₁ β₂ : Ordinal.{u}} (H : β₁ = β₂) :
+    Equiv (ordinalMk β₁) (ordinalMk β₂) := H ▸ PSet.Equiv.refl _
+
+lemma mk_mem_succ {η : Ordinal.{u}} : ordinalMk η ∈ ordinalMk (Order.succ η) :=
+  mk_mem_mk_of_lt (Order.lt_succ η)
+
+lemma subset_Union {x y : PSet.{u}} (H : y ∈ x) : y ⊆ ⋃₀ x :=
+  subset_of_all_mem fun z Hz => PSet.mem_sUnion.mpr ⟨y, H, Hz⟩
+
+
+def card_ex : Cardinal.{u} → PSet.{u} := fun κ => ordinalMk (Cardinal.ord κ)
+
+
+
+abbrev is_func (x y f : PSet.{u}) : Prop :=
+  ZFSet.IsFunc (ZFSet.mk x) (ZFSet.mk y) (ZFSet.mk f)
+
+abbrev is_weak_func (x y f : PSet.{u}) : Prop :=
+  ∀ z, z ∈ ZFSet.mk x → ∃! w, w ∈ ZFSet.mk y ∧ ZFSet.pair z w ∈ ZFSet.mk f
+
+abbrev is_extensional (f : PSet.{u}) : Prop :=
+  ∀ w₁ w₂ v₁ v₂,
+    ZFSet.pair (ZFSet.mk w₁) (ZFSet.mk v₁) ∈ ZFSet.mk f →
+    ZFSet.pair (ZFSet.mk w₂) (ZFSet.mk v₂) ∈ ZFSet.mk f →
+    Equiv w₁ w₂ → Equiv v₁ v₂
+
+abbrev is_surj (x y f : PSet.{u}) : Prop :=
+  ∀ b : PSet.{u}, b ∈ y →
+    ∃ a : PSet.{u}, a ∈ x ∧ ZFSet.pair (ZFSet.mk a) (ZFSet.mk b) ∈ ZFSet.mk f
+
+
+
+
+
+
+
+
+lemma ordinalMk_eq_def (o : Ordinal.{u}) :
+    ordinalMk o = ⟨o.ToType, fun a : o.ToType => ordinalMk a.toOrd.val⟩ :=
+  Ordinal.toPSet.eq_def o
+
+
+
+lemma eq_of_mk_equiv {η₁ η₂ : Ordinal} (H_equiv : Equiv (ordinalMk η₁) (ordinalMk η₂)) :
+    η₁ = η₂ := by
+  refine le_antisymm ?_ ?_
+  · rw [← not_lt]; intro H_lt
+    
+    
+    have H_mem := mk_mem_mk_of_lt H_lt
+    
+    
+    
+    exact PSet.mem_irrefl _ ((PSet.Mem.congr_left H_equiv).mpr H_mem)
+  · rw [← not_lt]; intro H_lt
+    
+    have H_mem := mk_mem_mk_of_lt H_lt
+    
+    
+    exact PSet.mem_irrefl _ ((PSet.Mem.congr_left H_equiv.symm).mpr H_mem)
+
+
+
+lemma ordinalMk_inj (η : Ordinal.{u}) :
+    ∀ (i j : (ordinalMk η).Type), i ≠ j →
+      ¬ Equiv ((ordinalMk η).Func i) ((ordinalMk η).Func j) := by
+  intro i j hij heq
+  apply hij
+  
+  have hfunc : HEq (ordinalMk η).Func
+      (fun a : η.ToType => ordinalMk a.toOrd.val) := by
+    rw [ordinalMk_eq_def]
+  
+  have htype : (ordinalMk η).Type = η.ToType := ordinalMk_type
+  
+  let i' : η.ToType := cast htype i
+  let j' : η.ToType := cast htype j
+  have hi : HEq i i' := (cast_heq htype i).symm
+  have hj : HEq j j' := (cast_heq htype j).symm
+  
+  have heqi : (ordinalMk η).Func i = ordinalMk i'.toOrd.val :=
+    congr_heq hfunc hi
+  have heqj : (ordinalMk η).Func j = ordinalMk j'.toOrd.val :=
+    congr_heq hfunc hj
+  rw [heqi, heqj] at heq
+  
+  have h_ord_eq : i'.toOrd.val = j'.toOrd.val := eq_of_mk_equiv heq
+  have h_toOrd : i'.toOrd = j'.toOrd := Subtype.ext h_ord_eq
+  have h_inj : i' = j' :=
+    Ordinal.ToType.mk.symm.injective h_toOrd
+  
+  have : (cast htype.symm (cast htype i) : (ordinalMk η).Type) =
+         cast htype.symm (cast htype j) :=
+    congrArg (cast htype.symm) h_inj
+  simpa using this
+
+lemma eq_iff_mk_eq {η₁ η₂ : Ordinal} :
+    η₁ = η₂ ↔ Equiv (ordinalMk η₁) (ordinalMk η₂) :=
+  ⟨fun h => mk_equiv_of_eq h, fun h => eq_of_mk_equiv h⟩
+
+
+
+open Cardinal in
+
+
+lemma mk_type_mk_eq (κ : Cardinal) (H_inf : ℵ₀ ≤ κ) :
+    Cardinal.mk (ordinalMk (Cardinal.ord κ)).Type = κ := by
+  simp only [ordinalMk_type]
+  exact Cardinal.mk_ord_toType κ
+
+open Cardinal in
+@[simp]  lemma mk_type_mk_eq' (κ : Cardinal) (H_inf : ℵ₀ < κ) :
+    Cardinal.mk (ordinalMk (Cardinal.ord κ)).Type = κ :=
+  mk_type_mk_eq _ H_inf.le
+
+open Cardinal in
+@[simp]  lemma mk_type_mk_eq'' {κ : Cardinal} {H_inf : ℵ₀ ≤ κ} :
+    Cardinal.mk (card_ex κ).Type = κ :=
+  mk_type_mk_eq κ H_inf
+
+open Cardinal in
+@[simp]  lemma mk_type_mk_eq''' {κ : Cardinal} {H_inf : ℵ₀ < κ} :
+    Cardinal.mk (card_ex κ).Type = κ :=
+  mk_type_mk_eq _ H_inf.le
+
+open Cardinal in
+@[simp]  lemma mk_type_mk_eq'''' {k : Ordinal} :
+    Cardinal.mk (ordinalMk (Cardinal.aleph k).ord).Type = Cardinal.aleph k :=
+  mk_type_mk_eq _ (Cardinal.aleph0_le_aleph k)
+
+open Cardinal in
+@[simp]  lemma mk_type_mk_eq''''' {k : Ordinal} :
+    Cardinal.mk (card_ex (Cardinal.aleph k)).Type = Cardinal.aleph k := by
+  simp [card_ex]
+
+open Cardinal in
+
+
+lemma ordinalMk_card {η : Ordinal} : Cardinal.mk (ordinalMk η).Type = η.card := by
+  simp [ordinalMk_type, Cardinal.mk_toType]
+
+open Cardinal in
+lemma zero_aleph : ℵ₀ = Cardinal.aleph 0 := by simp
+
+open Cardinal in
+@[simp]  lemma mk_type_omega_eq :
+    Cardinal.mk (ordinalMk (Cardinal.aleph0.ord)).Type = ℵ₀ :=
+  mk_type_mk_eq _ le_rfl
+
+open Cardinal in
+@[simp]  lemma mk_omega_eq_mk_omega :
+    Cardinal.mk (PSet.omega).Type = ℵ₀ := by
+  simp only [PSet.omega]
+  simp [Cardinal.mk_uLift, Cardinal.mk_nat]
+
+
+
+open Cardinal in
+lemma two_eq_succ_one : (2 : Ordinal) = Order.succ 1 := by
+  rw [Order.succ_eq_add_one]
+  norm_cast
+
+open Cardinal in
+lemma add_one_lt_add_one {a b : Ordinal} : a < b ↔ a + 1 < b + 1 := by
+  simp
+
+open Cardinal in
+lemma one_lt_two : (1 : Ordinal) < 2 := one_lt_two_root
+
+open Cardinal in
+lemma aleph_two_eq_succ_aleph_one :
+    Cardinal.aleph 2 = Order.succ (Cardinal.aleph 1) := by
+  
+  
+  have h2 : (2 : Ordinal) = 1 + 1 := two_eq_succ_one ▸ (Order.succ_eq_add_one 1).symm
+  rw [h2, ← Cardinal.succ_aleph]
+
+open Cardinal in
+lemma aleph_one_eq_succ_aleph_zero :
+    Cardinal.aleph 1 = Order.succ ℵ₀ := by
+  exact Cardinal.succ_aleph0.symm
+
+open Cardinal in
+lemma is_regular_aleph_one : Cardinal.IsRegular (Cardinal.aleph 1) := by
+  rw [aleph_one_eq_succ_aleph_zero]
+  exact Cardinal.isRegular_succ le_rfl
+
+open Cardinal in
+lemma is_regular_aleph_two : Cardinal.IsRegular (Cardinal.aleph 2) := by
+  rw [aleph_two_eq_succ_aleph_one]
+  exact Cardinal.isRegular_succ (Cardinal.aleph0_le_aleph 1)
+
+open Cardinal in
+@[simp]  lemma omega_lt_aleph_one : ℵ₀ < Cardinal.aleph 1 :=
+  Cardinal.aleph0_lt_aleph_one
+
+open Cardinal in
+@[simp]  lemma aleph_one_lt_aleph_two : Cardinal.aleph 1 < Cardinal.aleph 2 :=
+  Cardinal.aleph_lt_aleph.mpr one_lt_two
+
+open Cardinal in
+@[simp]  lemma omega_lt_aleph_two : ℵ₀ < Cardinal.aleph 2 :=
+  omega_lt_aleph_one.trans aleph_one_lt_aleph_two
+
+
+
+lemma subset_trans {x y z : PSet} : x ⊆ y → y ⊆ z → x ⊆ z := by
+  intro Hxy Hyz
+  apply subset_of_all_mem
+  intro w hw
+  exact all_mem_of_subset Hyz w (all_mem_of_subset Hxy w hw)
+
+@[simp]  lemma subset_self {x : PSet} : x ⊆ x :=
+  subset_of_all_mem fun _ h => h
+
+
+
+
+
+lemma ofNat_succ {k : ℕ} : PSet.ofNat (k + 1) = succ_ord (PSet.ofNat k) := by
+  simp [PSet.ofNat, succ_ord]
+
+lemma subset_of_le {k₁ k₂ : ℕ} (H : k₁ ≤ k₂) : PSet.ofNat k₁ ⊆ PSet.ofNat k₂ := by
+  induction H with
+  | refl => exact subset_self
+  | step _ ih =>
+    apply subset_trans ih
+    rw [ofNat_succ]
+    exact subset_of_all_mem fun z hz => PSet.mem_insert_iff.mpr (Or.inr hz)
+
+lemma false_of_subset_ofNat_ge {k₁ k₂ : ℕ} (H : k₁ < k₂) :
+    ¬ (PSet.ofNat k₂ ⊆ PSet.ofNat k₁) := by
+  intro H_sub
+  suffices h : PSet.ofNat k₁ ∈ PSet.ofNat k₁ from PSet.mem_irrefl _ h
+  suffices h2 : PSet.ofNat (k₁ + 1) ⊆ PSet.ofNat k₂ by
+    have h3 : PSet.ofNat k₁ ∈ PSet.ofNat (k₁ + 1) := by
+      rw [ofNat_succ]; exact PSet.mem_insert_iff.mpr (Or.inl (PSet.Equiv.refl _))
+    exact all_mem_of_subset (subset_trans h2 H_sub) _ h3
+  exact subset_of_le (Nat.succ_le_of_lt H)
+
+lemma le_of_subset_ofNat {k₁ k₂ : ℕ} (H : PSet.ofNat k₁ ⊆ PSet.ofNat k₂) : k₁ ≤ k₂ := by
+  by_contra h
+  push_neg at h
+  exact false_of_subset_ofNat_ge h H
+
+lemma ofNat_of_mem_ofNat {y : PSet.{u}} {k : ℕ}
+    (H_mem : y ∈ (PSet.ofNat k : PSet.{u})) :
+    ∃ j, Equiv y (PSet.ofNat j : PSet.{u}) := by
+  induction k with
+  | zero => exact absurd H_mem (PSet.notMem_empty _)
+  | succ k ih =>
+    rw [ofNat_succ, succ_ord] at H_mem
+    rcases PSet.mem_insert_iff.mp H_mem with heq | hin
+    · exact ⟨k, heq⟩
+    · exact ih hin
+
+lemma ofNat_is_transitive {k : ℕ} : is_transitive (PSet.ofNat k) := by
+  induction k with
+  | zero =>
+    intro y hy
+    exact absurd hy (PSet.notMem_empty _)
+  | succ k ih =>
+    intro y Hy
+    rw [ofNat_succ, succ_ord] at Hy
+    rcases PSet.mem_insert_iff.mp Hy with heq | hin
+    · 
+      
+      apply subset_of_all_mem; intro z Hz
+      rw [ofNat_succ, succ_ord]
+      apply PSet.mem_insert_iff.mpr; right
+      
+      
+      have Hz' : z ∈ PSet.ofNat k := (PSet.Mem.congr_right heq).mp Hz
+      
+      
+      exact Hz'
+    · 
+      apply subset_of_all_mem; intro z Hz
+      rw [ofNat_succ, succ_ord]
+      exact PSet.mem_insert_iff.mpr (Or.inr (all_mem_of_subset (ih y hin) z Hz))
+
+lemma ofNat_mem_of_lt {k₁ k₂ : ℕ} (H_lt : k₁ < k₂) :
+    (PSet.ofNat k₁ : PSet.{u}) ∈ (PSet.ofNat k₂ : PSet.{u}) := by
+  induction H_lt with
+  | refl =>
+    rw [ofNat_succ, succ_ord]
+    exact PSet.mem_insert_iff.mpr (Or.inl (PSet.Equiv.refl _))
+  | step _ ih =>
+    rw [ofNat_succ, succ_ord]
+    exact PSet.mem_insert_iff.mpr (Or.inr ih)
+
+lemma lt_of_ofNat_mem {k₁ k₂ : ℕ} (H_mem : PSet.ofNat k₁ ∈ PSet.ofNat k₂) : k₁ < k₂ := by
+  by_contra h
+  push_neg at h
+  have h_sub := subset_of_le h
+  have h_mem := all_mem_of_subset h_sub _ H_mem
+  exact PSet.mem_irrefl _ h_mem
+
+
+
+lemma is_transitive_omega : is_transitive (PSet.omega : PSet.{u}) := by
+  intro z Hz
+  rw [PSet.mem_def] at Hz
+  obtain ⟨⟨k⟩, Hk⟩ := Hz
+  apply subset_of_all_mem; intro y Hy
+  rw [PSet.mem_def]
+  
+  simp only [PSet.omega]
+  
+  
+  obtain ⟨j, hj⟩ := ofNat_of_mem_ofNat ((PSet.Mem.congr_right Hk).mp Hy)
+  exact ⟨⟨j⟩, hj⟩
+
+lemma is_ewo_omega : epsilon_well_orders (PSet.omega : PSet.{u}) := by
+  constructor
+  · 
+    intro y Hy z Hz
+    rw [PSet.mem_def] at Hy Hz
+    obtain ⟨⟨k₁⟩, Hk₁⟩ := Hy
+    obtain ⟨⟨k₂⟩, Hk₂⟩ := Hz
+    rcases lt_trichotomy k₁ k₂ with h | rfl | h
+    · right; left
+      rw [PSet.Mem.congr_left Hk₁, PSet.Mem.congr_right Hk₂]
+      exact ofNat_mem_of_lt h
+    · left; exact PSet.Equiv.trans Hk₁ Hk₂.symm
+    · right; right
+      rw [PSet.Mem.congr_left Hk₂, PSet.Mem.congr_right Hk₁]
+      exact ofNat_mem_of_lt h
+  · exact is_epsilon_well_founded _
+
+lemma Ord_omega : Ord (PSet.omega : PSet.{u}) := ⟨is_ewo_omega, is_transitive_omega⟩
+
+
+
+lemma ofNat_inj {n k : ℕ} (H_neq : n ≠ k) :
+    ¬ Equiv (PSet.ofNat n : PSet.{u}) (PSet.ofNat k : PSet.{u}) := by
+  intro H
+  rcases lt_trichotomy n k with h | rfl | h
+  · exact PSet.mem_irrefl (PSet.ofNat n)
+      ((PSet.Mem.congr_right H).mpr (ofNat_mem_of_lt h))
+  · exact H_neq rfl
+  · exact PSet.mem_irrefl (PSet.ofNat k)
+      ((PSet.Mem.congr_right H.symm).mpr (ofNat_mem_of_lt h))
+
+
+
+lemma omega_inj {n k : PSet.omega.Type} :
+    Equiv (PSet.omega.Func n) (PSet.omega.Func k) → n = k := by
+  intro H
+  cases n with | up n => cases k with | up k =>
+  suffices h : n = k by subst h; rfl
+  by_contra H'
+  exact ofNat_inj H' H
+
+
+
+
+def pSet_pair (x y : PSet.{u}) : PSet.{u} := {{x}, {x, y}}
+
+lemma pSet_pair_sound {x y : PSet.{u}} :
+    ZFSet.mk (pSet_pair x y) = ZFSet.pair (ZFSet.mk x) (ZFSet.mk y) := rfl
+
+lemma equiv_iff_eq_pSet_pair {x y x' y' : PSet.{u}} :
+    Equiv x x' ∧ Equiv y y' ↔ Equiv (pSet_pair x y) (pSet_pair x' y') := by
+  constructor
+  · rintro ⟨H₁, H₂⟩
+    apply ZFSet.exact
+    simp only [pSet_pair_sound]
+    rw [ZFSet.pair_inj]
+    exact ⟨ZFSet.sound H₁, ZFSet.sound H₂⟩
+  · intro H
+    have h : ZFSet.pair (ZFSet.mk x) (ZFSet.mk y) =
+             ZFSet.pair (ZFSet.mk x') (ZFSet.mk y') := by
+      rw [← pSet_pair_sound, ← pSet_pair_sound]; exact ZFSet.sound H
+    exact ⟨ZFSet.exact (ZFSet.pair_inj.mp h).1, ZFSet.exact (ZFSet.pair_inj.mp h).2⟩
+
+
+def pSet_prod (x y : PSet.{u}) : PSet.{u} :=
+  ⟨x.Type × y.Type, fun pr => pSet_pair (x.Func pr.1) (y.Func pr.2)⟩
+
+lemma pSet_prod_sound {x y : PSet.{u}} :
+    ZFSet.mk (pSet_prod x y) = ZFSet.prod (ZFSet.mk x) (ZFSet.mk y) := by
+  apply ZFSet.ext
+  intro z
+  rw [ZFSet.mem_prod]
+  constructor
+  · intro hz
+    rw [← ZFSet.mk_out z, ZFSet.mk_mem_iff, PSet.mem_def] at hz
+    obtain ⟨⟨i, j⟩, hij⟩ := hz
+    exact ⟨ZFSet.mk (x.Func i),
+           by rw [ZFSet.mk_mem_iff]; exact PSet.func_mem x i,
+           ZFSet.mk (y.Func j),
+           by rw [ZFSet.mk_mem_iff]; exact PSet.func_mem y j,
+           by rw [← pSet_pair_sound, ← ZFSet.mk_out z]; exact ZFSet.sound hij⟩
+  · rintro ⟨a, ha, b, hb, hab⟩
+    rw [hab, ← ZFSet.mk_out a, ← ZFSet.mk_out b]
+    rw [← ZFSet.mk_out a, ZFSet.mk_mem_iff, PSet.mem_def] at ha
+    rw [← ZFSet.mk_out b, ZFSet.mk_mem_iff, PSet.mem_def] at hb
+    obtain ⟨i, hi⟩ := ha
+    obtain ⟨j, hj⟩ := hb
+    have h_pair : (ZFSet.mk a.out).pair (ZFSet.mk b.out) = ZFSet.mk (pSet_pair a.out b.out) :=
+      pSet_pair_sound.symm
+    rw [h_pair, ZFSet.mk_mem_iff, PSet.mem_def]
+    refine ⟨⟨i, j⟩, ?_⟩
+    show PSet.Equiv (pSet_pair a.out b.out) (pSet_pair (x.Func i) (y.Func j))
+    apply ZFSet.exact
+    show ZFSet.mk (pSet_pair a.out b.out) = ZFSet.mk (pSet_pair (x.Func i) (y.Func j))
+    rw [pSet_pair_sound, pSet_pair_sound, ZFSet.pair_inj]
+    exact ⟨ZFSet.sound hi, ZFSet.sound hj⟩
+
+lemma mem_pSet_prod_iff {x y a b : PSet.{u}} :
+    pSet_pair a b ∈ pSet_prod x y ↔ a ∈ x ∧ b ∈ y := by
+  rw [mem_iff, pSet_pair_sound, pSet_prod_sound, ZFSet.pair_mem_prod, ← mem_iff, ← mem_iff]
+
+
+
+abbrev is_inj (f : PSet.{u}) : Prop :=
+  ∀ w₁ w₂ v₁ v₂ : PSet.{u},
+    pSet_pair w₁ v₁ ∈ f ∧ pSet_pair w₂ v₂ ∈ f ∧ Equiv v₁ v₂ → Equiv w₁ w₂
+
+def is_injective_function (x y f : PSet.{u}) : Prop := is_func x y f ∧ is_inj f
+
+def injects_into (x y : PSet.{u}) : Prop := ∃ f, is_injective_function x y f
+
+
+
+lemma subset_sound {x y : PSet.{u}} :
+    x ⊆ y ↔ ZFSet.mk x ⊆ ZFSet.mk y := by
+  rw [ZFSet.subset_iff]
+
+
+
+
+
+
+
+
+
+
+lemma is_func_iff {x y f : PSet.{u}} :
+    is_func x y f ↔ f ⊆ pSet_prod x y ∧ ∀ z, z ∈ x →
+      (∃ w, pSet_pair z w ∈ f ∧ ∀ v, pSet_pair z v ∈ f → Equiv v w) := by
+  unfold is_func ZFSet.IsFunc
+  rw [← pSet_prod_sound, ← subset_sound]
+  constructor
+  · rintro ⟨H_sub, H_uniq⟩
+    refine ⟨H_sub, fun z Hz => ?_⟩
+    specialize H_uniq (ZFSet.mk z) (mem_iff.mp Hz)
+    obtain ⟨w, Hw₁, Hw₂⟩ := H_uniq
+    refine ⟨w.out, ?_, fun v Hv => ?_⟩
+    · rw [mem_iff, pSet_pair_sound, ZFSet.mk_out]; exact Hw₁
+    · rw [mem_iff, pSet_pair_sound] at Hv
+      rw [equiv_iff_eq, ZFSet.mk_out]
+      exact Hw₂ (ZFSet.mk v) Hv
+  · rintro ⟨H_sub, H_uniq⟩
+    refine ⟨H_sub, fun z Hz => ?_⟩
+    rw [← ZFSet.mk_out z] at Hz
+    rw [ZFSet.mk_mem_iff] at Hz
+    obtain ⟨w, Hw₁, Hw₂⟩ := H_uniq z.out Hz
+    refine ⟨ZFSet.mk w, ?_, fun v Hv => ?_⟩
+    · 
+      
+      change z.pair (ZFSet.mk w) ∈ ZFSet.mk f
+      rw [← ZFSet.mk_out z]
+      rw [show (ZFSet.mk z.out).pair (ZFSet.mk w) = ZFSet.mk (pSet_pair z.out w)
+          from pSet_pair_sound.symm]
+      exact mem_iff.mp Hw₁
+    · 
+      
+      rw [← ZFSet.mk_out z, ← ZFSet.mk_out v] at Hv
+      rw [show (ZFSet.mk z.out).pair (ZFSet.mk v.out) = ZFSet.mk (pSet_pair z.out v.out)
+          from pSet_pair_sound.symm, ZFSet.mk_mem_iff] at Hv
+      have h := Hw₂ v.out Hv
+      rw [equiv_iff_eq] at h
+      rw [← ZFSet.mk_out v]
+      exact h
+
+lemma subset_prod_of_is_func {x y f : PSet.{u}} (H_func : is_func x y f) : f ⊆ pSet_prod x y := by
+  rw [is_func_iff] at H_func
+  exact H_func.left
+
+def is_total (x y f : PSet.{u}) : Prop := ∀ z ∈ x, ∃ w, w ∈ y ∧ pSet_pair z w ∈ f
+
+lemma is_total_of_is_func {x y f : PSet.{u}} (H_func : is_func x y f) : is_total x y f := by
+  intro z Hz
+  rw [is_func_iff] at H_func
+  obtain ⟨H_sub, H_uniq⟩ := H_func
+  obtain ⟨w, Hw₁, _⟩ := H_uniq z Hz
+  exact ⟨w, (mem_pSet_prod_iff.mp (all_mem_of_subset H_sub _ Hw₁)).2, Hw₁⟩
+
+
+
+lemma powerset_sound {x : PSet.{u}} : ZFSet.mk (PSet.powerset x) = ZFSet.powerset (ZFSet.mk x) :=
+  rfl
+
+
+
+def set_of_indicator {x : PSet.{u}} (χ : x.Type → Prop) : PSet.{u} :=
+  ⟨{i // χ i}, fun p => x.Func p.1⟩
+
+
+
+def functions (x y : PSet.{u}) : PSet.{u} :=
+  @set_of_indicator (PSet.powerset (pSet_prod x y))
+    (fun i_S => is_func x y ((PSet.powerset (pSet_prod x y)).Func i_S))
+
+lemma mem_functions_iff {x y : PSet.{u}} (z : PSet.{u}) : z ∈ functions x y ↔ is_func x y z := by
+  constructor
+  · intro H
+    rw [mem_unfold] at H
+    obtain ⟨⟨j, Hj_prop⟩, Hj_eq⟩ := H
+    
+    
+    unfold is_func ZFSet.IsFunc at Hj_prop ⊢
+    rw [equiv_iff_eq] at Hj_eq
+    rw [Hj_eq]
+    exact Hj_prop
+  · intro H
+    
+    
+    have H_sub : z ⊆ pSet_prod x y := subset_prod_of_is_func H
+    have H_pow : z ∈ PSet.powerset (pSet_prod x y) := PSet.mem_powerset.mpr H_sub
+    rw [mem_unfold] at H_pow
+    obtain ⟨j, Hj⟩ := H_pow
+    rw [mem_unfold]
+    refine ⟨⟨j, ?_⟩, Hj⟩
+    
+    unfold is_func ZFSet.IsFunc at H ⊢
+    rw [equiv_iff_eq] at Hj
+    rw [← Hj]
+    exact H
+
+
+
+open Cardinal in
+@[simp]  lemma card_ex_aleph_exists_mem {n : ℕ} : ∃ z, z ∈ card_ex (Cardinal.aleph n) := by
+  refine ⟨card_ex 0, mk_mem_mk_of_lt ?_⟩
+  
+  apply Cardinal.ord_lt_ord.mpr
+  induction n with
+  | zero => exact Cardinal.aleph_pos 0
+  | succ n ih => exact ih.trans (Cardinal.aleph_lt_aleph.mpr (by exact_mod_cast Nat.lt_succ_self n))
+
+
+
+namespace function_mk
+
+
+
+def mk {x : PSet.{u}} (ψ : x.Type → PSet.{u})
+    (H_ext : ∀ i j, Equiv (x.Func i) (x.Func j) → Equiv (ψ i) (ψ j)) : PSet.{u} :=
+  ⟨x.Type, fun i => pSet_pair (x.Func i) (ψ i)⟩
+
+lemma mk_mem {x : PSet.{u}} {ψ : x.Type → PSet.{u}}
+    {H_ext : ∀ i j, Equiv (x.Func i) (x.Func j) → Equiv (ψ i) (ψ j)}
+    {i : x.Type} : pSet_pair (x.Func i) (ψ i) ∈ mk ψ H_ext :=
+  PSet.func_mem (mk ψ H_ext) i
+
+lemma mk_is_func {x y : PSet.{u}} (ψ : x.Type → PSet.{u})
+    {H_ext : ∀ i j, Equiv (x.Func i) (x.Func j) → Equiv (ψ i) (ψ j)}
+    (H_im : ∀ i, ψ i ∈ y) : is_func x y (mk ψ H_ext) := by
+  rw [is_func_iff]
+  constructor
+  · apply subset_of_all_mem
+    intro w hw
+    rw [mem_unfold] at hw ⊢
+    obtain ⟨i, hi⟩ := hw
+    obtain ⟨j, hj⟩ := mem_unfold.mp (H_im i)
+    refine ⟨⟨i, j⟩, ?_⟩
+    apply PSet.Equiv.trans hi
+    show PSet.Equiv (pSet_pair (x.Func i) (ψ i)) (pSet_pair (x.Func i) (y.Func j))
+    exact equiv_iff_eq_pSet_pair.mp ⟨PSet.Equiv.refl _, hj⟩
+  · intro z hz
+    obtain ⟨i, hi⟩ := mem_unfold.mp hz
+    refine ⟨ψ i, ?_, ?_⟩
+    · rw [mem_unfold]; refine ⟨i, ?_⟩
+      show PSet.Equiv (pSet_pair z (ψ i)) (pSet_pair (x.Func i) (ψ i))
+      exact equiv_iff_eq_pSet_pair.mp ⟨hi, PSet.Equiv.refl _⟩
+    · intro v hv
+      rw [mem_unfold] at hv
+      obtain ⟨k, hk⟩ := hv
+      have ⟨hzk, hvk⟩ := equiv_iff_eq_pSet_pair.mpr hk
+      have hki : PSet.Equiv (x.Func k) (x.Func i) := hzk.symm.trans hi
+      exact PSet.Equiv.trans hvk (H_ext k i hki)
+
+lemma mk_inj_of_inj {x : PSet.{u}} (ψ : x.Type → PSet.{u})
+    (H_ext : ∀ i j, Equiv (x.Func i) (x.Func j) → Equiv (ψ i) (ψ j))
+    (H_inj : ∀ i₁ i₂, Equiv (ψ i₁) (ψ i₂) → Equiv (x.Func i₁) (x.Func i₂)) :
+    is_inj (mk ψ H_ext) := by
+  intro w₁ w₂ v₁ v₂ ⟨Hpr₁, Hpr₂, H_eq⟩
+  rw [mem_unfold] at Hpr₁ Hpr₂
+  obtain ⟨i, Hi⟩ := Hpr₁
+  obtain ⟨j, Hj⟩ := Hpr₂
+  have ⟨hw₁xi, hv₁ψi⟩ := equiv_iff_eq_pSet_pair.mpr Hi
+  have ⟨hw₂xj, hv₂ψj⟩ := equiv_iff_eq_pSet_pair.mpr Hj
+  have hψiψj : PSet.Equiv (ψ i) (ψ j) := hv₁ψi.symm.trans (H_eq.trans hv₂ψj)
+  have hxixj : PSet.Equiv (x.Func i) (x.Func j) := H_inj i j hψiψj
+  exact hw₁xi.trans (hxixj.trans hw₂xj.symm)
+
+end function_mk
+
+
+
+def P_ext : (PSet → Prop) → Prop := fun χ => ∀ x y, Equiv x y → χ x → χ y
+
+@[simp]  lemma P_ext_mem_left {y : PSet} : P_ext (fun x => x ∈ y) :=
+  fun _ _ H_eq H_mem => (PSet.Mem.congr_left H_eq).mp H_mem
+
+@[simp]  lemma P_ext_mem_right {x : PSet} : P_ext (fun y => x ∈ y) :=
+  fun _ _ H_eq H_mem => (PSet.Mem.congr_right H_eq).mp H_mem
+
+@[simp]  lemma P_ext_neg {χ : PSet → Prop} (H : P_ext χ) : P_ext (fun z => ¬ χ z) := by
+  intro x y H_eq H'
+  intro Hy
+  exact H' (H y x H_eq.symm Hy)
+
+@[simp]  lemma P_ext_injects_into_left {y : PSet.{u}} : P_ext (fun x => injects_into x y) := by
+  intro x₁ x₂ H_eq ⟨f, Hf₁, Hf₂⟩
+  refine ⟨f, ?_, Hf₂⟩
+  unfold is_func at *
+  have h : ZFSet.mk x₁ = ZFSet.mk x₂ := equiv_iff_eq.mp H_eq
+  rw [← h]
+  exact Hf₁
+
+
+
+
+
+lemma mem_sep_iff {p : PSet → Prop} {x w : PSet} (H_congr : P_ext p) :
+    w ∈ PSet.sep p x ↔ w ∈ x ∧ p w :=
+  PSet.mem_sep (fun a b hab hpa => H_congr a b hab hpa)
+
+
+
+@[simp]  lemma sep_subset {p : PSet → Prop} {x : PSet} (Hp : P_ext p) : PSet.sep p x ⊆ x := by
+  apply subset_of_all_mem
+  intro w Hw
+  exact ((mem_sep_iff Hp).mp Hw).1
+
+
+
+lemma sep_equiv_iff {p₁ p₂ : PSet → Prop} {x : PSet}
+    (H_congr₁ : P_ext p₁) (H_congr₂ : P_ext p₂) :
+    Equiv (PSet.sep p₁ x) (PSet.sep p₂ x) ↔ ∀ z, z ∈ x ∧ p₁ z ↔ z ∈ x ∧ p₂ z := by
+  constructor
+  · intro H z
+    rw [← mem_sep_iff H_congr₁, ← mem_sep_iff H_congr₂]
+    exact PSet.Mem.congr_right H
+  · intro H
+    apply PSet.Mem.ext; intro z
+    rw [mem_sep_iff H_congr₁, mem_sep_iff H_congr₂]
+    exact H z
+
+
+
+lemma mem_two {x : PSet.{u}} (H : x ∈ (PSet.ofNat 2 : PSet.{u})) :
+    Equiv x (PSet.ofNat 0 : PSet.{u}) ∨ Equiv x (PSet.ofNat 1 : PSet.{u}) := by
+  
+  
+  
+  rcases PSet.mem_insert_iff.mp H with heq | hin
+  · 
+    right; exact heq
+  · 
+    rcases PSet.mem_insert_iff.mp hin with heq | hin'
+    · left; exact heq
+    · 
+      exact absurd hin' (PSet.notMem_empty _)
+
+
+
+lemma pSet_pair_mem_congr_right {p q r s : PSet.{u}} (H : Equiv q r) :
+    pSet_pair p q ∈ s ↔ pSet_pair p r ∈ s := by
+  rw [mem_iff, mem_iff, pSet_pair_sound, pSet_pair_sound]
+  constructor
+  · intro h; rwa [show ZFSet.pair (ZFSet.mk p) (ZFSet.mk q) = ZFSet.pair (ZFSet.mk p) (ZFSet.mk r) from
+      by rw [ZFSet.pair_inj]; exact ⟨rfl, ZFSet.sound H⟩] at h
+  · intro h; rwa [show ZFSet.pair (ZFSet.mk p) (ZFSet.mk r) = ZFSet.pair (ZFSet.mk p) (ZFSet.mk q) from
+      by rw [ZFSet.pair_inj]; exact ⟨rfl, ZFSet.sound H.symm⟩] at h
+
+lemma pSet_pair_mem_congr_left {p q r s : PSet.{u}} (H : Equiv q r) :
+    pSet_pair q p ∈ s ↔ pSet_pair r p ∈ s := by
+  rw [mem_iff, mem_iff, pSet_pair_sound, pSet_pair_sound]
+  constructor
+  · intro h; rwa [show ZFSet.pair (ZFSet.mk q) (ZFSet.mk p) = ZFSet.pair (ZFSet.mk r) (ZFSet.mk p) from
+      by rw [ZFSet.pair_inj]; exact ⟨ZFSet.sound H, rfl⟩] at h
+  · intro h; rwa [show ZFSet.pair (ZFSet.mk r) (ZFSet.mk p) = ZFSet.pair (ZFSet.mk q) (ZFSet.mk p) from
+      by rw [ZFSet.pair_inj]; exact ⟨ZFSet.sound H.symm, rfl⟩] at h
+
+@[simp]  lemma P_ext_pair_mem_right {b c : PSet} : P_ext (fun w => pSet_pair b w ∈ c) :=
+  fun _ _ H Hx => (pSet_pair_mem_congr_right H).mp Hx
+
+@[simp]  lemma P_ext_pair_mem_left {b c : PSet} : P_ext (fun w => pSet_pair w b ∈ c) :=
+  fun _ _ H Hx => (pSet_pair_mem_congr_left H).mp Hx
+
+
+
+section injects_powerset
+
+variable {x : PSet.{u}}
+
+
+private abbrev fx2 (x : PSet.{u}) : PSet.{u} := functions x (PSet.ofNat 2 : PSet.{u})
+
+
+private def preimage0 (x : PSet.{u}) (χ : (fx2 x).Type) : PSet → Prop :=
+  fun z => pSet_pair z (PSet.ofNat 0 : PSet.{u}) ∈ (fx2 x).Func χ
+
+
+private def f2ip_F (x : PSet.{u}) : (fx2 x).Type → PSet.{u} :=
+  fun χ => PSet.sep (preimage0 x χ) x
+
+lemma f2ip_P_ext {x : PSet.{u}} {χ : (fx2 x).Type} {b : PSet} :
+    P_ext (fun z => pSet_pair z b ∈ (fx2 x).Func χ) :=
+  P_ext_pair_mem_left
+
+lemma mem_f2ip_F_iff {x : PSet.{u}} {χ : (fx2 x).Type} {w : PSet} :
+    w ∈ f2ip_F x χ ↔ w ∈ x ∧ pSet_pair w (PSet.ofNat 0 : PSet.{u}) ∈ (fx2 x).Func χ :=
+  mem_sep_iff f2ip_P_ext
+
+lemma f2ip_F_ext (x : PSet.{u}) :
+    ∀ i j, Equiv ((fx2 x).Func i) ((fx2 x).Func j) → Equiv (f2ip_F x i) (f2ip_F x j) := by
+  intro χ₁ χ₂ H_eqv
+  
+  show Equiv (PSet.sep (preimage0 x χ₁) x) (PSet.sep (preimage0 x χ₂) x)
+  apply (sep_equiv_iff (f2ip_P_ext (χ := χ₁)) (f2ip_P_ext (χ := χ₂))).mpr
+  intro z
+  constructor
+  · rintro ⟨Hz, Hpr⟩
+    refine ⟨Hz, ?_⟩
+    rw [mem_iff, pSet_pair_sound] at Hpr ⊢
+    rwa [← equiv_iff_eq.mp H_eqv]
+  · rintro ⟨Hz, Hpr⟩
+    refine ⟨Hz, ?_⟩
+    rw [mem_iff, pSet_pair_sound] at Hpr ⊢
+    rwa [equiv_iff_eq.mp H_eqv]
+
+def f2ip (x : PSet.{u}) : PSet.{u} := function_mk.mk (f2ip_F x) (f2ip_F_ext x)
+
+lemma mem_f2ip_iff {x a b : PSet.{u}} :
+    pSet_pair a b ∈ f2ip x ↔
+    a ∈ fx2 x ∧ b ∈ PSet.powerset x ∧
+    Equiv b (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0 : PSet.{u}) ∈ a) x) := by
+  constructor
+  · intro H
+    rw [mem_unfold] at H
+    obtain ⟨χ, Hχ⟩ := H
+    have ⟨ha, hb⟩ := equiv_iff_eq_pSet_pair.mpr Hχ
+    refine ⟨?_, ?_, ?_⟩
+    · exact (PSet.Mem.congr_left ha).mpr (PSet.func_mem (fx2 x) χ)
+    · rw [PSet.mem_powerset]
+      exact (PSet.Subset.congr_left hb).mpr (sep_subset f2ip_P_ext)
+    · apply PSet.Equiv.trans hb
+      apply (sep_equiv_iff f2ip_P_ext P_ext_pair_mem_left).mpr
+      intro z
+      constructor
+      · rintro ⟨Hz, Hpr⟩; exact ⟨Hz, (PSet.Mem.congr_right ha.symm).mp Hpr⟩
+      · rintro ⟨Hz, Hpr⟩; exact ⟨Hz, (PSet.Mem.congr_right ha).mp Hpr⟩
+  · rintro ⟨H₁, _H₂, H₃⟩
+    rw [mem_unfold] at H₁ ⊢
+    obtain ⟨χ, Hχ⟩ := H₁
+    refine ⟨χ, ?_⟩
+    show PSet.Equiv (pSet_pair a b) (pSet_pair ((fx2 x).Func χ) (f2ip_F x χ))
+    apply equiv_iff_eq_pSet_pair.mp
+    refine ⟨Hχ, PSet.Equiv.trans H₃ ?_⟩
+    apply (sep_equiv_iff P_ext_pair_mem_left f2ip_P_ext).mpr
+    intro z
+    constructor
+    · rintro ⟨Hz, Hpr⟩; exact ⟨Hz, (PSet.Mem.congr_right Hχ).mp Hpr⟩
+    · rintro ⟨Hz, Hpr⟩; exact ⟨Hz, (PSet.Mem.congr_right Hχ.symm).mp Hpr⟩
+
+lemma rel_eq_iff {x y f g : PSet.{u}} (H₁ : f ⊆ pSet_prod x y) (H₂ : g ⊆ pSet_prod x y) :
+    Equiv f g ↔ ∀ a ∈ x, ∀ b ∈ y, pSet_pair a b ∈ f ↔ pSet_pair a b ∈ g := by
+  constructor
+  · intro H a _Ha b _Hb
+    exact PSet.Mem.congr_right H
+  · intro H
+    apply PSet.Mem.ext; intro p
+    constructor
+    · intro hpf
+      have hprod := all_mem_of_subset H₁ p hpf
+      rw [mem_unfold] at hprod
+      obtain ⟨⟨i, j⟩, hpr⟩ := hprod
+      specialize H (x.Func i) (PSet.func_mem x i) (y.Func j) (PSet.func_mem y j)
+      exact (PSet.Mem.congr_left hpr).mpr (H.mp ((PSet.Mem.congr_left hpr).mp hpf))
+    · intro hpg
+      have hprod := all_mem_of_subset H₂ p hpg
+      rw [mem_unfold] at hprod
+      obtain ⟨⟨i, j⟩, hpr⟩ := hprod
+      specialize H (x.Func i) (PSet.func_mem x i) (y.Func j) (PSet.func_mem y j)
+      exact (PSet.Mem.congr_left hpr).mpr (H.mpr ((PSet.Mem.congr_left hpr).mp hpg))
+
+lemma false_of_zero_eq_one (H : Equiv (PSet.ofNat 0 : PSet.{u}) (PSet.ofNat 1 : PSet.{u})) :
+    False := ofNat_inj (Nat.zero_ne_one) H
+
+lemma function_to_2_eq_aux₂ {w : PSet} (Hfunc : is_func x (PSet.ofNat 2) w) {a} :
+    pSet_pair a (PSet.ofNat 0) ∈ w → pSet_pair a (PSet.ofNat 1) ∈ w → False := by
+  intro H₁ H₂
+  rw [is_func_iff] at Hfunc
+  obtain ⟨_H_sub, H⟩ := Hfunc
+  have Ha : a ∈ x := (mem_pSet_prod_iff.mp (all_mem_of_subset _H_sub _ H₁)).1
+  obtain ⟨_w', _Hw'₁, Hw'₂⟩ := H a Ha
+  have h1 := Hw'₂ (PSet.ofNat 0) H₁
+  have h2 := Hw'₂ (PSet.ofNat 1) H₂
+  
+  exact false_of_zero_eq_one (h1.trans h2.symm)
+
+
+private lemma P_ext_pair_in_w {k w : PSet} : P_ext (fun z => pSet_pair z k ∈ w) :=
+  P_ext_pair_mem_left
+
+lemma function_to_2_eq_aux {w₁ w₂ : PSet}
+    (Hfunc₁ : is_func x (PSet.ofNat 2) w₁)
+    (Hfunc₂ : is_func x (PSet.ofNat 2) w₂)
+    (H_eq : Equiv (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x)
+                  (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x)) :
+    Equiv (PSet.sep (fun z => pSet_pair z (PSet.ofNat 1) ∈ w₁) x)
+          (PSet.sep (fun z => pSet_pair z (PSet.ofNat 1) ∈ w₂) x) := by
+  apply PSet.Mem.ext; intro w
+  constructor
+  · intro Hmem
+    rw [mem_sep_iff P_ext_pair_in_w] at Hmem ⊢
+    obtain ⟨Hx, H1⟩ := Hmem
+    refine ⟨Hx, ?_⟩
+    by_contra Hcontra
+    obtain ⟨k, Hk₁, Hk₂⟩ := is_total_of_is_func Hfunc₂ w Hx
+    rcases mem_two Hk₁ with H_zero | H_one
+    · have H0 : pSet_pair w (PSet.ofNat 0) ∈ w₂ := (pSet_pair_mem_congr_right H_zero).mp Hk₂
+      have Hmem2 : w ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Hx, H0⟩
+      have Hmem1 : w ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x :=
+        (PSet.Mem.congr_right H_eq.symm).mp Hmem2
+      exact function_to_2_eq_aux₂ Hfunc₁ ((mem_sep_iff P_ext_pair_in_w).mp Hmem1).2 H1
+    · exact Hcontra ((pSet_pair_mem_congr_right H_one).mp Hk₂)
+  · intro Hmem
+    rw [mem_sep_iff P_ext_pair_in_w] at Hmem ⊢
+    obtain ⟨Hx, H1⟩ := Hmem
+    refine ⟨Hx, ?_⟩
+    by_contra Hcontra
+    obtain ⟨k, Hk₁, Hk₂⟩ := is_total_of_is_func Hfunc₁ w Hx
+    rcases mem_two Hk₁ with H_zero | H_one
+    · have H0 : pSet_pair w (PSet.ofNat 0) ∈ w₁ := (pSet_pair_mem_congr_right H_zero).mp Hk₂
+      have Hmem1 : w ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Hx, H0⟩
+      have Hmem2 : w ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x :=
+        (PSet.Mem.congr_right H_eq).mp Hmem1
+      exact function_to_2_eq_aux₂ Hfunc₂ ((mem_sep_iff P_ext_pair_in_w).mp Hmem2).2 H1
+    · exact Hcontra ((pSet_pair_mem_congr_right H_one).mp Hk₂)
+
+lemma functions_to_2_eq {w₁ w₂ : PSet}
+    (H_eq : Equiv (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x)
+                  (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x))
+    (H₁₁ : w₁ ∈ functions x (PSet.ofNat 2))
+    (H₂₁ : w₂ ∈ functions x (PSet.ofNat 2)) : Equiv w₁ w₂ := by
+  have H'₁₁ := H₁₁
+  have H'₂₁ := H₂₁
+  rw [mem_functions_iff] at H₁₁ H₂₁
+  rw [is_func_iff] at H₁₁ H₂₁
+  obtain ⟨H₁_sub, H₁⟩ := H₁₁
+  obtain ⟨H₂_sub, _H₂⟩ := H₂₁
+  rw [rel_eq_iff H₁_sub H₂_sub]
+  intro a Ha b Hb
+  constructor
+  · 
+    intro H
+    rcases mem_two Hb with H_zero | H_one
+    · rw [pSet_pair_mem_congr_right H_zero] at H ⊢
+      
+      have Hmem : a ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Ha, H⟩
+      exact ((mem_sep_iff P_ext_pair_in_w).mp ((PSet.Mem.congr_right H_eq).mp Hmem)).2
+    · replace H_eq := function_to_2_eq_aux (mem_functions_iff _ |>.mp H'₁₁)
+        (mem_functions_iff _ |>.mp H'₂₁) H_eq
+      rw [pSet_pair_mem_congr_right H_one] at H ⊢
+      have Hmem : a ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 1) ∈ w₁) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Ha, H⟩
+      exact ((mem_sep_iff P_ext_pair_in_w).mp ((PSet.Mem.congr_right H_eq).mp Hmem)).2
+  · 
+    intro H
+    rcases mem_two Hb with H_zero | H_one
+    · rw [pSet_pair_mem_congr_right H_zero] at H ⊢
+      have Hmem : a ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Ha, H⟩
+      exact ((mem_sep_iff P_ext_pair_in_w).mp ((PSet.Mem.congr_right H_eq.symm).mp Hmem)).2
+    · replace H_eq := function_to_2_eq_aux (mem_functions_iff _ |>.mp H'₁₁)
+        (mem_functions_iff _ |>.mp H'₂₁) H_eq
+      rw [pSet_pair_mem_congr_right H_one] at H ⊢
+      have Hmem : a ∈ PSet.sep (fun z => pSet_pair z (PSet.ofNat 1) ∈ w₂) x :=
+        (mem_sep_iff P_ext_pair_in_w).mpr ⟨Ha, H⟩
+      exact ((mem_sep_iff P_ext_pair_in_w).mp ((PSet.Mem.congr_right H_eq.symm).mp Hmem)).2
+
+lemma functions_2_injects_into_powerset (x : PSet.{u}) :
+    ∃ (f : PSet.{u}), is_injective_function
+      (functions x (PSet.ofNat 2) : PSet.{u}) (PSet.powerset x : PSet.{u}) f := by
+  refine ⟨f2ip x, ?_, ?_⟩
+  · 
+    unfold f2ip
+    apply function_mk.mk_is_func
+    intro χ
+    rw [PSet.mem_powerset]
+    exact sep_subset f2ip_P_ext
+  · 
+    intro w₁ w₂ v₁ v₂ ⟨H₁, H₂, H_eq⟩
+    rw [mem_f2ip_iff] at H₁ H₂
+    obtain ⟨H₁₁, _H₁₂, H₁₃⟩ := H₁
+    obtain ⟨H₂₁, _H₂₂, H₂₃⟩ := H₂
+    have : Equiv (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₁) x)
+                 (PSet.sep (fun z => pSet_pair z (PSet.ofNat 0) ∈ w₂) x) := by
+      
+      exact H₁₃.symm.trans (H_eq.trans H₂₃)
+    exact functions_to_2_eq this H₁₁ H₂₁
+
+end injects_powerset
+
+
+
+lemma eq_of_is_func_of_eq {a b c d : PSet.{u}} {x y f : PSet.{u}}
+    (H_func : is_func x y f) (H₁ : pSet_pair a c ∈ f) (H₂ : pSet_pair b d ∈ f)
+    (H_eq : Equiv a b) : Equiv c d := by
+  rw [is_func_iff] at H_func
+  obtain ⟨H_sub, H⟩ := H_func
+  have Ha : a ∈ x := (mem_pSet_prod_iff.mp (all_mem_of_subset H_sub _ H₁)).1
+  obtain ⟨_w, _Hw₁, Hw₂⟩ := H a Ha
+  have h1 : Equiv c _w := Hw₂ c H₁
+  have h2 : Equiv d _w := by
+    apply Hw₂
+    exact (pSet_pair_mem_congr_left H_eq).mpr H₂
+  exact PSet.Equiv.trans h1 h2.symm
+
+
+
+lemma exists_mem_of_nonzero {η : Ordinal} (H_nonzero : 0 < η) :
+    ∃ z : PSet, z ∈ ordinalMk η :=
+  ⟨ordinalMk 0, mk_mem_mk_of_lt H_nonzero⟩
+
+open Cardinal in
+lemma exists_mem_of_regular {κ : Cardinal} (H_reg : Cardinal.IsRegular κ) :
+    ∃ z : PSet, z ∈ card_ex κ :=
+  exists_mem_of_nonzero H_reg.ord_pos
+
+end PSet
+
+end 

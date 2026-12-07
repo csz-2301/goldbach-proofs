@@ -1,0 +1,23 @@
+{
+  "id": "L-neg-moments-zeta-unweighted-good-height",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "RH"
+  ],
+  "depends_on": [
+    "L-neg-moments-zeta-guinand-weil-inequality"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in RiemannHypothesis → ∀ r : ℝ, 0 < r → ∃ C x0 : ℝ, 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ x : ℝ, x0 ≤ x → let X : ℝ := Real.log x; let α : ℝ := X ^ (-(1 / (r + 1))) / Real.log X; let d : ℝ := 1 / 2 + α; let c : ℝ := 1 + 1 / X; ∃ H : ℝ, x ≤ H ∧ H ≤ 2 * x ∧ (1 / 2 : ℝ) ≤ ‖riemannZeta ((d : ℂ) + (H : ℂ) * Complex.I)‖ ∧ (∫ v in Set.Icc d c, x ^ v * ‖riemannZeta ((v : ℂ) + (H : ℂ) * Complex.I)‖ ^ (-r) / H) ≤ C",
+  "plain_statement": {
+    "zh": "RH 下无权 ζ 移位好高度 H ∈ [x, 2x] 的存在性与顶水平边一致有界性",
+    "en": "Existence of a good height H ∈ [x, 2x] via unweighted ζ-shift and O_r(1) horizontal-edge bound under RH"
+  },
+  "brief": {
+    "zh": "论文第 4.2 节（无权 ζ 移位选好高度 + 三段水平边估计，用于消除 `PerronMertensInputs.top_bound`）。思路：把 x⁻¹∫_x^{2x} ζ(d+it) dt 围道移到 Re s = 2，由 Euler 求和（|ζ(v+it)| ≪ √x）得 1 + O(x^{-1/2})，从而存在 H∈[x,2x] 使 |ζ(d+iH)| ≥ 1/2；在 [d, v₁] 用 ξ 水平单调性 + Stirling，在 [v₁, 3/4] 用 `L-neg-moments-zeta-guinand-weil-inequality` (h=log X)，在 [3/4, c] 用 h=2 log X 弦界，三段总和为 O_r(1)。本陈述显式保留 RH / Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌下游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Paper Section 4.2 (discharges `PerronMertensInputs.top_bound`). Attack: shift x⁻¹ ∫_x^{2x} ζ(d+it) dt to Re s = 2 via Euler summation (|ζ| ≪ √x) to get 1 + O(x^{-1/2}) and pick H ∈ [x, 2x] with |ζ(d+iH)| ≥ 1/2; bound the horizontal integral on [d, 1/2+1/log X] by ξ-monotonicity + Stirling, on [1/2+1/log X, 3/4] by `L-neg-moments-zeta-guinand-weil-inequality` (h = log X), and on [3/4, c] by the right-edge chord estimate (h = 2 log X). The frozen statement keeps RH / Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5dbf745a6b43b4a1e58e435ae67220d4b93ce790",
+  "request_id": "goldbach-split-6-3-blue-cubic-eighth-sparse-saving",
+  "parent": {
+    "id": "L-goldbach-polynomial-eighth-moment-support",
+    "statement_sha256": "7881a391faf7367eb4948f67775bba12211c26a5fd04c381d31506a86ac4f562"
+  },
+  "motivation": {
+    "zh": "蓝队 · 在稀疏三次指标子集上改进八阶矩",
+    "en": "Blue · Improve the eighth moment on sparse sets of cubic indices"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-cubic-eighth-sparse-saving",
+      "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree = 3 → ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let Z : ℝ := A.card\n      let K := fun t : ℝ => ∑ n ∈ A, Complex.exp\n        (2 * (Real.pi : ℂ) * Complex.I * ((P.eval (n : ℤ) : ℤ) : ℂ) * (t : ℂ))\n      intervalIntegral (fun t : ℝ => ‖K t‖^8) 0 1 MeasureTheory.volume ≤\n        C * (M : ℝ)^ε * ((M : ℝ)^(7/8 : ℝ) * Z^4 + Z^5)",
+      "plain_statement": {
+        "zh": "蓝队 · 在稀疏三次指标子集上改进八阶矩",
+        "en": "Blue · Improve the eighth moment on sparse sets of cubic indices"
+      },
+      "brief": {
+        "zh": "对固定整系数三次多项式和任意 A⊂[1,M]，令 Z=|A|。求八阶矩上界 Cε M^ε(M^(7/8) Z⁴+Z⁵)。按八元组跨度分离簇集和长间隔。使用已证的三对变量固定线性差估计处理能去掉一对的切片，再尝试在其余切片按线性差获得平均节省。 Z≤M 给回 Hughes–Wooley 定理 4.1 的三次特例。在 Althöfer–Chen–Perelli–Pintz 定理 1 的实际例外集上，Z≪M^(5/8+ε) 先使 Z⁵ 可并入第一项，再把式 (4.7) 的 b 从 1 改为 7/8。原文其余输入给三次指标例外数 O(M^(19/32+ε))。中央短加数窗另需原权的主弧与次弧估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix an integer cubic and let A be any set of indices in [1,M]. Set Z=|A|. Bound the eighth moment by Cε M^ε(M^(7/8) Z⁴+Z⁵). Group tuples by their span. Reuse the fixed linear-defect bound for triples when a pair can be removed. Seek a saving across the remaining slices. Use Z≤M to recover the cubic case of Hughes–Wooley, Theorem 4.1. First apply the published 5/8 exception bound. This absorbs Z⁵ in the first term. Then set b=7/8 in equation (4.7) of Althöfer, Chen, Perelli and Pintz. Their proof gives exponent 19/32 for the unrestricted pairs. Balanced short summands still require arc estimates. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2611.09386v1#S3.Thmtheorem2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-cubic-fixed-linear-defect"
+      ],
+      "route": "exceptions",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-cubic-eighth-sparse-saving"
+      ],
+      "output": "L-goldbach-polynomial-eighth-moment-support",
+      "explanation": {
+        "zh": "Z≤M 给回 Hughes–Wooley 定理 4.1 的三次特例。在 Althöfer–Chen–Perelli–Pintz 定理 1 的实际例外集上，Z≪M^(5/8+ε) 先使 Z⁵ 可并入第一项，再把式 (4.7) 的 b 从 1 改为 7/8。原文其余输入给三次指标例外数 O(M^(19/32+ε))。中央短加数窗另需原权的主弧与次弧估计。",
+        "en": "Use Z≤M to recover the cubic case of Hughes–Wooley, Theorem 4.1. First apply the published 5/8 exception bound. This absorbs Z⁵ in the first term. Then set b=7/8 in equation (4.7) of Althöfer, Chen, Perelli and Pintz. Their proof gives exponent 19/32 for the unrestricted pairs. Balanced short summands still require arc estimates."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Z≤M 给回 Hughes–Wooley 定理 4.1 的三次特例。在 Althöfer–Chen–Perelli–Pintz 定理 1 的实际例外集上，Z≪M^(5/8+ε) 先使 Z⁵ 可并入第一项，再把式 (4.7) 的 b 从 1 改为 7/8。原文其余输入给三次指标例外数 O(M^(19/32+ε))。中央短加数窗另需原权的主弧与次弧估计。",
+    "en": "Use Z≤M to recover the cubic case of Hughes–Wooley, Theorem 4.1. First apply the published 5/8 exception bound. This absorbs Z⁵ in the first term. Then set b=7/8 in equation (4.7) of Althöfer, Chen, Perelli and Pintz. Their proof gives exponent 19/32 for the unrestricted pairs. Balanced short summands still require arc estimates."
+  }
+}

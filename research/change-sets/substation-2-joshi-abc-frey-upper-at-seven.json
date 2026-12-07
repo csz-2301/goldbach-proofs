@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "4f7694897395da0c0aa889d5c77f978c5665429d",
+  "request_id": "substation-2-joshi-abc-frey-upper-at-seven",
+  "parent": {
+    "id": "L-joshi-abc-frey-upper-at-seven",
+    "statement_sha256": "2e3773e0482fed2231cfc79431f60ccfc60d872c219b926e96f74417a7b0afc1"
+  },
+  "motivation": {
+    "zh": "红队 A · 把三槽张量序的准确费用推广到每个分裂的七次处",
+    "en": "Red A · Compute the three-slot order cost at all split seventh-root primes"
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-red-a-tame-seven-tensor-index",
+      "statement": "by\n  classical\n  exact ∀ p₀ : ℕ, ∀ hp : p₀.Prime, p₀ % 7 = 1 → by\n    letI : Fact p₀.Prime := ⟨hp⟩\n    exact\n      ∀ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic p₀) E)\n        (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n        Module.finrank (Padic p₀) E = 7 →\n        ∀ π : E, π^7 = (p₀ : E) →\n        ∀ (ζ α : PadicInt p₀), IsPrimitiveRoot ζ 7 → ‖(α : Padic p₀)‖ = 1 →\n        ∀ t : ℕ,\n          let emb := fun (a : PadicInt p₀) => algebraMap (Padic p₀) E (a : Padic p₀)\n          let z := emb ζ\n          let p : E := p₀\n          let r := p^t * emb α * π\n          let q := r^14\n          let term := fun (x : E) (n : ℤ) => q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : E) => ∑' n : ℤ, term x n\n          let logTerm := fun (x : E) (n : ℕ) => (-1 : E)^n * (p*x)^(n+1) / (↑(n+1) : E)\n          let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / p\n          let ratio := fun (j : Fin 3) (y : E) => theta z / theta (y^(j.val+1)*z)\n          let rot := fun (i : Fin 7) => r*z^i.val\n          let Ω := Fin 7 × Fin 7\n          let packet := fun (k : Fin 7) (i : Ω) =>\n            tau (ratio 0 (rot k)) * tau (ratio 1 (rot (k+i.1))) * tau (ratio 2 (rot (k+i.2)))\n          let scale := fun (i : Ω) => r * (rot i.1)^2 * (rot i.2)^3\n          ∃ hr : 0 < ‖r‖ ^ (6 : ℕ),\n            let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n            let J := AddSubgroup.pi (Set.univ : Set Ω) (fun _ => W)\n            let coeff := fun (s : Fin 3 → ℕ) (a : Fin 3 → Fin 7 → PadicInt p₀) (i : Ω) =>\n              (∑ u : Fin 7, emb (a 0 u) * (p^(s 0)*π)^u.val) *\n              (∑ u : Fin 7, emb (a 1 u) * (p^(s 1)*π*z^i.1.val)^u.val) *\n              (∑ u : Fin 7, emb (a 2 u) * (p^(s 2)*π*z^i.2.val)^u.val)\n            let orderLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a, x = fun i => coeff s a i * scale i}).topologicalClosure\n            let packetLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a k, x = fun i => coeff s a i * packet k i}).topologicalClosure\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin 3) (k : Fin 7), Summable (term ((rot k)^(j.val+1)*z)) ∧\n              theta ((rot k)^(j.val+1)*z) ≠ 0 ∧ Summable (logTerm (ratio j (rot k)))) ∧\n            ∀ s : Fin 3 → ℕ, (∀ j, s j ≤ t) →\n              let B := packetLattice s\n              B = orderLattice s ∧ B ≤ J ∧\n              scale ∈ B ∧\n              B.relIndex J = p₀^(294 + 1029 * ∑ j : Fin 3, s j)",
+      "plain_statement": {
+        "zh": "红队 A · 把三槽张量序的准确费用推广到每个分裂的七次处",
+        "en": "Red A · Compute the three-slot order cost at all split seventh-root primes"
+      },
+      "brief": {
+        "zh": "337 进已证三槽指数为 337^(294+1029Σs)。取 p=337 恢复原定理；现要求所有 p≡1 mod 7 素位，同一局部参数及任意三个深度。用驯分歧七次扩张的整基与 Fourier 行列式算格指数，再逐处检验真实 theta 比值经过对数后的单位因子。每个可用素位的归一化差额为 (6/7+3Σs)log p。全局 Frey 比较仍需同一三元组真正出现的坏位和一致包络。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "The accepted three-slot index is 337^(294+1029Σs). Specialize p to 337 to recover it. Now compute it at every prime p≡1 mod 7 with the actual local parameter and three independent depths. Use an integral basis in the tame degree-seven extension and the Fourier determinant, then prove the normalized theta-log factors are units at each prime. The normalized cost per eligible place is (6/7+3Σs)log p. A global Frey comparison still needs the places of the actual triple and a common hull. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/JoshiAbc/RedTeamFreyTensorOrderCost.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-joshi-abc-red-team-frey-tensor-order-cost",
+        "L-joshi-abc-tensor-balancing"
+      ],
+      "route": "06-common-hull-and-szpiro"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-joshi-abc-red-a-tame-seven-tensor-index"
+      ],
+      "output": "L-joshi-abc-frey-upper-at-seven",
+      "explanation": {
+        "zh": "337 进已证三槽指数为 337^(294+1029Σs)。取 p=337 恢复原定理；现要求所有 p≡1 mod 7 素位，同一局部参数及任意三个深度。用驯分歧七次扩张的整基与 Fourier 行列式算格指数，再逐处检验真实 theta 比值经过对数后的单位因子。每个可用素位的归一化差额为 (6/7+3Σs)log p。全局 Frey 比较仍需同一三元组真正出现的坏位和一致包络。",
+        "en": "The accepted three-slot index is 337^(294+1029Σs). Specialize p to 337 to recover it. Now compute it at every prime p≡1 mod 7 with the actual local parameter and three independent depths. Use an integral basis in the tame degree-seven extension and the Fourier determinant, then prove the normalized theta-log factors are units at each prime. The normalized cost per eligible place is (6/7+3Σs)log p. A global Frey comparison still needs the places of the actual triple and a common hull."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 把三槽张量序的准确费用推广到每个分裂的七次处",
+    "en": "Red A · Compute the three-slot order cost at all split seventh-root primes"
+  }
+}

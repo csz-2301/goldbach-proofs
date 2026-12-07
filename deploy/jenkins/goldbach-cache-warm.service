@@ -1,0 +1,12 @@
+[Unit]
+Description=Warm the active Goldbach Leck verification cache
+After=docker.service goldbach-ci-site-runner.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -Bu /opt/goldbach-ci/controller/warm_proof_cache.py --jobs 1
+ExecStopPost=/bin/sh -c 'test -n "$$INVOCATION_ID" || exit 0; /usr/bin/docker ps -aq --filter "label=goldbach.cache-warm=$$INVOCATION_ID" | /usr/bin/xargs -r /usr/bin/docker rm -fv'
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStopSec=30

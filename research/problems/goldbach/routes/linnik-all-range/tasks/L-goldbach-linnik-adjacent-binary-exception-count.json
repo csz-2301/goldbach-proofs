@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-adjacent-binary-exception-count",
+  "statement": "by\n  classical\n  exact\n    let bad := fun m : ℕ => ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ m = p+q\n    ∃ T : ℕ, ∀ X ≥ T,\n      let A := (Finset.Ico X (2*X)).filter (fun m => Even m ∧ bad m ∧ bad (m+2))\n      A.card ^ 9 ≤ X",
+  "plain_statement": {
+    "zh": "把相邻两个二元哥德巴赫漏点的起点数压到 X 的九次根",
+    "en": "Bound adjacent pairs of binary Goldbach failures by the ninth root of X in each dyadic block"
+  },
+  "brief": {
+    "zh": "对真实漏点指示函数在差 2 处取乘积。投影到第一个点只能给出任意 θ>29/225 的 O(X^θ) 界。尝试在共享小素数的条件下分别估计两个负偏差同时发生的频率。令 N=m+4，便定位了移位 2、4 都失败的硬目标；数量界仍允许单个例外。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Use the product of the two true failure indicators at difference two. Projection onto the first coordinate gives O(X^θ) for θ>29/225 from the external dyadic theorem. Estimate simultaneous deficits while retaining the shared small-prime conditions. With N=m+4 these are the targets missed by shifts 2 and 4. A count alone can leave a single target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/STATEMENTS.md#21-textbook-form-exceptional-set-dyadic-exceptional-set-and-additive-energy-at-exponent-29225",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

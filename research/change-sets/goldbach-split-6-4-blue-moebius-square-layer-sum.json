@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "78e162150140b793c24b4663c0d052fd7b7bc7bd",
+  "request_id": "goldbach-split-6-4-blue-moebius-square-layer-sum",
+  "parent": {
+    "id": "L-goldbach-liouville-reflected-moments",
+    "statement_sha256": "232bce19342c4dca55542622139743c81b02227d3b78693bb47fad12b404c86b"
+  },
+  "motivation": {
+    "zh": "蓝队 · 合计增长的奇平方层上的反射 Möbius 前缀误差",
+    "en": "Blue · Sum reflected Möbius prefix errors over growing odd square layers"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-moebius-square-layer-sum",
+      "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let L := Real.log (Real.log ((N : ℝ) + 16))\n      let D := ⌊L^2⌋₊\n      ∀ u : ℕ, u ≤ N →\n        (∑ d ∈ (Finset.Icc 3 D).filter Odd,\n          |∑ p ∈ P.filter (fun p => p ≤ u ∧ d^2 ∣ N-p),\n            (ArithmeticFunction.moebius ((N-p)/d^2) : ℝ)|) ≤ C * (P.card : ℝ) / L^2",
+      "plain_statement": {
+        "zh": "蓝队 · 合计增长的奇平方层上的反射 Möbius 前缀误差",
+        "en": "Blue · Sum reflected Möbius prefix errors over growing odd square layers"
+      },
+      "brief": {
+        "zh": "固定充分大的偶数 N，令 D=⌊(log log(N+16))²⌋。取同一个真素数前缀 p<N、p≤u。对每个奇数 3≤d≤D，在 d²∣N−p 上求 Möbius 商和，再将各层绝对值相加。目标为 O(π(<N)/(log log(N+16))²)，统一控制 u 和 N。可先对真实素数条件 p=N−d²m 建立按 φ(d²) 加权的二阶矩，再用 Σ 1/φ(d²)<∞。 Brun–Titchmarsh 给同一有符号绝对值和 O(π(<N))，本题要求双对数平方节省。对 D<d≤N^(1/4) 用 Brun–Titchmarsh 得尾和 O(π(<N)/D)，更大的 d 按正补数计数得 O(N^(3/4))。偶数 d 只可能来自 p=2。将这些界与 d=1 的阻尼 Möbius 前缀题在 t=1 的值相加，用 λ(m)=Σ_{d²∣m} μ(m/d²) 得到父题在 d=q=t=1 的 Liouville 分支。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix a sufficiently large even N. Set D=floor((log log(N+16))²). For each odd d from 3 to D, sum μ((N−p)/d²) over primes p<N in one prefix p≤u with d² dividing N−p. Bound the sum of the absolute values by O(π(<N)/(log log(N+16))²). Use one bound for all u and N. Seek a second moment with weight φ(d²) for the prime form p=N−d²m. Then use convergence of Σ 1/φ(d²). Brun–Titchmarsh bounds this sum of absolute values by O(π(<N)). The task asks for a saving of (log log(N+16))². For D<d≤N^(1/4), Brun–Titchmarsh bounds the tail by O(π(<N)/D). For larger d, count positive complements to obtain O(N^(3/4)). Only p=2 can contribute with even d. Add the separate d=1 damped Möbius prefix bound at t=1. The identity λ(m)=Σ_{d²|m} μ(m/d²) then gives the parent Liouville bound at d=q=t=1. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/1201.1777#page=2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-moebius-goldbach-complement"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-moebius-square-layer-sum"
+      ],
+      "output": "L-goldbach-liouville-reflected-moments",
+      "explanation": {
+        "zh": "Brun–Titchmarsh 给同一有符号绝对值和 O(π(<N))，本题要求双对数平方节省。对 D<d≤N^(1/4) 用 Brun–Titchmarsh 得尾和 O(π(<N)/D)，更大的 d 按正补数计数得 O(N^(3/4))。偶数 d 只可能来自 p=2。将这些界与 d=1 的阻尼 Möbius 前缀题在 t=1 的值相加，用 λ(m)=Σ_{d²∣m} μ(m/d²) 得到父题在 d=q=t=1 的 Liouville 分支。",
+        "en": "Brun–Titchmarsh bounds this sum of absolute values by O(π(<N)). The task asks for a saving of (log log(N+16))². For D<d≤N^(1/4), Brun–Titchmarsh bounds the tail by O(π(<N)/D). For larger d, count positive complements to obtain O(N^(3/4)). Only p=2 can contribute with even d. Add the separate d=1 damped Möbius prefix bound at t=1. The identity λ(m)=Σ_{d²|m} μ(m/d²) then gives the parent Liouville bound at d=q=t=1."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Brun–Titchmarsh 给同一有符号绝对值和 O(π(<N))，本题要求双对数平方节省。对 D<d≤N^(1/4) 用 Brun–Titchmarsh 得尾和 O(π(<N)/D)，更大的 d 按正补数计数得 O(N^(3/4))。偶数 d 只可能来自 p=2。将这些界与 d=1 的阻尼 Möbius 前缀题在 t=1 的值相加，用 λ(m)=Σ_{d²∣m} μ(m/d²) 得到父题在 d=q=t=1 的 Liouville 分支。",
+    "en": "Brun–Titchmarsh bounds this sum of absolute values by O(π(<N)). The task asks for a saving of (log log(N+16))². For D<d≤N^(1/4), Brun–Titchmarsh bounds the tail by O(π(<N)/D). For larger d, count positive complements to obtain O(N^(3/4)). Only p=2 can contribute with even d. Add the separate d=1 damped Möbius prefix bound at t=1. The identity λ(m)=Σ_{d²|m} μ(m/d²) then gives the parent Liouville bound at d=q=t=1."
+  }
+}

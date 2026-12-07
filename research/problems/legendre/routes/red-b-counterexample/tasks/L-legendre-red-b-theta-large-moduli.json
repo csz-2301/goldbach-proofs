@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-red-b-theta-large-moduli",
+  "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    let R (q d : ℕ) (x : ℝ) : ℝ :=\n      (∑ m ∈ Finset.Icc 1 ⌊x⌋₊, beta q d m * H x m) - Real.log x / (Nat.totient q : ℝ)\n    let delta (G : ℝ → ℝ) (n : ℕ) : ℝ :=\n      (n : ℝ) * G ((n : ℝ) ^ 2) - (2 * (n : ℝ) + 1) * G ((n : ℝ) * (n + 1 : ℕ)) +\n        ((n : ℝ) + 1) * G (((n : ℝ) + 1) ^ 2)\n    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      (((Finset.Icc n (2 * n)).filter (fun r =>\n        r.Prime ∧ ∃ d : ℕ, d.Prime ∧ d % (18480 * r) = (18480 * r) / 2 - 1 ∧\n          -delta (R (18480 * r) d) n < Real.log (1 + 1 / (n : ℝ)) / (Nat.totient (18480 * r) : ℝ))).card : ℝ)\n        ≤ C * Real.sqrt (Real.log n)",
+  "plain_statement": {
+    "zh": "限制真实空窗打破 Theta 精确饱和的大素数模因子",
+    "en": "Bound large prime modulus factors that break exact theta saturation in an empty window"
+  },
+  "brief": {
+    "zh": "对 n≤r≤2n 的素数 r 取 q=18480r。空窗中的偏离只能来自某个 p^k−1 被 r 整除。逐指数计数给 O(log n)，争取 O(√log n)。可利用大奇指数的幂间距和同窗候选间的公因数限制。界对每个 r 一次计数，同时覆盖其所有允许的 d。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "For a prime r between n and 2n use q=18480r. A departure from exact saturation needs some p^k−1 divisible by r. Counting one power per exponent gives O(log n). Seek O(√log n) using spacing for large odd exponents and common-divisor constraints among powers in the same window. Count each r once across all eligible d. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lsernau/grh-lean/grh_show_term/src/New/Reduction/OneSidedBound.lean",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

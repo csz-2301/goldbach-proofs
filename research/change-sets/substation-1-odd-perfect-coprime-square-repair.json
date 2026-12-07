@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "problem": "odd-perfect",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-odd-perfect-coprime-square-repair",
+  "parent": {
+    "id": "L-odd-perfect-coprime-square-repair",
+    "statement_sha256": "9bc7066b539a3879dddefc03a85fe3490e08712c2e90579c801274901b119ff9"
+  },
+  "motivation": {
+    "zh": "红队 · 用互素奇平方补齐一单位缺额，并控制新增短阶捕获。\n任何补全的 u² 均须被 b 整除。若题成立，强制平方仍至少少 1/(20j) 的丰度，其余部分须偿还 r 的一次精确赋值并覆盖自身。旧 p 在 Q 的真实短阶估计中继续用长阶供给，原构造不能直接提供精确性。\n若 nu² 完全，则 I(u²)=r/s 且 b∣u²。乘法性和 I 的整除单调性给 I(u²)≥I(b)>r/s，矛盾。原补全目标允许每个尺度换种子，因此此族排除的是用旧赋值与普通分母检验作充分条件的做法。",
+    "en": "Red · Repair the missing valuation with an odd coprime square while limiting new short-order captures.\nEvery repair square must be divisible by b. The target leaves at least 1/(20j) of abundance to supply after b. The remaining work must pay the single r-valuation and cover the new square. The long-order source can still supply the old p-adic powers.\nA perfect nu² forces I(u²)=r/s and b∣u². Monotonicity gives I(u²)≥I(b)>r/s. The repair target may choose a different seed at each scale. This family would rule out sufficiency of exact old valuations and the ordinary denominator test."
+  },
+  "tasks": [
+    {
+      "id": "L-odd-perfect-red-a-square-budget-room",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      20 * j * sigma (squareMultiple s) * s + s * squareMultiple s ≤ 20 * j * r * squareMultiple s",
+      "plain_statement": {
+        "zh": "红队 A · 构造旧支撑赋值精确且强制平方留有丰度余量的低捕获种子",
+        "en": "Red Team A · Construct low-capture seeds with exact old valuations and room after the forced square"
+      },
+      "brief": {
+        "zh": "在原种子的全部条件上写 σ(n)=2(n/r)s，要求 s 与 n 互素、s 的素因子均大于 j。令 b 为 s 的最小平方倍数。要求 σ(b)/b+1/(20j)≤r/s。先用模 p² 的抬升精确支付旧指数，再控制新分子全部素因子的倒数质量。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep all the seed conditions. Write σ(n)=2(n/r)s, require s to be coprime to n, and require its prime factors to exceed j. Let b be the least square multiple of s. Require σ(b)/b+1/(20j)≤r/s. Lift residues modulo p² to pay the old valuations exactly, then bound the reciprocal mass of the primes of s. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bb62ecdf07f1260f5571d9c13ad7974c1ab904e1/lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean#L524",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-odd-perfect-single-deficit-seeds"
+      ],
+      "route": "red-escape",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-red-a-forced-square-excess",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      sigma s < r ∧ r * squareMultiple s < sigma (squareMultiple s) * s",
+      "plain_statement": {
+        "zh": "红队 A · 构造旧支撑完全对账、但强制平方已经丰度超额的种子族",
+        "en": "Red Team A · Construct exact low-capture seeds whose forced square already exceeds the abundancy budget"
+      },
+      "brief": {
+        "zh": "保留全部原种子约束。令 σ(n)=2(n/r)s 且 (n,s)=1，s 的每个素因子大于 j。设 b 为 s 的最小平方倍数。构造 σ(s)/s<r/s<σ(b)/b 的同族；左侧必须严格成立。寻找按奇次进入 s 的素数，再在同一 CRT 构造里把丰度缺口调进两个阈值之间。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep all the seed conditions. Write σ(n)=2(n/r)s with gcd(n,s)=1 and all prime divisors of s above j. Let b be the least square multiple of s. Construct the strict inequalities σ(s)/s<r/s<σ(b)/b. Find a prime with odd valuation in s and tune the deficit between the two thresholds in the same CRT construction. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bb62ecdf07f1260f5571d9c13ad7974c1ab904e1/lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean#L524",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-odd-perfect-single-deficit-seeds"
+      ],
+      "route": "red-escape",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-red-a-square-budget-room"
+      ],
+      "output": "L-odd-perfect-coprime-square-repair",
+      "explanation": {
+        "zh": "任何补全的 u² 均须被 b 整除。若题成立，强制平方仍至少少 1/(20j) 的丰度，其余部分须偿还 r 的一次精确赋值并覆盖自身。旧 p 在 Q 的真实短阶估计中继续用长阶供给，原构造不能直接提供精确性。",
+        "en": "Every repair square must be divisible by b. The target leaves at least 1/(20j) of abundance to supply after b. The remaining work must pay the single r-valuation and cover the new square. The long-order source can still supply the old p-adic powers."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-odd-perfect-red-a-forced-square-excess"
+      ],
+      "output": "L-odd-perfect-coprime-square-repair",
+      "explanation": {
+        "zh": "若 nu² 完全，则 I(u²)=r/s 且 b∣u²。乘法性和 I 的整除单调性给 I(u²)≥I(b)>r/s，矛盾。原补全目标允许每个尺度换种子，因此此族排除的是用旧赋值与普通分母检验作充分条件的做法。",
+        "en": "A perfect nu² forces I(u²)=r/s and b∣u². Monotonicity gives I(u²)≥I(b)>r/s. The repair target may choose a different seed at each scale. This family would rule out sufficiency of exact old valuations and the ordinary denominator test."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "任何补全的 u² 均须被 b 整除。若题成立，强制平方仍至少少 1/(20j) 的丰度，其余部分须偿还 r 的一次精确赋值并覆盖自身。旧 p 在 Q 的真实短阶估计中继续用长阶供给，原构造不能直接提供精确性。\n若 nu² 完全，则 I(u²)=r/s 且 b∣u²。乘法性和 I 的整除单调性给 I(u²)≥I(b)>r/s，矛盾。原补全目标允许每个尺度换种子，因此此族排除的是用旧赋值与普通分母检验作充分条件的做法。",
+    "en": "Every repair square must be divisible by b. The target leaves at least 1/(20j) of abundance to supply after b. The remaining work must pay the single r-valuation and cover the new square. The long-order source can still supply the old p-adic powers.\nA perfect nu² forces I(u²)=r/s and b∣u². Monotonicity gives I(u²)≥I(b)>r/s. The repair target may choose a different seed at each scale. This family would rule out sufficiency of exact old valuations and the ordinary denominator test."
+  }
+}

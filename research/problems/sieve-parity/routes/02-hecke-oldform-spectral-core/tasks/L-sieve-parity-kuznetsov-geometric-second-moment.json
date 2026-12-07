@@ -1,0 +1,25 @@
+{
+  "id": "L-sieve-parity-kuznetsov-geometric-second-moment",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-kloosterman-general-weil-bound",
+    "L-sieve-parity-bessel-kuznetsov-transform-decay"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.BesselKuznetsovTransformDecay",
+    "Conjectures.SieveParity.KloostermanGeneralWeilBound"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+  "statement": "∀ (Φ : ℝ → ℝ) (C₁ C₂ : ℝ), 0 < C₁ → 0 < C₂ → (∀ y : ℝ, 0 < y → y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) → (∀ y : ℝ, 1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ))) → ∃ C : ℝ, 0 < C ∧ ∀ (q m : ℕ), 1 ≤ q → 1 ≤ m → Nat.Coprime m q → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∑' r : ℕ, (if r = 0 then (0 : ℝ) else (‖kl m m (r * q)‖ / ((r * q : ℕ) : ℝ)) * |Φ (4 * Real.pi * (m : ℝ) / ((r * q : ℕ) : ℝ))|) ≤ C * ((Nat.divisors q).card : ℝ) * ((Nat.divisors m).card : ℝ) * (1 + Real.sqrt (m : ℝ) / (q : ℝ)) * (Real.log (2 + ((q * m : ℕ) : ℝ))) ^ 2",
+  "plain_statement": {
+    "zh": "互素固定级 Kuznetsov 几何边 Kloosterman 和的二阶矩包络界（直连 5 行除数 Hecke 平方）",
+    "en": "Coprime fixed-level Kuznetsov geometric-side second-moment envelope (feeding 5-line divisor Hecke squaring)"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 关键定理（给出 `FixedLevelKuznetsovWeilInput` 的完整几何边估计，直接驱动上游 `UniversalDivisorHeckeSquaring` 的 5 行四阶矩证明）。思路：先代入一般模 Weil 界得 `‖S(m,m;rq)‖/(rq) ≤ τ(rq)√((m,rq)/(rq))`，因 `Nat.Coprime m q` 有 `(m, rq) = (m, r)`；按 `d = (m, r) ∣ m` 分组写 `r = d k`，再于 `d k q ≍ 4π m` 处切分小 `y`（`y²` 收敛尾）与大 `y`（`y^{-1/2}` 抵消 `1/√(rq)`）两段，`∑_{k ≤ K} τ(k) ≪ K log K` 立即闭合 `1 + √m / q`。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib key theorem closing the geometric Weil side of `FixedLevelKuznetsovWeilInput`, directly feeding our 5-line universal divisor Hecke-squaring fourth moment. Attack: apply `L-sieve-parity-kloosterman-general-weil-bound` with `(m, rq) = (m, r)` (from `Nat.Coprime m q`), group by `d = (m, r) ∣ m` with `r = d k`, split at `d k q = 4π m` using `|Φ(y)| ≤ C₁ y²` (tail) and `C₂ y^{-1/2}` (bulk), and sum `τ(k)` to obtain `O(τ(q) τ(m) (1 + √m / q) log²(2+qm))`. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

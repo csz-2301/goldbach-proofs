@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-euler-source-nontrivial-order-cap",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Odd (n.factorization p))).card ≤ A",
+  "plain_statement": {
+    "zh": "蓝队 · 控制由欧拉素因子发出的非一阶短边",
+    "en": "Blue · Bound nontrivial short-order targets from the Euler source"
+  },
+  "brief": {
+    "zh": "只计固定 D 下来自奇数指数源 p 的 2≤ord_q(p)≤D 的不同目标。奇完全数中这种源只有欧拉素因子。先按实际阶 d 分离 Φ_d(p)，再用其入边赋值分摊与 p≡aₚ≡1 (mod 4) 约束其中可以长期保留的异常目标。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Count distinct targets of orders 2 through D from sources p with odd valuation. The Euler prime is the single such source. Split the targets by actual order d into factors of Φ_d(p). Test the valuation sharing into each target together with p≡aₚ≡1 (mod 4). Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

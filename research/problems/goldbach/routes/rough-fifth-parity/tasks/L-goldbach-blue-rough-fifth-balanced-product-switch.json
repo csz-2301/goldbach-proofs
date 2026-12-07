@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-blue-rough-fifth-balanced-product-switch",
+  "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p : ℝ)-1)^2 else 1\n    let D := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.Icc 2 N).filter Nat.Prime\n      let B := (P.product (P.product P)).filter (fun i =>\n        let u := i.1\n        let v := i.2.1\n        let w := i.2.2\n        let a := u*v\n        u < v ∧ v < w ∧ N < u^5 ∧ N < u^4 ∧\n          N < a^2 ∧ a.Coprime N ∧ N < 3*a*w ∧ 3*a*w < 2*N)\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n        1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ i ∈ B,\n        let a := i.1*i.2.1\n        let p := N-a*i.2.2\n        (if p.Prime then (1 : ℝ) else 0) - (6/5 : ℝ)*2*C₂*D (a*N)/Real.log p)\n          ≤ ε*(C.card : ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 控制中央粗筛中三个大素因子的切换余项",
+    "en": "Blue · Bound the rough triple switch with three large prime factors"
+  },
+  "brief": {
+    "zh": "取 u>N^(1/4) 的中央三因子盒，此时 uv>√N。按三支对数长度分盒，保留 u<v<w，并在三支长度都超过 N^(1/4) 的范围尝试三线性平均。待证上界为 6/5 倍逐项局部素数模型加 εM，M 是同一个偶数的中央粗筛候选数。 传统上筛在同一盒的乘数至少为 8。若高乘积两盒均取得 6/5 系数，连同两道已有低乘积切换题，将四盒用同一阈值合计。线性筛给 M≥((8/3)log(3/2)−o(1))Θ，预计主项总预算严格低于 0.3162Θ。吸收已证平方误差后得到父题的 T₃≤3M/10。符号和仍是独立输入。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Take u>N^(1/4) in the central triple-factor box. This implies uv>√N. Keep u<v<w. Use three-factor averages on boxes where all three lengths exceed N^(1/4).Bound the count by 6/5 of the local prime model plus εM. Here M is the rough candidate count at the same even target. The classical upper sieve gives a multiplier of at least 8 on this box. Combine both large-product bounds with the two open small-product bounds. The four main terms cost less than 0.3162Θ, where Θ=C₂D(N)N/log²N. Use the linear lower sieve for M and the verified square error. This gives T₃≤3M/10. The signed sum requires a separate estimate. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-rough-fifth-mass",
+    "L-goldbach-rough-fifth-square-error",
+    "L-goldbach-rough-fifth-bridge"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass",
+    "Conjectures.Goldbach.RoughFifthSquareError",
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ]
+}

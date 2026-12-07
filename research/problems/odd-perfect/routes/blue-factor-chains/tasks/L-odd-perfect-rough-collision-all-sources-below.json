@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-rough-collision-all-sources-below",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let short := fun (D n : ℕ) => n.primeFactors.filter fun q =>\n      ∃ p ∈ incoming n q, 0 < degree p q ∧ degree p q ≤ D\n    let rough := fun (D n p : ℕ) =>\n      ∀ l ∈ (n.factorization p + 1).primeFactors, D < l\n    let long := fun (D n p : ℕ) => n.primeFactors.filter fun q =>\n      p ∈ incoming n q ∧ D < degree p q\n    let relevant := fun (D n q : ℕ) =>\n      (∃ p ∈ incoming n q, rough D n p ∧ q ∈ long D n p) ∧\n      (∀ p ∈ incoming n q, p < q)\n    ∃ D K : ℕ, 5 ≤ D ∧ 0 < K ∧ ∀ n : ℕ, Odd n → n.Perfect →\n      let B : ℕ := n.primeFactors.sum fun q =>\n        @ite ℕ (relevant D n q) (Classical.propDecidable _) ((incoming n q).card - 1) 0\n      12 * B ≤ n.primeFactors.card + K * ((short D n).card + 1)",
+  "plain_statement": {
+    "zh": "蓝队 · 所有入边源都低于目标时的长阶碰撞",
+    "en": "Blue · Bound long-order collisions when all sources are smaller"
+  },
+  "brief": {
+    "zh": "设 U 是接到一个长阶粗指数边的目标。粗指数指源的 aₚ+1 的所有素因子都大于 D。只计 U 中满足大小条件的目标，并在每个目标上计全部真实入边数减一，求 12B≤ω+K(1+C_D)。使用 p<q 时入边源在模 q 下各占不同剩余类。按 q−1 的阶层计算真实赋值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Let U contain targets of long-order edges from sources whose exponent index has no prime factor at most D. Restrict U to targets with the stated size condition. Count all incoming edges at each target and subtract one. Seek 12B≤ω+K(1+C_D). When p<q, the sources have distinct residues modulo q. Group the valuation contributions by the order dividing q−1. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

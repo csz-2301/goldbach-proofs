@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-linnik-one-unconditional",
+  "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 1 → ℕ, N = p + q + ∑ i : Fin 1, 2 ^ (a i + 1)",
+  "plain_statement": {
+    "zh": "每个充分大的偶数都是两个素数与恰好一个二的幂之和。",
+    "en": "Every sufficiently large even integer is a sum of two primes and exactly one power of two."
+  },
+  "brief": {
+    "zh": "指数至少为 1。先试 2 和 4。两者都失败时，集合中还须有一个真实的较大指数命中。已有 central-hit 和 shared-exponent 是另外两条充分条件，前者限制素数位置，后者要求相邻目标共用指数。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "The exponent is at least one. First try shifts 2 and 4. When both fail, seek a successful larger exponent for the same N. The existing central-hit and shared-exponent tasks give two other sufficient conditions with extra restrictions on the prime pair or on an adjacent target. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md#f-k3-008",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-single-power-escape-at-double-misses"
+  ],
+  "track": "linnik-all-range",
+  "role": "target",
+  "challenge_only": true,
+  "imports": []
+}

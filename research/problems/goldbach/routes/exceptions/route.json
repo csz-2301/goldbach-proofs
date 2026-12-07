@@ -1,0 +1,12 @@
+{
+  "id": "exceptions",
+  "title": {
+    "zh": "估计例外集合并识别平均界的局限",
+    "en": "Control exceptional sets and track what averages imply"
+  },
+  "description": {
+    "zh": "这些任务研究表示数质量、因子范围、正二次幂移位和频谱估计，可给出几乎处处的结果。要排除最后一个例外，还需要逐点输入或把整数计数严格压到一以下。移位结论回到原偶数仍需额外的逐点输入。",
+    "en": "These tasks study representation mass, factor ranges, positive binary shifts and spectral estimates, and can give almost-all results. Eliminating the last exception needs pointwise information or an exceptional count strictly below one. Returning from shifted targets to the original even integer requires additional pointwise input."
+  },
+  "feeds": []
+}

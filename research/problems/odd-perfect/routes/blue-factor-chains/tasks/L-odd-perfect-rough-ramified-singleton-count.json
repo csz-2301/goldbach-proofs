@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-rough-ramified-singleton-count",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let short := fun (D n : ℕ) => n.primeFactors.filter fun q =>\n      ∃ p ∈ incoming n q, 0 < degree p q ∧ degree p q ≤ D\n    let rough := fun (D n p : ℕ) =>\n      ∀ l ∈ (n.factorization p + 1).primeFactors, D < l\n    let long := fun (D n p : ℕ) => n.primeFactors.filter fun q =>\n      p ∈ incoming n q ∧ D < degree p q\n    ∃ D K : ℕ, 5 ≤ D ∧ 0 < K ∧ ∀ n : ℕ, Odd n → n.Perfect →\n      let special := n.primeFactors.filter fun p =>\n        let l := n.factorization p + 1\n        D < l ∧ l.Prime ∧ p % l = 1 ∧\n        ∃ q, long D n p = {q} ∧ (incoming n q).card = 1 ∧ Even (n.factorization q)\n      special.card ≤ K * ((short D n).card + 1)",
+  "plain_statement": {
+    "zh": "蓝队 · 限制长阶单目标且发生分歧的源",
+    "en": "Blue · Bound ramified rough sources with one long-order target"
+  },
+  "brief": {
+    "zh": "取 aₚ+1=ℓ>D 为奇素数、p≡1 (mod ℓ) 的源 p。要求唯一长阶目标 q 仅有这一条真实入边，且 a_q 为偶数。求这类源的数目 ≤K(1+C_D(n))。此时 Φ_ℓ(p)=ℓ·q^{a_q}，可研究这种圆分平方类与同一个 n 的 ℓ 进项容量。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Take sources p with aₚ+1=ℓ>D prime and p≡1 (mod ℓ). Require the unique long-order target q to receive only this edge and to have even valuation. Seek at most K(1+C_D(n)) such sources. Here Φ_ℓ(p)=ℓ·q^{a_q}. Study that cyclotomic square class and the valuation at ℓ in the same n. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

@@ -1,0 +1,49 @@
+{
+    default_sni 114.55.113.128
+}
+
+:80 {
+    root * /usr/share/caddy
+    file_server
+}
+
+import /etc/caddy/goldbach-webhook.caddy
+
+http://114.55.113.128 {
+    handle /.well-known/acme-challenge/* {
+        root * /usr/share/caddy
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}
+
+https://114.55.113.128 {
+    tls /etc/caddy/ip-tls/current/fullchain.pem /etc/caddy/ip-tls/current/privkey.pem
+    handle /verified-imports.json {
+        encode gzip
+        root * /var/lib/goldbach-public-imports
+        file_server
+    }
+    @webhook {
+        method POST
+        path /github/webhook
+    }
+    handle @webhook {
+        reverse_proxy 127.0.0.1:18081
+    }
+    @submissions {
+        method PUT
+        path /submissions/upload
+    }
+    handle @submissions {
+        request_body {
+            max_size 128MB
+        }
+        reverse_proxy 127.0.0.1:18081
+    }
+    handle {
+        respond 404
+    }
+}

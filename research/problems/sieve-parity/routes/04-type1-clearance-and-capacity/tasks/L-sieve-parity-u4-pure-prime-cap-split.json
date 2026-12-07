@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-u4-pure-prime-cap-split",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+  "statement": "letI := Classical.propDecidable; ∀ (H : ℕ) (w : ℕ → ℝ) (M : ℝ), Even H → 4 ≤ H → 0 ≤ M → (∀ p : ℕ, p.Prime → p < H → 0 ≤ w p ∧ w p ≤ M) → (∀ p : ℕ, p.Prime → p < H → (H - p).Prime → w p = 0) → let P := (Finset.Ioo 1 H).filter Nat.Prime; let G := P.filter (fun p => (H - p).Prime); let P_lo := P.filter (fun p => 2 * p ≤ H); let G_lo := G.filter (fun p => 2 * p ≤ H); (∑ p ∈ P, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P, Real.log (p : ℝ)) - ∑ p ∈ G, Real.log (p : ℝ))) ∧ (∑ p ∈ P_lo, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P_lo, Real.log (p : ℝ)) - ∑ p ∈ G_lo, Real.log (p : ℝ))) ∧ (∀ ε : ℝ, 0 < ε → ∃ D : ℕ, 2 ≤ D ∧ ∃ b : ℕ → ℝ, (∀ d : ℕ, 1 ≤ d → d ≤ D → 0 ≤ b d) ∧ b 1 > 0 ∧ (∑ p ∈ (Finset.Icc 1 D).filter Nat.Prime, b p) ≤ ε * (∑ d ∈ Finset.Icc 1 D, b d))",
+  "plain_statement": {
+    "zh": "纯素数重加权容量不等式与自由 b(1) 素数阶乘卷积比归零引理（Wave-20 U4 4A & C3）",
+    "en": "Pure-prime reweighting cap bounds and free-b(1) convolution ratio vanishing lemma (Wave-20 U4 4A & C3)"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（对应上游 `verify_w20_u4_capacity.py` Section 4A & 4C）：前两项给出零哥德巴赫纯素数重加权在全窗与下半窗上的精确对偶上界（配 Selberg 平方筛即立推 `M_min ≥ (1 - θ/2)⁻¹ → 2` 对称/半窗 vs `M_min ≥ (1 - θ/4)⁻¹ → 4/3` 自由全窗的精确劈裂）；第三项证出一旦放开 `b(1) > 0`，素数质量与全除数质量之比可任意趋近于 `0`（由非负凸差或 `b_d = (μ * log^k)(d)` 在素数阶乘子列上实现）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma corresponding to Wave-20 U4 Sections 4A & 4C (`verify_w20_u4_capacity.py`): establishes the exact finite reweighting cap inequalities on full and lower-half windows (which with Selberg's square sieve produce the `2` vs `4/3` pure-prime cap split) together with the free-`b(1) > 0` vanishing prime-to-divisor mass ratio (witnessed by nonnegative weights with `b(1) > 0` or `(μ * log^k)` along primorials). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

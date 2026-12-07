@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-joshi-abc-frey-upper-at-seven",
+  "parent": {
+    "id": "L-joshi-abc-frey-upper-at-seven",
+    "statement_sha256": "2e3773e0482fed2231cfc79431f60ccfc60d872c219b926e96f74417a7b0afc1"
+  },
+  "motivation": {
+    "zh": "新路线 · 全局高度与 abc · JA-0066 · 在 ℓ=7 取得独立于三元组的 Frey 高度上界\n用 O_E⁴⁹ 的 Haar 质量 1，并除以 343。把原系数深度 (t,t,t) 改为 s，体积增益为 3(3t−∑sⱼ)log p，距离全逐分量理想包络仍差 (6/7+3∑sⱼ)log p。两项和为 (9t+6/7)log p，对每种 s 都相同。若父路线在张量序上证明上界，再用理想饱和取得下界，这笔费用必须进入同一包络的误差。这一题只冻结 337 进三槽构造。",
+    "en": "New route · Global heights and abc · JA-0066 · Obtain a Frey height bound at ℓ=7 uniformly over triples\nNormalize Haar mass on O_E⁴⁹ to one and divide log volume by 343. From depth (t,t,t), the gain is 3(3t−∑sⱼ)log p. The gap to the ideal hull is (6/7+3∑sⱼ)log p. Their sum is (9t+6/7)log p for every s. Charge this amount if the fixed-prime estimate transports an upper bound from the tensor order and a lower bound from its ideal hull."
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-red-team-frey-tensor-order-cost",
+      "statement": "by\n  classical\n  letI : Fact (Nat.Prime 337) := ⟨by norm_num⟩\n  exact\n    ∀ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic 337) E)\n      (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n      Module.finrank (Padic 337) E = 7 →\n      ∀ π : E, π^7 = (337 : E) →\n      ∀ (ζ α : PadicInt 337), IsPrimitiveRoot ζ 7 → ‖(α : Padic 337)‖ = 1 →\n      ∀ t : ℕ,\n        let emb := fun (a : PadicInt 337) => algebraMap (Padic 337) E (a : Padic 337)\n        let z := emb ζ\n        let p : E := 337\n        let r := p^t * emb α * π\n        let q := r^14\n        let term := fun (x : E) (n : ℤ) => q^(n*(n+1)/2) * x^(2*n+1)\n        let theta := fun (x : E) => ∑' n : ℤ, term x n\n        let logTerm := fun (x : E) (n : ℕ) => (-1 : E)^n * (p*x)^(n+1) / (↑(n+1) : E)\n        let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / p\n        let ratio := fun (j : Fin 3) (y : E) => theta z / theta (y^(j.val+1)*z)\n        let rot := fun (i : Fin 7) => r*z^i.val\n        let Ω := Fin 7 × Fin 7\n        let packet := fun (k : Fin 7) (i : Ω) =>\n          tau (ratio 0 (rot k)) * tau (ratio 1 (rot (k+i.1))) * tau (ratio 2 (rot (k+i.2)))\n        let scale := fun (i : Ω) => r * (rot i.1)^2 * (rot i.2)^3\n        ∃ hr : 0 < ‖r‖ ^ (6 : ℕ),\n          let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n          let J := AddSubgroup.pi (Set.univ : Set Ω) (fun _ => W)\n          let coeff := fun (s : Fin 3 → ℕ) (a : Fin 3 → Fin 7 → PadicInt 337) (i : Ω) =>\n            (∑ u : Fin 7, emb (a 0 u) * (p^(s 0)*π)^u.val) *\n            (∑ u : Fin 7, emb (a 1 u) * (p^(s 1)*π*z^i.1.val)^u.val) *\n            (∑ u : Fin 7, emb (a 2 u) * (p^(s 2)*π*z^i.2.val)^u.val)\n          let orderLattice := fun (s : Fin 3 → ℕ) =>\n            (AddSubgroup.closure {x : Ω → E | ∃ a, x = fun i => coeff s a i * scale i}).topologicalClosure\n          let packetLattice := fun (s : Fin 3 → ℕ) =>\n            (AddSubgroup.closure {x : Ω → E | ∃ a k, x = fun i => coeff s a i * packet k i}).topologicalClosure\n          Summable (term z) ∧ theta z ≠ 0 ∧\n          (∀ (j : Fin 3) (k : Fin 7), Summable (term ((rot k)^(j.val+1)*z)) ∧\n            theta ((rot k)^(j.val+1)*z) ≠ 0 ∧ Summable (logTerm (ratio j (rot k)))) ∧\n          ∀ s : Fin 3 → ℕ, (∀ j, s j ≤ t) →\n            let B := packetLattice s\n            B = orderLattice s ∧ B ≤ J ∧\n            scale ∈ B ∧\n            B.relIndex J = 337^(294 + 1029 * ∑ j : Fin 3, s j)",
+      "plain_statement": {
+        "zh": "红队 A · 计算同根 Θ 三槽在每种系数阶下的张量包络代价。",
+        "en": "Red Team A · Compute the theta hull cost for every allowed coefficient order in three slots."
+      },
+      "brief": {
+        "zh": "固定 p=337，E=ℚₚ(π)，π⁷=p，r=pᵗαπ，q=r¹⁴，α 是底域单位。对第 j 槽用 τₚ(θ(q,ζ)/θ(q,yʲζ))，j=1,2,3，三个槽用同一个 y=rζᵏ。取遍七种旋转。第 j 槽的系数阶是 Dₛ=ℤₚ[pˢπ]，且 0≤sⱼ≤t。在 E⊗E⊗E≃E⁴⁹ 的 Galois 坐标上，证明系数饱和后的闭加法格等于相应的缩放张量序，并求它在逐分量理想包络中的精确指数 p^(294+1029∑sⱼ)。先证明每个缩放后的 Θ 对数是 Dₛ 的单位，再用两个七次 Fourier 矩阵或 Smith 正规形求指数。 用 O_E⁴⁹ 的 Haar 质量 1，并除以 343。把原系数深度 (t,t,t) 改为 s，体积增益为 3(3t−∑sⱼ)log p，距离全逐分量理想包络仍差 (6/7+3∑sⱼ)log p。两项和为 (9t+6/7)log p，对每种 s 都相同。若父路线在张量序上证明上界，再用理想饱和取得下界，这笔费用必须进入同一包络的误差。这一题只冻结 337 进三槽构造。\n\n可引用全站已经验收的模块。按 verified-imports.json 中登记的名称在顶部各写一行 import。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use p=337, π⁷=p and r=pᵗαπ in the seven-dimensional field E. Set q=r¹⁴. Use scaled logs of the three theta ratios for the same rotated root. Allow all seven rotations and one order Dₛ=ℤₚ[pˢπ] per slot, with 0≤sⱼ≤t. Compute the closed additive lattice in the 49 Galois components. Prove its index in the componentwise ideal hull is p^(294+1029∑sⱼ). Show that each scaled theta log is a unit in the slot order. Use two order-seven Fourier matrices to calculate the index. Normalize Haar mass on O_E⁴⁹ to one and divide log volume by 343. From depth (t,t,t), the gain is 3(3t−∑sⱼ)log p. The gap to the ideal hull is (6/7+3∑sⱼ)log p. Their sum is (9t+6/7)log p for every s. Charge this amount if the fixed-prime estimate transports an upper bound from the tensor order and a lower bound from its ideal hull.\n\nYou can import verified modules from the platform. Use one import line per module in verified-imports.json. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2401.13508v4",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-joshi-abc-red-team-frey-orbit-radical-obstruction",
+        "L-joshi-abc-red-team-order-saturation",
+        "L-joshi-abc-frey-hull-transfer"
+      ],
+      "route": "06-common-hull-and-szpiro",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-joshi-abc-red-team-frey-tensor-order-cost"
+      ],
+      "output": "L-joshi-abc-frey-upper-at-seven",
+      "explanation": {
+        "zh": "用 O_E⁴⁹ 的 Haar 质量 1，并除以 343。把原系数深度 (t,t,t) 改为 s，体积增益为 3(3t−∑sⱼ)log p，距离全逐分量理想包络仍差 (6/7+3∑sⱼ)log p。两项和为 (9t+6/7)log p，对每种 s 都相同。若父路线在张量序上证明上界，再用理想饱和取得下界，这笔费用必须进入同一包络的误差。这一题只冻结 337 进三槽构造。",
+        "en": "Normalize Haar mass on O_E⁴⁹ to one and divide log volume by 343. From depth (t,t,t), the gain is 3(3t−∑sⱼ)log p. The gap to the ideal hull is (6/7+3∑sⱼ)log p. Their sum is (9t+6/7)log p for every s. Charge this amount if the fixed-prime estimate transports an upper bound from the tensor order and a lower bound from its ideal hull."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "用 O_E⁴⁹ 的 Haar 质量 1，并除以 343。把原系数深度 (t,t,t) 改为 s，体积增益为 3(3t−∑sⱼ)log p，距离全逐分量理想包络仍差 (6/7+3∑sⱼ)log p。两项和为 (9t+6/7)log p，对每种 s 都相同。若父路线在张量序上证明上界，再用理想饱和取得下界，这笔费用必须进入同一包络的误差。这一题只冻结 337 进三槽构造。",
+    "en": "Normalize Haar mass on O_E⁴⁹ to one and divide log volume by 343. From depth (t,t,t), the gain is 3(3t−∑sⱼ)log p. The gap to the ideal hull is (6/7+3∑sⱼ)log p. Their sum is (9t+6/7)log p for every s. Charge this amount if the fixed-prime estimate transports an upper bound from the tensor order and a lower bound from its ideal hull."
+  }
+}

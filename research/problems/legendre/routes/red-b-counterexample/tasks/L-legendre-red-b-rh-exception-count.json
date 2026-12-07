@@ -1,0 +1,21 @@
+{
+  "id": "L-legendre-red-b-rh-exception-count",
+  "statement": "by\n  classical\n  exact\n    RiemannHypothesis →\n    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ M ≥ N,\n      (((Finset.Ico M (2 * M)).filter (fun n => (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime))).card : ℝ)\n        ≤ C * Real.log M",
+  "plain_statement": {
+    "zh": "仅用 RH 将二进块中的真实空窗计数压到 O(log M)",
+    "en": "Use RH alone to bound genuine empty windows in a dyadic block by O(log M)"
+  },
+  "brief": {
+    "zh": "只数实际无素数的平方窗。RH 下的标准二阶短区间界给 O(log² M)。从平方起点上的带相位矩或截断零点对相关着手，争取省掉一个对数。计数界约束无界反例列的稀疏度，闭合全称仍须逐点排除。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Count genuine prime-free square windows. The standard RH short-interval second moment gives O(log² M). Try moments sampled at square starts or truncated zero-pair correlations to save a logarithm. This constrains an unbounded exception sequence. The endpoint still requires pointwise exclusion. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.7169/facm/1323705816",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "RH"
+  ],
+  "imports": [],
+  "depends_on": []
+}

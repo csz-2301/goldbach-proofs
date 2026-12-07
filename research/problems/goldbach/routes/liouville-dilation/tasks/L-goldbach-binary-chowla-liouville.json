@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-binary-chowla-liouville",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      |∑ n ∈ Finset.Ioo 0 H,\n        (ArithmeticFunction.liouville n : ℝ) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤\n        C * (H : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
+  "plain_statement": {
+    "zh": "单点二元哥德巴赫–Chowla（Liouville 版）：对一切充分大偶数 H，证明 |∑_{0<n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε)",
+    "en": "Single-point binary Goldbach–Chowla (Liouville): for all large even H, |∑_{0<n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε)"
+  },
+  "brief": {
+    "zh": "待证。对固定偶数 H 给出全支撑 Liouville 反射相关 C_λ(H) 的近完整对数幂抵消 H/(log H)^(1−ε)，直接回答 liouville-dilation 路线（LD-8003）中关于单点相关 C(H) 的公开核心问题。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 定理 1.1) 仅证固定移位 n+1，MRT (2015, arXiv:1503.05121) 仅对移位平均，Tao (2016, arXiv:1509.05422) 为对数平均。由参考文件 research/reference-proofs/GoldbachChowlaSplit.lean，本题可由 L-goldbach-chowla-reflected-exceptional-pairs 与 L-goldbach-chowla-typical-liouville-cancellation 经 n↦H−n 对合拆分严格推出。主弧所需的 GRH 输入已由生产模块 grh_show_term（New.Main）无条件提供；有界根基情形（如 H=2^k）亦可由 Iwaniec (1974) 定理 2 无条件闭合。参考文献：Lichtman 定理 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ；MRT (2015) https://arxiv.org/abs/1503.05121 ；Tao (2016) https://arxiv.org/abs/1509.05422 ；OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ；Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ；Iwaniec (1974) https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "Establish the single-point binary Goldbach–Chowla cancellation |∑_{1≤n<H} λ(n)λ(H−n)| ≤ C H/(log H)^(1−ε) uniformly for all sufficiently large even H, directly resolving the central open question of the liouville-dilation route (LD-8003). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Theorem 1.1) covers fixed shifts n+1 only, MRT (2015, arXiv:1503.05121) averages over shifts, and Tao (2016, arXiv:1509.05422) uses logarithmic averaging. As proved in research/reference-proofs/GoldbachChowlaSplit.lean, this target reduces directly to L-goldbach-chowla-reflected-exceptional-pairs and L-goldbach-chowla-typical-liouville-cancellation via the involution n↦H−n. The GRH input on the major arcs is unconditionally available via grh_show_term (import New.Main), and bounded-radical targets such as H=2^k also close unconditionally via Iwaniec (1974) Theorem 2. References: Lichtman Thm. 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ; MRT (2015) https://arxiv.org/abs/1503.05121 ; Tao (2016) https://arxiv.org/abs/1509.05422 ; OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ; Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ; Iwaniec (1974) https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-chowla-reflected-exceptional-pairs",
+    "L-goldbach-chowla-typical-liouville-cancellation",
+    "L-goldbach-liouville-dilation-bessel"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.LiouvilleDilationBessel",
+    "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
+  ]
+}

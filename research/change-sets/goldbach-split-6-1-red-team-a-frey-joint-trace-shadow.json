@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "444ced06a832bd71f7b11215de1dce4798edbd3e",
+  "request_id": "goldbach-split-6-1-red-team-a-frey-joint-trace-shadow",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "红队 A · 保留两处 Frey Frobenius 迹的进程计数仍可避开反射配对",
+    "en": "Red A · Match progression counts for two Frey Frobenius traces while avoiding reflection pairs"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-frey-joint-trace-shadow",
+      "statement": "by\n  classical\n  exact\n    let J := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun a => a % q = r)\n    let tr := fun (n a ell : ℕ) => -∑ x ∈ Finset.range ell,\n      jacobiSym ((x:ℤ)*((x:ℤ)-a)*((x:ℤ)-n)) ell\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ a ∈ U, n-a ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2*((U ∩ J l u q r).card:ℝ) - ((E ∩ J l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ a ∈ E, a.Prime) → err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          (∀ l u q r ell j : ℕ, l ≤ u → u ≤ n → 0 < q → r < q → q ≤ Nat.log 2 n →\n            ell.Prime → j.Prime → 2 < ell → 2 < j → ell ≠ j →\n            (ell:ℝ) ≤ (n:ℝ)^(1/100:ℝ) → (j:ℝ) ≤ (n:ℝ)^(1/100:ℝ) →\n            ∀ t s : ℤ,\n              let F := (J l u q r).filter (fun a => a < n ∧ 0 < a ∧\n                ¬ ell ∣ n*a*(n-a) ∧ ¬ j ∣ n*a*(n-a) ∧ tr n a ell = t ∧ tr n a j = s)\n              |2*((U ∩ F).card:ℝ) - ((E ∩ F).card:ℝ)| ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n                ((∀ a ∈ E, a.Prime) →\n                  |2*((U ∩ F).card:ℝ) - ((E ∩ F).card:ℝ)| ≤\n                    C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ)))",
+      "plain_statement": {
+        "zh": "红队 A · 保留两处 Frey Frobenius 迹的进程计数仍可避开反射配对",
+        "en": "Red A · Match progression counts for two Frey Frobenius traces while avoiding reflection pairs"
+      },
+      "brief": {
+        "zh": "待证。保留已验收几何红 A 对任意 E 和每条进程窗的误差。对每对不同的好约化素位 ℓ,j≤N^(1/100)，在 q≤log₂N 的每条进程窗再同时按两处迹筛选，要求同一个 U 也达到原误差阶。好约化用 ℓ∤Na(N−a) 判定，迹用曲线 y²=x(x−a)(x−N) 的 Jacobi 和计算。按反射对做部分染色，并估计切分成迹纤维后新增行的熵成本。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the verified geometry Red A bounds for every progression window. On windows with q≤log₂N, require the same bound after restricting to any two trace values at distinct good primes up to N^(1/100). Good reduction is tested by nondivisibility of Na(N−a). Compute the traces of y²=x(x−a)(x−N) by Jacobi sums. Use reflection-pair partial coloring and estimate the additional entropy of the trace fibers. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://wstein.org/Tables/antwerp/tate/tate.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "route": "representations",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-frey-joint-trace-shadow"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "去掉联合迹条件即恢复几何红 A。逐剩余类套旧定理会积累随 ℓj 增长的误差。新增证人若成立，将封住只读这些两素位统计和进程窗误差来认证整截面素数对的推理。",
+        "en": "Dropping the joint trace conditions recovers geometry Red A. Applying the base estimate residue by residue incurs a growing factor in ℓj. A witness would rule out forcing an integral prime pair from the specified two-place observations and window budgets."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "去掉联合迹条件即恢复几何红 A。逐剩余类套旧定理会积累随 ℓj 增长的误差。新增证人若成立，将封住只读这些两素位统计和进程窗误差来认证整截面素数对的推理。",
+    "en": "Dropping the joint trace conditions recovers geometry Red A. Applying the base estimate residue by residue incurs a growing factor in ℓj. A witness would rule out forcing an integral prime pair from the specified two-place observations and window budgets."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-linnik-two-power-shifts-mod-three-unequal",
+  "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if Nat.Prime p then Real.log (p : ℝ) else 0\n    let R := fun N h : ℕ => ∑ p ∈ Finset.Icc 1 (N-h), w p * w (p+h)\n    let twin := fun p : ℕ =>\n      if Nat.Prime p ∧ 2 < p then 1 - 1/((p : ℝ)-1)^2 else 1\n    let singular := fun h : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ h.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    let h := fun d : ℕ × ℕ => (d.1-d.2)+(d.2-d.1)\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := Nat.log 2 N / 20\n      let D := ((Finset.Icc 1 L).powersetCard 2).image (fun J => ∑ j ∈ J, (2 : ℕ)^j)\n      let H := (D.product D).filter (fun d => d.1 ≠ d.2 ∧ h d % 3 ≠ 0)\n      (∑ d ∈ H, R N (h d)) ≤ (15/8 : ℝ)*(N : ℝ)*(∑ d ∈ H, singular (h d))",
+  "plain_statement": {
+    "zh": "蓝队 · 给短两幂差的模三异类素数相关压低筛常数",
+    "en": "Blue · Lower the sieve constant for two-power differences coprime to three"
+  },
+  "brief": {
+    "zh": "取 L=⌊log₂N/20⌋，令 D₂ 由两个互异短二幂的和组成。对 D₂ 中有序的不同位移对 d,d′，令 h=|d−d′|。在 3∤h 的一格中，求真素数对数权相关 R_N(h) 的总和至多 (15/8)N 倍同一格的奇异级数总和。对每个 h 固定 p 模三唯一的容许类，然后将正、负差频按指数奇偶重排。含素数 3 的项可单独扣除。 Li–Liu 式 (32) 给同一格的系数 (6.7814+o(1))/2。该题把这一系数压至 15/8。与另一道同类差题合用，Khalfalah–Pintz 定理 2 给 B₂₂<1.05549。不同位移对的平均奇异因子至多 2B₂₂+o(1)，对角误差为 O(N log N/L²)。因此两幂平均 A₂ 满足 Σ A₂²≤(3.9580875+o(1))N。素数定理给 Σ A₂=N+o(N)，故父题的中心化方差至多 (1.9580875+o(1))N。同一短窗的互异五幂一阶矩还需要反射和重复指数控制。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Set L=floor(log₂N/20). Let D₂ contain sums of two distinct powers from the exponent interval [1,L]. Use h=|d−d′| for ordered pairs of distinct shifts. For the case where 3 does not divide h, bound the sum of the prime-log correlations R_N(h) by (15/8)N times the sum of the singular series on the same pairs. For each h, restrict p to the one allowed residue class modulo three. Group positive and negative differences by exponent parity. Treat pairs containing the prime three separately. Equation (32) of Li and Liu gives the coefficient (6.7814+o(1))/2 for the same cell. The proposed coefficient is 15/8. Combine the bound with the divisible-difference task. Khalfalah and Pintz, Theorem 2, give B₂₂<1.05549, so the mean singular factor for distinct shifts is at most 2B₂₂+o(1). The diagonal costs O(N log N/L²). These bounds give Σ A₂²≤(3.9580875+o(1))N. The prime number theorem gives Σ A₂=N+o(N), which bounds the parent variance by (1.9580875+o(1))N. The first moment for five distinct powers in this short window still needs reflection and removal of repeated exponents. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S4.E32",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-triple-centered-energy"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikTripleCenteredEnergy"
+  ]
+}

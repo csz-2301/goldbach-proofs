@@ -1,0 +1,21 @@
+{
+  "id": "L-legendre-liouville-rough4-parity",
+  "statement": "by\n  classical\n  exact\n    let R (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => (n + 1) ^ 2 ≤ m.minFac ^ 5)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∑ m ∈ R n, (-1 : ℝ) ^ m.primeFactorsList.length) ≤ ((R n).card : ℝ) / 3",
+  "plain_statement": {
+    "zh": "四粗筛上的 Liouville 符号和上界",
+    "en": "Bound the ordinary Liouville sum after rough sieving"
+  },
+  "brief": {
+    "zh": "筛限为 (n+1)^(2/5)，故 Ω≤4。用 λ₋₁ 的短和估计和对大除数的切换，目标只控制正向偏差。 联用两题给 4A₁≥M/6。线性筛在 s=9/4 给 M≳n/log n，须用同窗质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "The cutoff (n+1)^(2/5) ensures Ω≤4. Use short sums of λ₋₁ and switch large divisors. Bound the upward deviation. Together the two estimates give 4A₁≥M/6. Use the same window mass, which the linear sieve at s=9/4 bounds below by a multiple of n/log n. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1501.04585",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ],
+  "depends_on": []
+}

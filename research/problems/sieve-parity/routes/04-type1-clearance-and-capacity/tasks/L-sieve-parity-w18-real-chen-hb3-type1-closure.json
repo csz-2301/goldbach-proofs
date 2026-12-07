@@ -1,0 +1,23 @@
+{
+  "id": "L-sieve-parity-w18-real-chen-hb3-type1-closure",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Dirichlet GRH"
+  ],
+  "depends_on": [],
+  "imports": [
+    "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w18_hb3_typeI.py",
+  "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (θ ε : ℝ), 0 < θ → θ < 1 → 0 < ε → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ (H : ℕ) (z D : ℝ) (c : ℕ → ℝ), Even H → H0 ≤ (H : ℝ) → 1 ≤ z → z ≤ (H : ℝ) ^ (1 / 3 : ℝ) → 1 ≤ D → D ≤ (H : ℝ) ^ θ → (∀ r : ℕ, 1 ≤ r → |c r| ≤ (H : ℝ) ^ (ε / 4)) → let W (m : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 ⌊D⌋₊).filter (fun r => r ∣ m), c r; |∑ n ∈ Finset.Icc 1 ⌊z⌋₊, (ArithmeticFunction.moebius n : ℝ) * Real.log (n : ℝ) * W (H - n) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤ C * (H : ℝ) ^ (1 / 2 + ε) * (z + Real.sqrt D)",
+  "plain_statement": {
+    "zh": "主目标（Wave-18 Eq. (9)）· GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）HB3 Type-I 完整闭合",
+    "en": "Target (Wave-18 Eq. 9) · GRH closure of real-Chen HB3 Type-I sums up to D = H^θ (all θ < 1)"
+  },
+  "brief": {
+    "zh": "将上游 `verify_w18_hb3_typeI.py` 的核心 GRH 正定理 Lean 4 化：对单个固定大偶数 `H`、任意 `z ≤ H^{1/3}` 以及任意至多 `D = H^θ`（`θ < 1`，覆盖真实 Rosser–Iwaniec 陈氏层级 `D = H^{3/5}`，此时给出 `H^{5/6+ε} ≪ H/log H`）的除数权，彻底闭合整个 HB3 Type-I 项。思路：利用完全乘性拆开 `λ(H - n) = λ(r) λ((H - n)/r)`，按 `g = gcd(r, H)` 精确分层，以特征正交切换至 `L(s, χ)⁻¹` 的 Perron 围道移至 `Re s = 1/2 + δ`，联合原特征乘性大筛（可复用 `SharpMultiplicativeLargeSieve`）即可得出 `H^{1/2+ε}(z + √D)`。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Lean 4 formalization of Wave-18 Eq. (9) (`verify_w18_hb3_typeI.py`): under GRH, for every individual large even `H`, `z ≤ H^{1/3}`, and any divisor weight up to `D = H^θ` (`∀ θ < 1`, covering real Rosser–Iwaniec Chen level `D = H^{3/5}` with `H^{5/6+ε} ≪ H/log H`), closes the entire HB3 Type-I component. Attack: split `λ(rv) = λ(r)λ(v)`, stratify by `g = gcd(r, H)`, expand via Dirichlet characters and Perron shift to `1/2 + δ`, and apply the primitive multiplicative large sieve (`SharpMultiplicativeLargeSieve`). The frozen statement keeps Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

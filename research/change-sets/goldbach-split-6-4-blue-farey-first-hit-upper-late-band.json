@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "78e162150140b793c24b4663c0d052fd7b7bc7bd",
+  "request_id": "goldbach-split-6-4-blue-farey-first-hit-upper-late-band",
+  "parent": {
+    "id": "L-goldbach-farey-late-positive-excess",
+    "statement_sha256": "08835300d56db50429ef031f15c9e8a20b0c1d2ed87b750cd1fb55fa0531c17b"
+  },
+  "motivation": {
+    "zh": "蓝队 · 控制 Farey 末段近平方根首次命中的正超额",
+    "en": "Blue · Bound positive first-hit excess near the square-root cutoff"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-farey-first-hit-upper-late-band",
+      "statement": "by\n  classical\n  exact\n    let I := fun n : ℕ => Finset.Icc ((n+2)/3) ((2*n)/3)\n    let P := fun z : ℕ => (Finset.Icc 2 z).filter Nat.Prime\n    let V := fun n z : ℕ => ((I n).card:ℝ)*(n.totient:ℝ)/n *\n      ∏ p ∈ (P z).filter (fun p => ¬ p ∣ n), (1-2/(p:ℝ))\n    let hit := fun n p : ℕ => ((I n).filter (fun u =>\n      u.Coprime n ∧ (u*(n-u)).minFac = p)).card\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n : ℕ, N₀ ≤ n → Even n →\n      let a := ⌊(n:ℝ)^(7/16:ℝ)⌋₊\n      let b := n.sqrt\n      (∑ p ∈ (P b).filter (fun p => a < p),\n        max 0 ((hit n p : ℝ) - (V n (p-1) - V n p))) ≤ (1/5 : ℝ)*V n n.sqrt",
+      "plain_statement": {
+        "zh": "蓝队 · 控制 Farey 末段近平方根首次命中的正超额",
+        "en": "Blue · Bound positive first-hit excess near the square-root cutoff"
+      },
+      "brief": {
+        "zh": "在 n^(7/16) 与平方根的整数截点之间，换元后的 p、q 集中在近平衡尺度。分开另一端为素数与另一端为半素数的情形。后者保留四个素数因子的行列式等式 pq+rs=n。用已证平方误差处理 p=q。待证正超额总和至多为 (1/5)V(n,⌊√n⌋)。借用已证半素数因子矩形的平均式校准局部模型，逐目标的误差另行估计。 三段依次给 1/10、3/20、1/5 的终筛主项预算，合计正好 9/20，接入 Farey 末段正超额父题。与中段下筛相加可给终筛幸存量正下界。三段都保持相同中央分母和实际最小素因子。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the switch on the band from n^(7/16) to the square-root cutoff. Separate a prime opposite side from a semiprime opposite side. In the latter case, retain the equation pq+rs=n with all four factors prime. Use the verified square loss for p=q. Bound the sum of positive excesses by (1/5)V(n,floor(√n)). Use the verified mean over semiprime factor rectangles to check the local model. Estimate the error at each target. Add the 1/10, 3/20 and 1/5 budgets on the disjoint bands. Their sum gives the 9/20 budget of the late-positive-excess parent. The middle lower sieve remains a separate input for the terminal survivor bound. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/#ssu",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-farey-late-first-hit-factor-switch",
+        "L-goldbach-farey-late-prime-square-loss",
+        "L-goldbach-farey-cube-sqrt-density-ratio",
+        "L-goldbach-farey-semiprime-factor-rectangle"
+      ],
+      "route": "farey-inverse-sieve",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-farey-first-hit-upper-late-band"
+      ],
+      "output": "L-goldbach-farey-late-positive-excess",
+      "explanation": {
+        "zh": "三段依次给 1/10、3/20、1/5 的终筛主项预算，合计正好 9/20，接入 Farey 末段正超额父题。与中段下筛相加可给终筛幸存量正下界。三段都保持相同中央分母和实际最小素因子。",
+        "en": "Add the 1/10, 3/20 and 1/5 budgets on the disjoint bands. Their sum gives the 9/20 budget of the late-positive-excess parent. The middle lower sieve remains a separate input for the terminal survivor bound."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "三段依次给 1/10、3/20、1/5 的终筛主项预算，合计正好 9/20，接入 Farey 末段正超额父题。与中段下筛相加可给终筛幸存量正下界。三段都保持相同中央分母和实际最小素因子。",
+    "en": "Add the 1/10, 3/20 and 1/5 budgets on the disjoint bands. Their sum gives the 9/20 budget of the late-positive-excess parent. The middle lower sieve remains a separate input for the terminal survivor bound."
+  }
+}

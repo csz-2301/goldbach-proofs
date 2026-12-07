@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-blue-farey-first-hit-lower-late-band",
+  "statement": "let I := fun n : ℕ => Finset.Icc ((n+2)/3) ((2*n)/3); let P := fun z : ℕ => (Finset.Icc 2 z).filter Nat.Prime; let V := fun n z : ℕ => ((I n).card:ℝ)*(n.totient:ℝ)/n * ∏ p ∈ (P z).filter (fun p => ¬ p ∣ n), (1-2/(p:ℝ)); let Z₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let Z₂ := Nat.sqrt; let hit := fun n p : ℕ => ((I n).filter (fun u => u.Coprime n ∧ (u*(n-u)).minFac = p)).card; ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n : ℕ, N₀ ≤ n → Even n → (∑ p ∈ (P ⌊(n:ℝ)^(3/8:ℝ)⌋₊).filter (fun p => Z₁ n < p), max 0 ((hit n p : ℝ) - (V n (p-1) - V n p))) ≤ (1/10 : ℝ)*V n (Z₂ n)",
+  "plain_statement": {
+    "zh": "蓝队 · 控制 Farey 末段中较小首次命中素数的正超额",
+    "en": "Blue · Bound the positive excess of smaller first hits in the late Farey band"
+  },
+  "brief": {
+    "zh": "在原中央分母窗，逐素数 p∈(n^(1/3),n^(3/8)] 计算实际首次命中数减同一局部模型下降量。只累加正部，预算为终筛体积的 1/10。使用已证半素数重排。命中侧写成 pq 后，q 在 n/p 尺度，且 p 不超过 n^(3/8)。在这段用 q 的较长窗口估计另一侧的粗糙性，分别计两种方向。 Bordignon–Johnston–Starichkova §5 的切换和上筛给出带上筛函数的同类计数界。把该上筛用于这个窗口，模型下降量的总和约为 (17/36)V(√n)，原乘常数界无法支付 1/10 的正超额。新界给同一计数的定量改进。大于 n^(3/8) 的部分尚有 7/20 的体积预算，整段合用后利用模型差的望远镜求和接入首次命中父题。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use the same central interval and local volume. Sum the positive excesses for first primes in (n^(1/3),n^(3/8)]. Allow 1/10 of the terminal volume. Reuse the verified semiprime switch. The larger factor q has scale n/p. Use its longer interval to estimate roughness on the opposite side. The switched upper sieve in Bordignon, Johnston and Starichkova gives a sieve multiplier on this type of count. Here the model drops total about (17/36)V(√n). The new bound allows just (1/10)V(√n) in excess. It leaves (7/20)V(√n) for larger first primes. Sum the model drops to feed the full late-band estimate. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#S5",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-farey-late-first-hit-factor-switch",
+    "L-goldbach-farey-late-prime-square-loss",
+    "L-goldbach-farey-cube-sqrt-density-ratio"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.FareyLateFirstHitFactorSwitch",
+    "Conjectures.Goldbach.FareyLatePrimeSquareLoss",
+    "Conjectures.Goldbach.FareyCubeSqrtDensityRatio"
+  ]
+}

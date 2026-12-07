@@ -1,0 +1,27 @@
+{
+  "id": "L-goldbach-red-a-rough-factor-fiber-shadow",
+  "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q a z j : ℕ, l ≤ u → u ≤ n → 0 < q → (q : ℝ) ≤ Real.log (n+2 : ℕ) →\n              a < q → j ≤ 4 →\n              let B := (E ∩ prog l u q a).filter (fun p => n < 3*p ∧ 3*p < 2*n ∧\n                n < (n-p).minFac^5 ∧ (n-p).minFac ≤ z ∧ Squarefree (n-p) ∧\n                ArithmeticFunction.cardFactors (n-p) = j)\n              |2*((U ∩ B).card : ℝ) - (B.card : ℝ)| ≤\n                C*(n : ℝ)^(1/4 : ℝ)/(Real.log n)^(1/8 : ℝ)) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+  "plain_statement": {
+    "zh": "红队 A · 在同一零配对支撑上保留粗补数的首因子分布",
+    "en": "Red A · Match least-factor profiles on one reflection-free support"
+  },
+  "brief": {
+    "zh": "删去新增的纤维计数即得公开的 Liouville 族红 A。新条件要求原来的同一个 U 在所有首因子截点 z、所有 Ω≤4 和小模进程窗保持计数。把成对反射点作相反染色，对首因子秩作二进前缀分解并计入联合差异。成功会排除仅靠这批新观测从替代权推出配对的论证；真实漏点仍由红二检验。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Dropping the fibre counts recovers the published Liouville shadow theorem. A single U must now match every least-factor threshold, Ω≤4 and progression window as well. Colour reflection pairs oppositely, decompose least-factor ranks into binary prefixes, and budget joint discrepancy. A witness tests the sufficiency of those observations for substitute weights. Red II concerns the actual primes. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/RedTeamALiouvilleFamilyShadow.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-red-team-a-liouville-family-shadow",
+    "L-goldbach-rough-fifth-bridge"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.RedTeamALiouvilleFamilyShadow",
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

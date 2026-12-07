@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "3894292e807d3fbe178294688fc855cc2993bd87",
+  "request_id": "goldbach-chowla-typical-split",
+  "parent": {
+    "id": "L-goldbach-chowla-typical-moebius-cancellation",
+    "statement_sha256": "76179eaa0f92416cbb6c738fe656082e83ad0f5216c556ff8fbd830ce71f7d52"
+  },
+  "motivation": {
+    "zh": "在 Stage-1（#8110）的 5 个核心瓶颈中，反射例外对与 H-进纤维等分布已获社区核验，宏模粗糙 Möbius 特征和已有在途提交；仅剩两个单体目标 L-goldbach-chowla-typical-moebius-cancellation 与 L-goldbach-chowla-typical-liouville-cancellation 仍将 Vaughan 拆分、Type I、Ramaré+子盒剖分、主弧 Parseval/Gram 对偶与次弧碰撞秩收缩打包在一起。本阶段将其拆为 4 个统一覆盖 μ/λ 的精细子任务，并交付纯 Mathlib 零 sorry 参考证明 GoldbachChowlaTypicalSplit.lean 完整核验三条核心归约。",
+    "en": "Following Stage-1 (#8110)—where reflected exceptional pairs and H-adic fiber equidistribution are now verified and macroscopic rough-Möbius is submitted—the two monolithic typical cancellation targets still bundle Vaughan decomposition, Type I, Ramaré/subbox reduction, major-arc Parseval/Gram duality, and minor-arc collision-rank contraction. Stage-2 decomposes both simultaneously into 4 granular tasks (unified over μ/λ) with a zero-sorry pure-Mathlib Lean 4 proof (GoldbachChowlaTypicalSplit.lean) checking all three reduction theorems."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-chowla-reflected-type-i-cancellation",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ A : ℝ, 0 < A → ∀ k : ℕ, 1 ≤ k →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let z := Real.exp (L ^ ((3 : ℝ) / 4))\n      let W := ⌊(H : ℝ) ^ ((1 : ℝ) / 100)⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let pat := fun (J : Finset ℕ) (n : ℕ) =>\n        let S := (Finset.range B).filter (fun j => hit j n)\n        S.filter (fun j => (S.filter (· < j)).card < 3 * k) = J\n      ∀ J ∈ (Finset.range B).powersetCard (3 * k),\n      ∀ a : ℕ → ℝ, (∀ q, |a q| ≤ (q.divisors.card : ℝ)) →\n      ∀ isLiouville : Bool,\n        |∑ q ∈ Finset.Icc 1 (W ^ 5), a q *\n          ∑ h ∈ (Finset.Ioo 0 H).filter (fun h =>\n            q * h < H ∧ (h = 1 ∨ z < (h.minFac : ℝ)) ∧ pat J (H - q * h)),\n            (if isLiouville then (ArithmeticFunction.liouville (H - q * h) : ℝ)\n             else (ArithmeticFunction.moebius (H - q * h) : ℝ))| ≤\n          C * (H : ℝ) / L ^ A",
+      "plain_statement": {
+        "zh": "单点反射粗筛 Type I 和任意对数幂消去（同时覆盖 μ 与 λ）",
+        "en": "Arbitrary logarithmic power saving for reflected rough-strip Type I sums (both μ and λ)"
+      },
+      "brief": {
+        "zh": "待证。对任意 0<ε<1、A>0 与 k≥1，在粗糙尺度 z=exp((log H)^(3/4)) 与小模截断 q≤W^5（W=⌊H^(1/100)⌋）下，对一切充分大偶数 H（含素数阶乘）、任意固定 3k-模式 J⊆{0,…,B−1}、任意除数界系数 |a(q)|≤τ(q) 及双分支 isLiouville∈{false,true}，证明单点反射粗筛 Type I 和 |∑_{1≤q≤W^5} a(q) ∑_{qh<H, P^-(h)>z, pat_J(H−qh)} g(H−qh)| ≤ C H/(log H)^A（g 为 μ 或 λ）。对标 Murty–Vatwani (2018, 命题 3) 与 Lü–Wang–Wu (arXiv:2610.20242v2, §2) 仅处理固定移位 n+h₀ 的 Type I 和；此处推广至单点增长反射 H−qh、固定 3k-模式 J 及 μ/λ 双分支。证明切入口：本题完全无条件（无需 GRH）！先将粗糙约束 P^-(h)>z 通过筛法基本引理/z-光滑除数 Möbius 反演展开为有限同余条件 u≡H (mod qd)（模长 qd≤H^(1/10)≪H^(1/2−δ)），将 λ 分支经 λ(u)=∑_{d²∣u} μ(u/d²) 截断平方因子后统一归约到带 3k-模式约束的算术级数 Möbius 和，再调用 Bombieri–Vinogradov / Siegel–Walfisz 与 Murty–Vatwani (2018) 命题 3 即可闭合。与 L-goldbach-chowla-reflected-type-ii-bilinear 合并，已由 research/reference-proofs/GoldbachChowlaTypicalSplit.lean 零 sorry 机检验证直接推出 L-goldbach-chowla-typical-moebius-cancellation 与 L-goldbach-chowla-typical-liouville-cancellation。参考文献：Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html ；LWW 命题 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ；Lichtman 命题 7.1 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 ；配套蓝图 https://github.com/Visio-Vanitas/goldbach-chowla 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "For any 0<ε<1, A>0, and k≥1, at roughness scale z=exp((log H)^(3/4)) and short-modulus cutoff q≤W^5 (W=⌊H^(1/100)⌋), prove uniformly over all sufficiently large even H (including primorials), all 3k-patterns J⊆{0,…,B−1}, all divisor-bounded coefficients |a(q)|≤τ(q), and both branches isLiouville∈{false,true} that the reflected rough-strip Type I sum satisfies |∑_{1≤q≤W^5} a(q) ∑_{qh<H, P^-(h)>z, pat_J(H−qh)} g(H−qh)| ≤ C H/(log H)^A (with g=μ or λ). Benchmark: Murty–Vatwani (2018, Prop. 3) and Lü–Wang–Wu (arXiv:2610.20242v2, §2) treat fixed shifts n+h₀ only; this upgrades to single-point reflected shifts H−qh with a fixed 3k-pattern J uniformly over primorials. Strategy: completely unconditional (no GRH needed). Expand the roughness condition P^-(h)>z via fundamental-lemma sieve / truncated z-smooth Möbius inversion into arithmetic progressions u≡H (mod qd) with qd≤H^(1/10)≪H^(1/2−δ), reduce the λ branch via truncated square-divisor expansion λ(u)=∑_{d²∣u} μ(u/d²), and close by Bombieri–Vinogradov / Siegel–Walfisz and Murty–Vatwani (2018) Prop. 3. Together with L-goldbach-chowla-reflected-type-ii-bilinear, strictly implies both L-goldbach-chowla-typical-moebius-cancellation and L-goldbach-chowla-typical-liouville-cancellation (mechanically verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean). References: Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html ; LWW Prop. 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ; Lichtman Prop. 7.1 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 ; blueprint https://github.com/Visio-Vanitas/goldbach-chowla . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-major-arc-bilinear-form",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 →\n    ∀ A₀ : ℝ, 0 < A₀ → ∀ k : ℕ, 1 ≤ k → ∀ C_β A_Q : ℝ, 0 < C_β → 0 < A_Q →\n    ∀ η : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) η →\n      (∀ u, u ≤ 1 ∨ 4 ≤ u → η u = 0) → (∀ u, 0 ≤ η u ∧ η u ≤ 1) →\n    ∀ ψ : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ →\n      (∀ u, |u| ≤ 4 → ψ u = 1) → (∀ u, 5 ≤ |u| → ψ u = 0) →\n      (∀ u, ψ (-u) = ψ u) → (∀ u, 0 ≤ ψ u ∧ ψ u ≤ 1) →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let z := Real.exp (L ^ ((3 : ℝ) / 4))\n      let inInt := fun j p : ℕ =>\n        p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8)))\n      ∀ Jp ∈ (Finset.range B).powersetCard k,\n        (∀ j₁ ∈ Jp, ∀ j₂ ∈ Jp, j₁ < j₂ → j₁ + 3 ≤ j₂) →\n      ∀ M N₀ M₁ M₂ N₁ N₂ Y : ℕ,\n        (H : ℝ) ^ ((1 : ℝ) / 100) ≤ (M : ℝ) → (H : ℝ) ^ ((1 : ℝ) / 100) ≤ (N₀ : ℝ) →\n        M ≤ M₁ → M₁ ≤ M₂ → M₂ ≤ 2 * M →\n        N₀ ≤ N₁ → N₁ ≤ N₂ → N₂ ≤ 2 * N₀ →\n        M₂ * N₂ < H →\n        1 ≤ Y → Real.exp (L ^ (ε / 8)) / 4 ≤ (Y : ℝ) →\n        (Y : ℝ) ≤ Real.exp (2 * L ^ (1 / 2 - ε / 8)) →\n        (H : ℝ) ≤ (Y : ℝ) * (M : ℝ) * (N₀ : ℝ) →\n      ∀ β : ℕ → ℂ, (∀ n, ‖β n‖ ≤ L ^ C_β) →\n        let isActiveProd := fun a : ℕ =>\n          ∃ f : ℕ → ℕ, (∀ j ∈ Jp, inInt j (f j)) ∧ a = ∏ j ∈ Jp, f j\n        let A_Y := (Finset.Icc Y (4 * Y)).filter isActiveProd\n        let I_M := (Finset.Ioc M₁ M₂).filter\n          (fun m => (m = 1 ∨ z < (m.minFac : ℝ)) ∧ Nat.Coprime m H)\n        let I_N := Finset.Ioc N₁ N₂\n        let M_arc : Set ℝ :=\n          {θ : ℝ | 0 ≤ θ ∧ θ ≤ 1 ∧\n            ∃ q ∈ Finset.Icc 1 ⌊L ^ A₀⌋₊, ∃ j ∈ Finset.Icc (-(q : ℤ)) (2 * (q : ℤ)),\n              Int.gcd j q = 1 ∧ |θ - (j : ℝ) / (q : ℝ)| ≤ 2 * L ^ A₀ / (Y : ℝ)}\n        let H_maj := fun (t : ℤ) (a b : ℕ) =>\n          if (H : ℤ) ∣ t then\n            ((ψ ((t : ℝ) / ((H : ℝ) * (Y : ℝ))) : ℝ) : ℂ) *\n              MeasureTheory.integral (MeasureTheory.volume.restrict M_arc)\n                (fun θ : ℝ => Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (θ : ℂ) *\n                  (((t / (H : ℤ) - (b : ℤ) + (a : ℤ)) : ℤ) : ℂ)))\n          else 0\n        let S_Y_maj : ℂ :=\n          ∑ a ∈ A_Y, ∑ b ∈ A_Y, ∑ m ∈ I_M, ∑ r ∈ I_M, ∑ n ∈ I_N, ∑ s ∈ I_N,\n            ((η ((a : ℝ) / (Y : ℝ)) * η ((b : ℝ) / (Y : ℝ)) *\n              (ArithmeticFunction.moebius m : ℝ) * (ArithmeticFunction.moebius r : ℝ)) : ℂ) *\n              β n * star (β s) * H_maj ((b : ℤ) * m * n - (a : ℤ) * r * s) a b\n        ‖S_Y_maj‖ ≤ C * ((M : ℝ) * (N₀ : ℝ)) * (Y : ℝ) / L ^ A_Q",
+      "plain_statement": {
+        "zh": "单点反射纤维锁死主弧双线性核 S_Y^maj 的任意对数幂消去",
+        "en": "Arbitrary logarithmic power saving for the fiber-locked reflected major-arc bilinear form S_Y^maj"
+      },
+      "brief": {
+        "zh": "待证。在 Ramaré 抽取后的尺度盒 M,N₀≥H^(1/100)、M₂N₂<H、exp(L^(ε/8))/4≤Y≤exp(2L^(1/2−ε/8))、H≤YMN₀ 与 3-间隔活性素数段子集 J'（|J'|=k）上，对光滑窗 η、ψ 及任意 |β_n|≤L^(C_β)，证明纤维锁死主弧核（在 H_maj 中保留 1_{H∣t} 约束与 M_arc 积分）满足 ‖S_Y^maj‖ ≤ C (MN₀)Y/(log H)^(A_Q)。对标 Lichtman (arXiv:2611.28392v1, §8) 与 LWW (arXiv:2610.20242v2, §4) 仅处理固定移位 H=1 （此时主弧仅涉多对数小模 q≤L^(A₀)）；此处保留模 H 纤维锁死，耦合高达宏模 qH（对素数阶乘一致）。证明切入口：消费直接上游 L-goldbach-chowla-major-arc-rough-moebius（生产可导入 New.Main 的 GRH）。用 Option-2 模 H Parseval 将 1_{H∣(bmn−ars)} 与 θ∈M_arc 展开为模 qH 的加性/乘性特征，对 n 按 g=gcd(n,qH) 正交拆分，经 ψ 的快速衰减 Mellin 变换分离变量，再以 Cauchy–Schwarz、稀疏大值特征集与 Hermitian Gram 对偶归约至宏模 Q∣qH 上的粗糙 Möbius 特征和点界。与 L-goldbach-chowla-minor-arc-determinant-form 合并，已由 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typeII_bilinear_of_major_minor）零 sorry 机检验证直接推出 L-goldbach-chowla-reflected-type-ii-bilinear。参考文献：Lichtman §8 https://arxiv.org/html/2611.28392v1#S8 ；LWW §4 & 命题 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ；配套蓝图 https://github.com/Visio-Vanitas/goldbach-chowla 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "On Ramaré-extracted dyadic subboxes M,N₀≥H^(1/100), M₂N₂<H, exp(L^(ε/8))/4≤Y≤exp(2L^(1/2−ε/8)), H≤YMN₀, with 3-spaced active prime-interval subset J' (|J'|=k), smooth bumps η, ψ, and arbitrary ‖β_n‖≤L^(C_β), prove the fiber-locked major-arc bilinear form (retaining 1_{H∣t} inside H_maj alongside the M_arc integral) satisfies ‖S_Y^maj‖ ≤ C (MN₀)Y/(log H)^(A_Q). Benchmark: Lichtman (arXiv:2611.28392v1, §8) and LWW (arXiv:2610.20242v2, §4) treat fixed shifts H=1 only (moduli q≤L^(A₀)); here the fiber lock 1_{H∣(bmn−ars)} couples variables modulo macroscopic qH uniformly over primorials. Strategy: consume direct upstream L-goldbach-chowla-major-arc-rough-moebius (GRH available via import New.Main). Expand 1_{H∣t} and θ∈M_arc via Option-2 mod-H Parseval into mod-qH Dirichlet characters, split orthogonally by g=gcd(n,qH), separate ψ((bmn−ars)/(HY)) via Mellin inversion, and apply sparse large-value character sets + Hermitian Gram duality to reduce to rough-Möbius character bounds modulo Q∣qH. Together with L-goldbach-chowla-minor-arc-determinant-form, strictly implies L-goldbach-chowla-reflected-type-ii-bilinear (mechanically verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean). References: Lichtman §8 https://arxiv.org/html/2611.28392v1#S8 ; LWW §4 & Prop. 2.2 https://arxiv.org/html/2610.20242v2#S2.Thmlemma2 ; blueprint https://github.com/Visio-Vanitas/goldbach-chowla . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S8",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-major-arc-rough-moebius"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-minor-arc-determinant-form",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ C_β A_Q : ℝ, 0 < C_β → 0 < A_Q →\n    ∀ η : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) η →\n      (∀ u, u ≤ 1 ∨ 4 ≤ u → η u = 0) → (∀ u, 0 ≤ η u ∧ η u ≤ 1) →\n    ∀ ψ : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ →\n      (∀ u, |u| ≤ 4 → ψ u = 1) → (∀ u, 5 ≤ |u| → ψ u = 0) →\n      (∀ u, ψ (-u) = ψ u) → (∀ u, 0 ≤ ψ u ∧ ψ u ≤ 1) →\n    ∃ A₀ : ℝ, 0 < A₀ ∧ ∃ k : ℕ, 1 ≤ k ∧ ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧\n      ∀ H ≥ H₀, Even H →\n        let L := Real.log (H : ℝ)\n        let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n        let z := Real.exp (L ^ ((3 : ℝ) / 4))\n        let inInt := fun j p : ℕ =>\n          p.Prime ∧ ¬ p ∣ H ∧\n            Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n            (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8)))\n        ∀ Jp ∈ (Finset.range B).powersetCard k,\n          (∀ j₁ ∈ Jp, ∀ j₂ ∈ Jp, j₁ < j₂ → j₁ + 3 ≤ j₂) →\n        ∀ M N₀ M₁ M₂ N₁ N₂ Y : ℕ,\n          (H : ℝ) ^ ((1 : ℝ) / 100) ≤ (M : ℝ) → (H : ℝ) ^ ((1 : ℝ) / 100) ≤ (N₀ : ℝ) →\n          M ≤ M₁ → M₁ ≤ M₂ → M₂ ≤ 2 * M →\n          N₀ ≤ N₁ → N₁ ≤ N₂ → N₂ ≤ 2 * N₀ →\n          M₂ * N₂ < H →\n          1 ≤ Y → Real.exp (L ^ (ε / 8)) / 4 ≤ (Y : ℝ) →\n          (Y : ℝ) ≤ Real.exp (2 * L ^ (1 / 2 - ε / 8)) →\n          (H : ℝ) ≤ (Y : ℝ) * (M : ℝ) * (N₀ : ℝ) →\n        ∀ β : ℕ → ℂ, (∀ n, ‖β n‖ ≤ L ^ C_β) →\n          let isActiveProd := fun a : ℕ =>\n            ∃ f : ℕ → ℕ, (∀ j ∈ Jp, inInt j (f j)) ∧ a = ∏ j ∈ Jp, f j\n          let A_Y := (Finset.Icc Y (4 * Y)).filter isActiveProd\n          let I_M := (Finset.Ioc M₁ M₂).filter\n            (fun m => (m = 1 ∨ z < (m.minFac : ℝ)) ∧ Nat.Coprime m H)\n          let I_N := Finset.Ioc N₁ N₂\n          let S_Y : ℝ :=\n            ∑ q ∈ Finset.Icc 1 H,\n              ‖∑ a ∈ A_Y, ∑ m ∈ I_M, ∑ n ∈ I_N.filter (fun n => H - m * n = a * q),\n                ((η ((a : ℝ) / (Y : ℝ)) * (ArithmeticFunction.moebius m : ℝ)) : ℂ) * β n‖ ^ 2\n          let M_arc : Set ℝ :=\n            {θ : ℝ | 0 ≤ θ ∧ θ ≤ 1 ∧\n              ∃ q ∈ Finset.Icc 1 ⌊L ^ A₀⌋₊, ∃ j ∈ Finset.Icc (-(q : ℤ)) (2 * (q : ℤ)),\n                Int.gcd j q = 1 ∧ |θ - (j : ℝ) / (q : ℝ)| ≤ 2 * L ^ A₀ / (Y : ℝ)}\n          let H_maj := fun (t : ℤ) (a b : ℕ) =>\n            if (H : ℤ) ∣ t then\n              ((ψ ((t : ℝ) / ((H : ℝ) * (Y : ℝ))) : ℝ) : ℂ) *\n                MeasureTheory.integral (MeasureTheory.volume.restrict M_arc)\n                  (fun θ : ℝ => Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (θ : ℂ) *\n                    (((t / (H : ℤ) - (b : ℤ) + (a : ℤ)) : ℤ) : ℂ)))\n            else 0\n          let S_Y_maj : ℂ :=\n            ∑ a ∈ A_Y, ∑ b ∈ A_Y, ∑ m ∈ I_M, ∑ r ∈ I_M, ∑ n ∈ I_N, ∑ s ∈ I_N,\n              ((η ((a : ℝ) / (Y : ℝ)) * η ((b : ℝ) / (Y : ℝ)) *\n                (ArithmeticFunction.moebius m : ℝ) * (ArithmeticFunction.moebius r : ℝ)) : ℂ) *\n                β n * star (β s) * H_maj ((b : ℤ) * m * n - (a : ℤ) * r * s) a b\n          ‖(S_Y : ℂ) - S_Y_maj‖ ≤ C * ((M : ℝ) * (N₀ : ℝ)) * (Y : ℝ) / L ^ A_Q",
+      "plain_statement": {
+        "zh": "单点反射 H-进纤维锁死次弧行列式差 S_Y − S_Y^maj 的任意对数幂消去",
+        "en": "Arbitrary logarithmic power saving for the H-adic fiber-locked minor-arc determinant difference S_Y − S_Y^maj"
+      },
+      "brief": {
+        "zh": "待证。对任意 0<ε<1 与 C_β,A_Q>0，存在主弧参数 A₀>0 与间隔数 k≥1，使在全部 Ramaré 子盒 M,N₀≥H^(1/100)、M₂N₂<H、exp(L^(ε/8))/4≤Y≤exp(2L^(1/2−ε/8))、H≤YMN₀ 与 3-间隔子集 J'（|J'|=k）上，Cauchy–Schwarz 平方和 S_Y 与纤维锁死主弧形式 S_Y^maj 之差满足 ‖S_Y − S_Y^maj‖ ≤ C (MN₀)Y/(log H)^(A_Q)。对标 Lichtman (arXiv:2611.28392v1, §9–11) 与 OpenAI (2026) Poisson–Dirichlet 仅处理幺模行列式 1 格上的固定移位 n+1；此处反射方程 H−mn=aq 迫使 bmn−ars=H(b−a)≍HY 横跨 H 条行列式 −H 的指数 H 子格 Λ_α={(x,y): y≡αx (mod H)}。证明切入口：直接导入已核验社区模块 Conjectures.Goldbach.ChowlaHadicFiberEquidistribution！因 S_Y 与 S_Y^maj 均保留 1_{H∣t}，差值核 1_{H∣t}ψ(t/(HY))∫_{[0,1]\\M_arc} e(θ(t/H−b+a)) dθ 约去因子 H 后与固定移位次弧核逐字符一致；按 α∈Z/HZ 块对角分解到 H 条子格 Λ_α 及简约基 G̃_H（det G̃_H=−H），得到与步长 R 无关的确定性块插值 max_α|Λ_α^*∩B|≪DY，再利用已证 ChowlaHadicFiberEquidistribution 将算术矩 T_R 转为相对碰撞秩矩 M_R，最后选取充分大 k=k(ε,C_β,A_Q) 执行 Lichtman §9–11 碰撞秩收缩即闭合。与 L-goldbach-chowla-major-arc-bilinear-form 合并，已由 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typeII_bilinear_of_major_minor）零 sorry 机检验证直接推出 L-goldbach-chowla-reflected-type-ii-bilinear。参考文献：Lichtman §9–11 https://arxiv.org/html/2611.28392v1#S11 ；LWW 引理 A.1 https://arxiv.org/html/2610.20242v2#A1.Thmlemma1 ；OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ；配套蓝图 https://github.com/Visio-Vanitas/goldbach-chowla 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "For any 0<ε<1 and C_β,A_Q>0, prove there exist a major-arc exponent A₀>0 and spacing parameter k≥1 such that on all Ramaré subboxes M,N₀≥H^(1/100), M₂N₂<H, exp(L^(ε/8))/4≤Y≤exp(2L^(1/2−ε/8)), H≤YMN₀ and 3-spaced subsets J' (|J'|=k), the minor-arc difference between the Cauchy–Schwarz mean square S_Y and the fiber-locked major-arc form S_Y^maj satisfies ‖S_Y − S_Y^maj‖ ≤ C (MN₀)Y/(log H)^(A_Q). Benchmark: Lichtman (arXiv:2611.28392v1, §9–11) and OpenAI (2026) Poisson–Dirichlet work on unimodular determinant-1 lattices for fixed shifts n+1; here H−mn=aq forces bmn−ars=H(b−a)≍HY across the H index-H fiber sublattices Λ_α={(x,y): y≡αx (mod H)} of determinant −H uniformly over primorials. Strategy: directly import the already-verified module Conjectures.Goldbach.ChowlaHadicFiberEquidistribution. Because both S_Y and S_Y^maj lock 1_{H∣t}, the minor-arc kernel 1_{H∣t}ψ(t/(HY))∫_{[0,1]\\M_arc} e(θ(t/H−b+a)) dθ reduces modulo H to the exact fixed-shift kernel; block-diagonalize across Λ_α with reduced bases G̃_H (det G̃_H=−H) for the R-independent deterministic interpolation max_α|Λ_α^*∩B|≪DY, transfer the arithmetic moment T_R to the relative collision-rank moment M_R via ChowlaHadicFiberEquidistribution, and choose k=k(ε,C_β,A_Q) large enough to execute Lichtman §9–11 collision-rank contraction. Together with L-goldbach-chowla-major-arc-bilinear-form, strictly implies L-goldbach-chowla-reflected-type-ii-bilinear (mechanically verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean). References: Lichtman §9–11 https://arxiv.org/html/2611.28392v1#S11 ; LWW Lemma A.1 https://arxiv.org/html/2610.20242v2#A1.Thmlemma1 ; OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ; blueprint https://github.com/Visio-Vanitas/goldbach-chowla . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S11",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-reflected-type-ii-bilinear",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ C_β A : ℝ, 0 < C_β → 0 < A →\n    ∃ k : ℕ, 1 ≤ k ∧ ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let z := Real.exp (L ^ ((3 : ℝ) / 4))\n      let W := ⌊(H : ℝ) ^ ((1 : ℝ) / 100)⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let pat := fun (J : Finset ℕ) (n : ℕ) =>\n        let S := (Finset.range B).filter (fun j => hit j n)\n        S.filter (fun j => (S.filter (· < j)).card < 3 * k) = J\n      ∀ J ∈ (Finset.range B).powersetCard (3 * k),\n      ∀ b : ℕ → ℝ, (∀ r, |b r| ≤ L ^ C_β) →\n      ∀ isLiouville : Bool,\n        |∑ m ∈ (Finset.Ioo (W ^ 2) H).filter (fun m => m = 1 ∨ z < (m.minFac : ℝ)),\n          ∑ r ∈ (Finset.Ioo (W ^ 2) H).filter (fun r => m * r < H ∧ pat J (H - m * r)),\n            (ArithmeticFunction.moebius m : ℝ) * b r *\n              (if isLiouville then (ArithmeticFunction.liouville (H - m * r) : ℝ)\n               else (ArithmeticFunction.moebius (H - m * r) : ℝ))| ≤\n          C * (H : ℝ) / L ^ A",
+      "plain_statement": {
+        "zh": "单点反射固定模式粗糙 Type II 双线性任意对数幂消去（同时覆盖 μ 与 λ）",
+        "en": "Arbitrary logarithmic power saving for reflected fixed-pattern rough Type II bilinear sums (both μ and λ)"
+      },
+      "brief": {
+        "zh": "待证。对任意 0<ε<1 与 C_β,A>0，存在固定 k≥1 使对一切充分大偶数 H（含素数阶乘）、任意固定 3k-模式 J⊆{0,…,B−1}、任意 |b(r)|≤L^(C_β) 及双分支 isLiouville∈{false,true}，粗糙左因子 P^-(m)>z（z=exp(L^(3/4))）、m,r>W²（W=⌊H^(1/100)⌋）且 mr<H 的单点反射 Type II 双线性满足 |∑_m ∑_r μ(m)b(r)g(H−mr)| ≤ C H/(log H)^A。对标 Lichtman (arXiv:2611.28392v1, 命题 7.1 Type II) 仅处理固定移位 n+1。证明切入口：本题已由参考文件 research/reference-proofs/GoldbachChowlaTypicalSplit.lean 中的零 sorry 定理 typeII_bilinear_of_major_minor 完整归约到 L-goldbach-chowla-major-arc-bilinear-form 与 L-goldbach-chowla-minor-arc-determinant-form（包含光滑 η/ψ 构造、3-间隔子集 J'⊆J 抽取、gcd(m,H)=1 与活性素数平方剔除、二进与 K-子盒剖分、边界盒计数 ≤5 及 Ramaré+Cauchy–Schwarz 组装）。同时，本题与 L-goldbach-chowla-reflected-type-i-cancellation 合并即由同一参考文件零 sorry 推出 L-goldbach-chowla-typical-moebius-cancellation 与 L-goldbach-chowla-typical-liouville-cancellation。参考文献：Lichtman 命题 7.1 & §8–11 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 ；LWW 命题 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ；配套蓝图 https://github.com/Visio-Vanitas/goldbach-chowla 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "For any 0<ε<1 and C_β,A>0, prove there exists a fixed k≥1 such that uniformly over all large even H (including primorials), all fixed 3k-patterns J⊆{0,…,B−1}, all bounded weights |b(r)|≤L^(C_β), and both branches isLiouville∈{false,true}, the reflected rough Type II bilinear sum over m,r>W² (W=⌊H^(1/100)⌋), P^-(m)>z=exp(L^(3/4)), mr<H satisfies |∑_m ∑_r μ(m)b(r)g(H−mr)| ≤ C H/(log H)^A. Benchmark: Lichtman (arXiv:2611.28392v1, Prop. 7.1 Type II) treats fixed shifts n+1 only. Strategy: completely reduced with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean (typeII_bilinear_of_major_minor) to L-goldbach-chowla-major-arc-bilinear-form and L-goldbach-chowla-minor-arc-determinant-form (constructing smooth η/ψ bumps, extracting 3-spaced J'⊆J, excising gcd(m,H)>1 and active prime squares, dyadic + K-subbox splitting with ≤5 boundary boxes, and Ramaré + Cauchy–Schwarz). Together with L-goldbach-chowla-reflected-type-i-cancellation, this strictly implies both L-goldbach-chowla-typical-moebius-cancellation and L-goldbach-chowla-typical-liouville-cancellation in the same verified Lean file. References: Lichtman Prop. 7.1 & §8–11 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 ; LWW Prop. 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ; blueprint https://github.com/Visio-Vanitas/goldbach-chowla . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-major-arc-bilinear-form",
+        "L-goldbach-chowla-minor-arc-determinant-form"
+      ],
+      "route": "liouville-dilation"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-major-arc-rough-moebius"
+      ],
+      "output": "L-goldbach-chowla-major-arc-bilinear-form",
+      "explanation": {
+        "zh": "经 Option-2 mod-H Parseval、正交 g=gcd(n,qH) 拆分、Mellin 分离与 Hermitian Gram 对偶，将纤维锁死主弧核 S_Y^maj 归约至宏模 Q∣qH 粗糙 Möbius 特征和界。",
+        "en": "Option-2 mod-H Parseval, orthogonal g=gcd(n,qH) splitting, Mellin separation, and Hermitian Gram duality reduce S_Y^maj to the macroscopic-modulus Q∣qH rough-Möbius bound."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-hadic-fiber-equidistribution"
+      ],
+      "output": "L-goldbach-chowla-minor-arc-determinant-form",
+      "explanation": {
+        "zh": "直接导入已核验模块 Conjectures.Goldbach.ChowlaHadicFiberEquidistribution，经指数 H 子格 Λ_α 块对角插值与 T_R→M_R 传递接入 Lichtman §9–11 碰撞秩收缩，闭合次弧差 S_Y−S_Y^maj。",
+        "en": "Imports verified Conjectures.Goldbach.ChowlaHadicFiberEquidistribution to transfer block-diagonal Λ_α moments T_R → M_R and execute Lichtman §9–11 collision-rank contraction on S_Y−S_Y^maj."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-major-arc-bilinear-form",
+        "L-goldbach-chowla-minor-arc-determinant-form"
+      ],
+      "output": "L-goldbach-chowla-reflected-type-ii-bilinear",
+      "explanation": {
+        "zh": "由光滑 η/ψ 构造、3-间隔子集抽取、gcd(m,H)=1 与活性素数平方剔除、二进+K 子盒剖分（每条斜线至多 5 个边界盒）及 Ramaré+Cauchy–Schwarz 严格推出；已在 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typeII_bilinear_of_major_minor）零 sorry 机检验证。",
+        "en": "Follows via smooth η/ψ bumps, 3-spaced subset extraction, gcd(m,H)=1 & active prime-square excision, dyadic + K-subbox splitting (≤5 boundary boxes per slice), and Ramaré + Cauchy–Schwarz; formally verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean (typeII_bilinear_of_major_minor)."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-reflected-type-i-cancellation",
+        "L-goldbach-chowla-reflected-type-ii-bilinear"
+      ],
+      "output": "L-goldbach-chowla-typical-moebius-cancellation",
+      "explanation": {
+        "zh": "经 Rankin 光滑尾剔除（z=exp(L^(3/4))）、光滑-粗糙 Vaughan 恒等式（LWW 命题 2.1）及 3k-模式分解严格推出单点反射典型 Möbius 消去（同时覆盖 b=false 与 b=true）；已在 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typical_moebius_of_split）零 sorry 机检验证。",
+        "en": "Follows via Rankin smooth-tail excision at z=exp(L^(3/4)), smooth-rough Vaughan (LWW Prop. 2.1), and 3k-pattern decomposition for both b=false and b=true; formally verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean (typical_moebius_of_split)."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chowla-reflected-type-i-cancellation",
+        "L-goldbach-chowla-reflected-type-ii-bilinear"
+      ],
+      "output": "L-goldbach-chowla-typical-liouville-cancellation",
+      "explanation": {
+        "zh": "先在粗糙段剔除平方因子将 λ 精确化为光滑部分乘粗糙 μ，再复用同一光滑-粗糙 Vaughan 与 3k-模式分解严格推出单点反射典型 Liouville 消去（同时覆盖 b=false 与 b=true）；已在 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typical_liouville_of_split）零 sorry 机检验证。",
+        "en": "Excises rough squares to factor λ into smooth part times rough μ, then applies the exact same smooth-rough Vaughan and 3k-pattern decomposition for both b=false and b=true; formally verified with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean (typical_liouville_of_split)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "对固定目标量化素因子整除条件下的二元 Liouville/Möbius 反射相关。在单点偶数 H 上，将全支撑二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 经两阶段零 sorry 归约拆解为反射例外对筛法界（已核验）、H-进纤维等分布（已核验）、宏模 Q∣qH 粗糙 Möbius 特征和界，以及细粒度的反射粗筛 Type I、纤维锁死主弧双线性核 S_Y^maj、H-进次弧行列式差 S_Y−S_Y^maj 与粗糙 Type II 桥梁。",
+    "en": "Quantify two-point Liouville and Möbius reflected correlations at a fixed even target H. Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) via two stages of zero-sorry Lean reductions into reflected exceptional pairs (verified), H-adic fiber equidistribution (verified), macroscopic-modulus rough-Möbius character sums, and granular reflected rough-strip Type I, fiber-locked major-arc bilinear S_Y^maj, H-adic minor-arc determinant difference S_Y−S_Y^maj, and rough Type II bridges."
+  }
+}

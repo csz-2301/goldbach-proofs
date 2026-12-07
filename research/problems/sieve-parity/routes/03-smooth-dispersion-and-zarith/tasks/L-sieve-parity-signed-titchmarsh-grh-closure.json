@@ -1,0 +1,23 @@
+{
+  "id": "L-sieve-parity-signed-titchmarsh-grh-closure",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Dirichlet GRH"
+  ],
+  "depends_on": [],
+  "imports": [
+    "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/ZArith/SignedTitchmarshFord.lean",
+  "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (k : ℕ) (ε : ℝ), 1 ≤ k → 0 < ε → ε < 1 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ H : ℕ, Even H → H0 ≤ (H : ℝ) → let tauK : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ → ℕ) (fun n => if n = 1 then 1 else 0) (fun _ prev n => ∑ d ∈ n.divisors, prev (n / d)) k; |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.moebius (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε) ∧ |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.liouville (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε)",
+  "plain_statement": {
+    "zh": "主目标（Z-ARITH-K 定理 2A）· GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
+    "en": "Target (Z-ARITH-K Theorem 2A) · Single-H signed k-fold Goldbach–Titchmarsh bound under Dirichlet GRH"
+  },
+  "brief": {
+    "zh": "消解上游 `ZArith.TitchmarshAnalyticInput` 的完整 GRH 闭合目标：在单个固定偶数 `H` 上对任意 `k ≥ 1` 证得 `∑_{p<H} g(H-p) τ_k(H-p) ≪ H (log H)^{k/2 - 2 + ε}`（相对平凡主项 `H (log H)^{k - 2}` 节省 `k/2` 整幂对数！）。思路：复用上游 `ZArith/SignedTitchmarshFord.lean` 已证的例外集幂集分解，补齐互素 Bombieri–Vinogradov、Selberg/Brun 多变量例外集界与典型部分的双线性反射 Chowla 归约（可复用站内已验 `SharpMultiplicativeLargeSieve` 与 `ChowlaTypicalMoebiusCancellation`）。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Full GRH closure discharging `ZArith.TitchmarshAnalyticInput`: for a single fixed even `H` and every `k ≥ 1`, proves `∑_{p<H} g(H-p) τ_k(H-p) ≪ H (log H)^{k/2 - 2 + ε}` (saving `k/2` full powers of `log H` over the classical Titchmarsh order `H (log H)^{k-2}`). Attack: combine the exceptional powerset split formalized in `ZArith/SignedTitchmarshFord.lean` with coprime BV, Selberg/Brun exceptional bounds, and reflected Type-II cancellation (reusing `SharpMultiplicativeLargeSieve`). The frozen statement keeps Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

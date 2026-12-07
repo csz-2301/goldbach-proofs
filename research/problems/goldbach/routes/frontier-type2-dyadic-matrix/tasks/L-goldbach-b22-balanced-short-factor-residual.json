@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-b22-balanced-short-factor-residual",
+  "plain_statement": {
+    "zh": "B22 同尺度短因子的带符号余项",
+    "en": "B22 signed residual for comparable short factors"
+  },
+  "brief": {
+    "zh": "取短尺度比至多 exp((1+log n)^(3/50))。可先用局部窗口及粗合数代换，最后在原冻结深弧精确核内合计。",
+    "en": "Take the short-factor ratio at most exp((1+log n)^(3/50)). Use local window bounds or rough-composite replacements and return the estimate to the frozen deep-minor kernel."
+  },
+  "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => (max r.2.1 t.2.1 : ℝ) ≤ Real.exp ((1 + Real.log n) ^ (3 / 50 : ℝ)) * (min r.2.1 t.2.1 : ℝ)\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₁ n) (B₂ n), ∑ t ∈ A n (B₁ n) (B₂ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+  "depends_on": [],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b2",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma"
+}

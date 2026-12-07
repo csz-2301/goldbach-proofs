@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-blue-central-chen-large-factor-cap",
+  "statement": "by\n  classical\n  exact\n    let C₀ : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ)-1)^2 else 1\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let S := (Finset.range (N+1)).filter (fun p =>\n        let q := (N-p).minFac\n        p.Prime ∧ N ≤ 4*p ∧ 4*p ≤ 3*N ∧ q.Prime ∧ Nat.Prime ((N-p)/q) ∧\n          N < q^6 ∧ N < q^4)\n      let D : ℝ := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      (S.card : ℝ) ≤ (13/10 : ℝ)*C₀*D*(N : ℝ)/(Real.log (N : ℝ))^2",
+  "plain_statement": {
+    "zh": "蓝队 · 约束中央 Chen 候选中较大两个素因子的半素数污染",
+    "en": "Blue · Bound semiprimes with two large factors in the central Chen window"
+  },
+  "brief": {
+    "zh": "在已有 Chen 下界的同一中央半窗内，求本段半素数补数的计数上界 (13/10)Θ。Θ=C₀D(N)N/log²N。局部模型在这一段的系数为 log 3。按 q 与较大因子 r 的长度分盒，对近平衡盒保持 qr 与真素数补数的耦合。逐 q 使用传统切换筛可作误差基准。 沿两道半素数题加得 1.925Θ 上界，从已有待证的 1.98Θ 同窗下界中减去，真素数补数至少为 11Θ/200。乘回两端对数权，给逐点二元卷积正的线性下界。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use the same central window and normalization Θ as the central Chen lower bound. Bound the semiprime complements in this band by (13/10)Θ. The local model gives coefficient log 3. Group the factors q and r by their lengths. In near-balanced ranges, keep the relation between qr and the prime N−qr. The two bands cost at most 1.925Θ. Subtract them from the open 1.98Θ lower bound on the same window. This leaves at least 11Θ/200 prime complements and gives a positive linear bound for the log-weighted convolution. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-chen-unweighted-count-partition",
+    "L-goldbach-chen-g3-switched-upper"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.FiniteChenUnweightedCountPartition",
+    "Conjectures.Goldbach.ChenG3SwitchedUpper"
+  ]
+}

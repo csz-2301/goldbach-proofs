@@ -1,0 +1,26 @@
+{
+  "id": "L-quadratic-primes-red-b-separated-almost-prime-mass",
+  "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2 + 1\n    let H := fun x : ℕ => x / (Nat.log 2 (2 + x))^2\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ x z : ℕ, N ≤ x →\n      4*x^2 + 1 ≤ z^3 → (z-1)^3 < 4*x^2 + 1 →\n      c * (x : ℝ) / Real.log (x : ℝ) ≤\n        (((Finset.Ioc (x/2) x).filter fun k =>\n          (F k).Prime ∨\n            ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 2*z < p ∧ p < q ∧\n              H x < q-p ∧ F k = p*q).card : ℝ)",
+  "plain_statement": {
+    "zh": "红队 B · 素数值有限时分离半素数的正质量",
+    "en": "Red Team B · Force mass in the separated semiprime band if prime values stop"
+  },
+  "brief": {
+    "zh": "在 x/2<k≤x 上取 F(k)=4k²+1。令 z 为 F(x) 立方根的上取整，H=x/(⌊log₂(2+x)⌋²) 向下取整。证明素数值和 F(k)=pq、2z<p<q、q−p>H 的真双素数值合计至少 c x/log x。可尝试估计线性下筛权在 D=x^(4/3+η) 层的带符号余项，使 log D/log z>2，再用已证边带与近等计数扣除两类损失。可跨题引用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块名，每个模块在文件顶部单独 import。社区模块及其间接依赖合计最多 16 个。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Take F(k)=4k²+1 for x/2<k≤x. Let z be the ceiling of the cube root of F(x) and let H be the rounded cutoff x/(floor(log₂(2+x)))². Seek at least c x/log x values that are prime or are products pq with 2z<p<q and q−p>H. Try to bound the signed remainder of the lower sieve at D=x^(4/3+η), where log D/log z>2. Then subtract the verified edge and near-equal counts. Use verified imports from any desk. Find module names at https://jenkins-hook.goldbach.tech/verified-imports.json. Use one import per line. The limit is 16 community modules, including transitive imports. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://www.impan.pl/shop/publication/transaction/download/product/83561?download.pdf#page=2",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-quadratic-primes-first-factor-edge-bands",
+    "L-quadratic-primes-near-equal-semiprime-count"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.QuadraticPrimes.FirstFactorEdgeBands",
+    "Conjectures.QuadraticPrimes.NearEqualSemiprimeCount"
+  ]
+}

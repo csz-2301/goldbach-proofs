@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "444ced06a832bd71f7b11215de1dce4798edbd3e",
+  "request_id": "goldbach-split-6-1-red-team-a-circle-primorial-cutoff-gap",
+  "parent": {
+    "id": "L-goldbach-arc-minor-saving",
+    "statement_sha256": "60662fc98701122852841eda83dcc327a52613cd10914b2fc44d9614e2a24bb8"
+  },
+  "motivation": {
+    "zh": "红队 A · 每个固定对数幂截断在素数连乘目标上漏掉正比例有符号主弧质量",
+    "en": "Red A · Every fixed logarithmic cutoff loses positive signed major-arc mass at primorial targets"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-circle-primorial-cutoff-gap",
+      "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    ((∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n      ∀ Q : ℕ, ∀ u : ℝ, minor n Q u = -major n Q u) ∧\n    Multipliable twin ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      1 ≤ ss n ∧ ∀ Q : ℕ, n ≤ Q^16 → Q^12 ≤ n → ∀ u : ℝ, 1/2 ≤ u → u ≤ 2 →\n        |minor n Q u - (R n - n * ss n)| ≤ C*n/(Real.log n)^2 ∧\n        ((¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n          |minor n Q u + n * ss n| ≤ C*n/(Real.log n)^2)) ∧\n    ∀ B : ℕ, 2 ≤ B → ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, 2 ≤ Y ∧ ∀ y ≥ Y,\n      let n := ∏ p ∈ (Finset.Icc 2 y).filter Nat.Prime, p\n      let Q₀ := (Nat.log 2 (n+2))^B\n      let Q₁ := ⌊(n:ℝ)^(1/14:ℝ)⌋₊\n      c*(n:ℝ)*ss n ≤ major n Q₁ 1 - major n Q₀ 1",
+      "plain_statement": {
+        "zh": "红队 A · 每个固定对数幂截断在素数连乘目标上漏掉正比例有符号主弧质量",
+        "en": "Red A · Every fixed logarithmic cutoff loses positive signed major-arc mass at primorial targets"
+      },
+      "brief": {
+        "zh": "待证。在已验收的幂次截断公式之外，对每个固定整数 B≥2，比较同一素数连乘偶数 N 的 Q₀=⌊log₂(N+2)⌋ᴮ 与 Q₁=⌊N^(1/14)⌋。证明高截断主弧实部减低截断主弧实部至少 c_B N𝔖(N)。在 primorial 的正 Ramanujan 系数中，控制含足够多 [√y,y] 素因子的模数权重，得到漏掉的质量。另核非因子模数的绝对和、低端的截断 sinc² 核和主弧素数近似。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "In addition to the verified power-cutoff formula, compare Q₀=floor(log₂(N+2))^B and Q₁=floor(N^(1/14)) for each fixed integer B≥2 at primorial targets N. Seek a positive lower bound c_B N times the singular series for the difference of the signed major arcs. Use the weights of divisors with sufficiently many prime factors in [sqrt(y),y]. Bound the absolute contribution from nondivisor moduli, the truncated sinc² kernel and the prime approximation. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/444ced06a832bd71f7b11215de1dce4798edbd3e/lean/Conjectures/Goldbach/RedTeamBCircleSignedMiss.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-b-circle-signed-miss",
+        "L-goldbach-red-team-a-circle-absolute-mass"
+      ],
+      "route": "arc-budget",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-circle-primorial-cutoff-gap"
+      ],
+      "output": "L-goldbach-arc-minor-saving",
+      "explanation": {
+        "zh": "保留原圆法红 B 的全部结论。若新增估计成立，固定对数幂与幂次截断间的有符号弧带不能作为 o(N𝔖(N)) 吸收。B=2 正是 arc-minor-saving 的截断，仍需直接估计其余次弧的符号。",
+        "en": "The first part preserves the verified circle Red B theorem. The added lower bound would rule out an o(N times the singular series) transfer from a fixed logarithmic cutoff to the power cutoff. B=2 is the cutoff of arc-minor-saving. Its remaining minor arcs still require a direct signed estimate."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "保留原圆法红 B 的全部结论。若新增估计成立，固定对数幂与幂次截断间的有符号弧带不能作为 o(N𝔖(N)) 吸收。B=2 正是 arc-minor-saving 的截断，仍需直接估计其余次弧的符号。",
+    "en": "The first part preserves the verified circle Red B theorem. The added lower bound would rule out an o(N times the singular series) transfer from a fixed logarithmic cutoff to the power cutoff. B=2 is the cutoff of arc-minor-saving. Its remaining minor arcs still require a direct signed estimate."
+  }
+}

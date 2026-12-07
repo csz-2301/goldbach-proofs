@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5dbf745a6b43b4a1e58e435ae67220d4b93ce790",
+  "request_id": "goldbach-split-6-3-blue-char3-cubic-goldbach-secondary-term",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "蓝队 · 求特征三三次 Goldbach 联合分解计数的精确次项",
+    "en": "Blue · Find the secondary term of the cubic Goldbach count in characteristic three"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-char3-cubic-goldbach-secondary-term",
+      "statement": "by\n  classical\n  exact ∀ (F : Type) [Field F] [Fintype F] [CharP F 3], ∀ c d e : F, e^3 = c^2-d →\n    let q := Fintype.card F\n    let r := fun z : F =>\n      if (∑ j ∈ Finset.range (Nat.log 3 q), z^((3:ℕ)^j)) = 0 then (2 : ℤ) else -1\n    let v := e-c\n    let X : Polynomial F := Polynomial.X\n    let H := X^3+X^2+Polynomial.C c*X+Polynomial.C d\n    let g := fun z : F × F => X^2+Polynomial.C z.1*X+Polynomial.C z.2\n    let R := ((Finset.univ : Finset (F × F)).filter (fun z =>\n      Irreducible (g z) ∧ Irreducible (H-g z))).card\n    let K := ∑ u ∈ (Finset.univ : Finset F).erase 0, r (u+v/u)\n    let J := ∑ y ∈ (Finset.univ : Finset F).filter (fun y => y^2=v), r y\n    (12 : ℤ)*(R:ℤ) = 2*((q:ℤ)-1)^2 + K + (q:ℤ)*J",
+      "plain_statement": {
+        "zh": "蓝队 · 求特征三三次 Goldbach 联合分解计数的精确次项",
+        "en": "Blue · Find the secondary term of the cubic Goldbach count in characteristic three"
+      },
+      "brief": {
+        "zh": "在任意特征三的 q 元域上取 H=T³+T²+cT+d。计数 g=T²+aT+b 与 H−g 同时不可约的 (a,b)。设 v=(c²−d)^(1/3)−c，r(x) 在绝对迹为零时为 2，其余为 −1。要求 12R=2(q−1)²+Σ_{u≠0}r(u+v/u)+qΣ_{y²=v}r(y)。以 a=c+u² 写非退化切片。对 b 使用二次特征与绝对迹，再评价 Salié 和。 Bender–Pollack 定理 1.1 在这个族的误差为 O(q^(3/2))。第一条迹和是两倍实 Kloosterman 和，绝对值至多 4√q。新式给出显式 q 级次项和 O(√q) 余项，并保留每个 c,d 的依赖。几何路线可用它校准联合 Frobenius 计数的局部次项。转到指定整数的素数对还需要真实采样的联合迹估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let H=T³+T²+cT+d over a field of characteristic three. Count pairs where g and H−g are irreducible. Use r=2 at trace zero and r=−1 elsewhere. Prove the exact trace-sum formula. Write a=c+u² for the nondegenerate slices. Use the quadratic character and evaluate the Salié sum. Bender and Pollack, Theorem 1.1, gives an O(q^(3/2)) error on this family. The first trace sum is twice a real Kloosterman sum. Its absolute value is at most 4√q. The formula gives an explicit term of order q and an O(√q) remainder. Integer prime pairs still require a joint trace estimate on the integer sample. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/0912.1702",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "representations",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-char3-cubic-goldbach-secondary-term"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "Bender–Pollack 定理 1.1 在这个族的误差为 O(q^(3/2))。第一条迹和是两倍实 Kloosterman 和，绝对值至多 4√q。新式给出显式 q 级次项和 O(√q) 余项，并保留每个 c,d 的依赖。几何路线可用它校准联合 Frobenius 计数的局部次项。转到指定整数的素数对还需要真实采样的联合迹估计。",
+        "en": "Bender and Pollack, Theorem 1.1, gives an O(q^(3/2)) error on this family. The first trace sum is twice a real Kloosterman sum. Its absolute value is at most 4√q. The formula gives an explicit term of order q and an O(√q) remainder. Integer prime pairs still require a joint trace estimate on the integer sample."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Bender–Pollack 定理 1.1 在这个族的误差为 O(q^(3/2))。第一条迹和是两倍实 Kloosterman 和，绝对值至多 4√q。新式给出显式 q 级次项和 O(√q) 余项，并保留每个 c,d 的依赖。几何路线可用它校准联合 Frobenius 计数的局部次项。转到指定整数的素数对还需要真实采样的联合迹估计。",
+    "en": "Bender and Pollack, Theorem 1.1, gives an O(q^(3/2)) error on this family. The first trace sum is twice a real Kloosterman sum. Its absolute value is at most 4√q. The formula gives an explicit term of order q and an O(√q) remainder. Integer prime pairs still require a joint trace estimate on the integer sample."
+  }
+}

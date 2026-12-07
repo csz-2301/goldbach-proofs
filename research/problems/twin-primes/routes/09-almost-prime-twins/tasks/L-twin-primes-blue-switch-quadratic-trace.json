@@ -1,0 +1,26 @@
+{
+  "id": "L-twin-primes-blue-switch-quadratic-trace",
+  "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M := fun X : ℕ => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs := fun X : ℕ => ((Finset.range (X+1)).product (Finset.range (X+1))).filter fun rq =>\n      let r := rq.1\n      let q := rq.2\n      r.Prime ∧ q.Prime ∧ r<q ∧ (r*q-2).Prime ∧\n        X<2*(r*q) ∧ r*q≤X ∧ X^9≤r^20 ∧ r^100≤X^49\n    let χ := fun r : ℕ => if r % 229 = 0 then (0 : ℝ) else\n      if ∃ a : Fin 229, (a.val^2)%229=r%229 then 1 else -1\n    ∀ ε : ℝ, 0<ε → ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀,\n      |∑ rq ∈ (pairs X).filter (fun rq => rq.1 ≠ 229), χ rq.1| ≤ ((9 : ℝ)/1000+ε)*M X/2",
+  "plain_statement": {
+    "zh": "蓝队 · 控制真实陈氏切换带的二次迹偏差",
+    "en": "Blue · Bound the quadratic trace bias in the actual Chen switching band"
+  },
+  "brief": {
+    "zh": "计数 X/2<rq≤X、X^0.45≤r≤X^0.49 中同时满足 r、q、rq−2 都素且 r<q 的对。排除分歧素数 229。以 Legendre 符号 (r/229) 加权，目标常数 0.009。用固定导体把 r 分成二次剩余与非剩余，保留两段真实的余因子素性。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use ordered pairs with X/2<rq≤X, X^0.45≤r≤X^0.49, r<q, and r, q and rq−2 prime. Omit the ramified prime 229. Weight by the Legendre symbol (r/229) and seek coefficient 0.009. Separate the shorter prime variable into quadratic residues and nonresidues modulo 229. Keep the two remaining prime tests on each side. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/2405.05727v4#page=14",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-twin-primes-cofactor-two-linear-sieve",
+    "L-twin-primes-shifted-character-jacobi"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.TwinPrimes.CofactorTwoLinearSieve",
+    "Conjectures.TwinPrimes.ShiftedCharacterJacobi"
+  ]
+}

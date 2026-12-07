@@ -1,0 +1,24 @@
+{
+  "id": "L-odd-perfect-red-a-forced-square-excess",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      sigma s < r ∧ r * squareMultiple s < sigma (squareMultiple s) * s",
+  "plain_statement": {
+    "zh": "红队 A · 构造旧支撑完全对账、但强制平方已经丰度超额的种子族",
+    "en": "Red Team A · Construct exact low-capture seeds whose forced square already exceeds the abundancy budget"
+  },
+  "brief": {
+    "zh": "保留全部原种子约束。令 σ(n)=2(n/r)s 且 (n,s)=1，s 的每个素因子大于 j。设 b 为 s 的最小平方倍数。构造 σ(s)/s<r/s<σ(b)/b 的同族；左侧必须严格成立。寻找按奇次进入 s 的素数，再在同一 CRT 构造里把丰度缺口调进两个阈值之间。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep all the seed conditions. Write σ(n)=2(n/r)s with gcd(n,s)=1 and all prime divisors of s above j. Let b be the least square multiple of s. Construct the strict inequalities σ(s)/s<r/s<σ(b)/b. Find a prime with odd valuation in s and tune the deficit between the two thresholds in the same CRT construction. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bb62ecdf07f1260f5571d9c13ad7974c1ab904e1/lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean#L524",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-odd-perfect-single-deficit-seeds"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.OddPerfect.SingleDeficitSeeds"
+  ]
+}

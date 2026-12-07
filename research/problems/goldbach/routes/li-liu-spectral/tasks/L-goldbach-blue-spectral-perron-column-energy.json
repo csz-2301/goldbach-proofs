@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-spectral-perron-column-energy",
+  "statement": "by\n  classical\n  exact\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ z : ℂ, 0 < z.re → z.re < 1 → χ.LFunction z = 0 → z.re = 1 / 2\n    let X : ℕ → ℕ → ℝ := fun N m => ((N : ℝ)^m)^2\n    let taper : ℝ → ℕ → ℝ := fun X n =>\n      if (n : ℝ) ≤ Real.sqrt X then 1\n      else if (n : ℝ) ≤ X then Real.log (X / n) / Real.log (Real.sqrt X)\n      else 0\n    let column : (N : ℕ) → [NeZero N] → ℕ → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun N _ m χ s =>\n        ∑ n ∈ Finset.Icc 1 ⌊X N m⌋₊,\n          (↑(ArithmeticFunction.vonMangoldt n) : ℂ) * χ n * (n : ℂ)^(-(1/2+s)) *\n            (↑(taper (X N m) n) : ℂ)\n    let line : ℝ → ℝ → ℂ := fun σ t => (σ : ℂ) + (t : ℂ) * Complex.I\n    ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) [NeZero N], Even N →\n      Real.exp 10 < (N : ℝ) → localGRH N →\n      ∀ (χ : DirichletCharacter ℂ N), χ (-1) = -1 →\n        ∀ (m : ℕ), 1 ≤ m → ∀ σ : ℝ, 1 / Real.log N ≤ σ → σ ≤ 1 →\n          let err : ℝ → ℝ := fun t =>\n            let s := line σ t\n            ‖(-deriv χ.LFunction (1/2+s) / χ.LFunction (1/2+s) - column N m χ s) /\n              (1+s)‖^2\n          (∀ t : ℝ, χ.LFunction (1/2+line σ t) ≠ 0) ∧ MeasureTheory.Integrable err ∧\n            (∫ t : ℝ, err t) ≤ C * Real.exp (-2*(m : ℝ)) * (Real.log N)^3 / (m : ℝ)^2",
+  "plain_statement": {
+    "zh": "蓝队 · 缩短奇特征 Perron 列的 Hardy 均方误差预算",
+    "en": "Blue · Bound the Hardy energy of a shorter Perron column"
+  },
+  "brief": {
+    "zh": "沿用短截断父题的 X=N^(2m) 和 Perron 梯形权。局部 Dirichlet GRH 下，对每个奇特征和每条 1/log N≤σ≤1 的竖线，证明除以 1+s 后的误差平方可积且积分 O(e^(−2m)log³N/m²)。利用 Fu 的零项展开保留 X^(−σ/2)/(σ log√X)。把零点 Poisson 核按单位高度区间分组，用每段的 L¹ 积分和点态上界控制平方积分。坏 Euler 因子从超过 √X 的第一个 p 幂开始求和。\n\n两条 Hardy 边界相加并开平方，得到 O(e^(−m)log^(3/2)N/m)。Fu 在固定提交的 hardy_geometric 给 O((4/5)^m log²N)。同样的局部 GRH、Perron 权和 Hardy 向量下，新题从 m=1 起给更快的指数衰减。 Mellin 配对在两个固定中央权上只读 n≤N 的系数。此处新旧列的内积相同，截断对角也精确相消。奇特征正交给内积均方 O(log N)。乘回列范数得到 O(e^(−m)log²N/m)，在 m≥18 log log N 时支付父题的 O(log⁻¹⁶N) 向量误差。截断算子的 Gram 矩阵估计仍由原题承担。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use the parent taper at X=N^(2m). Assume local Dirichlet GRH. Take any odd character and any line 1/log N≤σ≤1. Divide the Perron error by 1+s. Prove its squared norm is integrable and has integral O(e^(−2m)log³N/m²). Keep X^(−σ/2)/(σ log√X) in Fu’s zero term. Group the zeros in unit height intervals. Use the integral and pointwise bounds for each Poisson kernel sum. For each bad Euler factor, start at the first prime power above √X.\n\nSum the two boundary integrals and take a square root. This gives O(e^(−m)log^(3/2)N/m) with the same taper and local GRH. Fu’s hardy_geometric gives O((4/5)^m log²N). The new bound improves that rate for m≥1. Mellin pairing with each fixed weight uses only n≤N. The old and new column coefficients agree there. The diagonal cutoff error also vanishes. Odd character orthogonality gives mean squared coefficients O(log N). Multiply their root mean square by the new column norm. For m≥18 log log N the result pays the parent vector error O(log⁻¹⁶N). The truncated Gram bound remains a separate task. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PerronHardy.lean#L129",
+  "program": "grh",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

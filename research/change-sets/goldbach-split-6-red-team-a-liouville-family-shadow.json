@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0d3f6a774e6f9bf9b4b674a9543e6d80a62d4d6d",
+  "request_id": "goldbach-task-split-6-red-team-a-liouville-family-shadow",
+  "parent": {
+    "id": "L-goldbach-liouville-red2-missed-target",
+    "statement_sha256": "508018ec26fff19b8080831d9f83a0fd9076ea6aff81e1743e7f07fc9a2bc3d3"
+  },
+  "motivation": {
+    "zh": "红队 A · 在无反射配对的同一素数子集上匹配全部阻尼 Liouville 与 Möbius 测试",
+    "en": "Red A · Match all damped Liouville and Möbius tests on one reflection-free prime subset"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-liouville-family-shadow",
+      "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+      "plain_statement": {
+        "zh": "红队 A · 在无反射配对的同一素数子集上匹配全部阻尼 Liouville 与 Möbius 测试",
+        "en": "Red A · Match all damped Liouville and Möbius tests on one reflection-free prime subset"
+      },
+      "brief": {
+        "zh": "待证。保留已验收几何红 A 的全部进程窗误差。在素数子集情形，对每个窗、q,d≤log(N+2) 和 t∈[0,1]，把权改成 2·1_U 后，两种蓝组和各自的改变量也须至多 C N^(1/4)/log^(1/8)N。在配对异号部分染色中加入 Ω 商分层的累计测试和平方自由符号。分部求和可把连续 t 还原为有限行，须核算新增行的熵成本。若蓝测试有至少这个裕量，替代权会通过全部测试但没有素数配对。这给实际权红二提供对照证人。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep every progression-window error bound in the verified geometry Red A result. On prime subsets, replacing the weight by twice the indicator of U must also change each Blue sum by at most C N^(1/4)/log^(1/8)N. Use the same U for every window, q,d≤log(N+2), and t in [0,1]. Add cumulative factor-count tests on the square-divisor layers to the partial coloring. Use summation by parts for the continuous parameter. If the Blue bounds have this margin, the new weight passes them all and has zero reflected prime-pair mass. Red 2 still concerns the actual unit weight. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e06d8c0c836700282de992d9e02bc9a7bd2a370a/lean/Conjectures/Goldbach/RedTeamAGeometryProgressionShadow.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-liouville-family-shadow"
+      ],
+      "output": "L-goldbach-liouville-red2-missed-target",
+      "explanation": {
+        "zh": "待证。保留已验收几何红 A 的全部进程窗误差。在素数子集情形，对每个窗、q,d≤log(N+2) 和 t∈[0,1]，把权改成 2·1_U 后，两种蓝组和各自的改变量也须至多 C N^(1/4)/log^(1/8)N。在配对异号部分染色中加入 Ω 商分层的累计测试和平方自由符号。分部求和可把连续 t 还原为有限行，须核算新增行的熵成本。若蓝测试有至少这个裕量，替代权会通过全部测试但没有素数配对。这给实际权红二提供对照证人。",
+        "en": "Keep every progression-window error bound in the verified geometry Red A result. On prime subsets, replacing the weight by twice the indicator of U must also change each Blue sum by at most C N^(1/4)/log^(1/8)N. Use the same U for every window, q,d≤log(N+2), and t in [0,1]. Add cumulative factor-count tests on the square-divisor layers to the partial coloring. Use summation by parts for the continuous parameter. If the Blue bounds have this margin, the new weight passes them all and has zero reflected prime-pair mass. Red 2 still concerns the actual unit weight."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 在无反射配对的同一素数子集上匹配全部阻尼 Liouville 与 Möbius 测试",
+    "en": "Red A · Match all damped Liouville and Möbius tests on one reflection-free prime subset"
+  }
+}

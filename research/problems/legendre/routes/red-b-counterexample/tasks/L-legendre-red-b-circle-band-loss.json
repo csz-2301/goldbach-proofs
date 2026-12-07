@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-red-b-circle-band-loss",
+  "statement": "by\n  classical\n  exact\n    let w : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    let F (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Icc 1 (2 * n ^ 2),\n        (w m : ℂ) * Complex.exp (((2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let D (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n),\n        Complex.exp (((-2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let f (n : ℕ) (t : ℝ) : ℝ := (F n t * D n t).re\n    let mass (n : ℕ) (T : ℝ) : ℝ :=\n      ∫ t in (-1 / 2 : ℝ)..(1 / 2 : ℝ), max 0 (1 - |t| / T) * f n t\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      mass n ((n : ℝ)⁻¹) - mass n (((n : ℝ) ^ (3 / 2 : ℝ))⁻¹) ≤ -(n : ℝ)",
+  "plain_statement": {
+    "zh": "在真实空窗定位两个 Fejér 尺度之间的圆法亏损",
+    "en": "Locate circle-method loss between two Fejér scales at a genuine empty window"
+  },
+  "brief": {
+    "zh": "比较频宽 n⁻¹ 和 n⁻³ᐟ²。慢尺度可用长度约 n^(3/2) 的素数分布校准。在空窗里，快尺度在整数侧的全部质量来自窗外 Fejér 尾。试将边界泄漏限制到使两者之差至少亏 n。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Compare frequency widths n⁻¹ and n⁻³ᐟ². Calibrate the narrower arc from prime distribution at lengths near n^(3/2). In an empty window the wider arc gets its entire integer-side mass from outside leakage. Bound that leakage tightly enough to force a signed loss of n. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1312.7748",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

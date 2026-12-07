@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-red-a-exact-divisor-model",
+  "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m =>\n      n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 3)\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      ∃ w : ℕ → ℝ,\n        (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n        (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), m.Prime → w m = 0) ∧\n        (∀ d : ℕ, 0 < d → d ^ 5 ≤ (n + 1) ^ 2 →\n          (∑ m ∈ (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => d ∣ m), w m) =\n            (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => d ∣ m)).card : ℝ)) ∧\n        c * n / Real.log n ≤ ∑ m ∈ U n, w m",
+  "plain_statement": {
+    "zh": "构造保留精确小除数计数的合数权模型",
+    "en": "Build a composite-weight model with exact small-divisor counts"
+  },
+  "brief": {
+    "zh": "同一窗口只给合数正权，权上限为 2。对 d≤(n+1)^(2/5) 保留精确计数，包括 d=1，同时保留 Uₙ 的定量下界。试向粗半素数或三素因子数搬移质量。接近筛临界层时，容量与 Uₙ 下界须同时满足。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use one weight supported on composites in the window, with cap 2. Match exact counts for every d≤(n+1)^(2/5), including d=1. Keep a quantitative floor on Uₙ. Try moving mass to rough semiprimes or integers with three prime factors. Meet the capacity constraint and the Uₙ floor together. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/SieveMethods/LinearSieveFunctions.lean",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

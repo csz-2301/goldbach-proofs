@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5dbf745a6b43b4a1e58e435ae67220d4b93ce790",
+  "request_id": "goldbach-split-6-3-blue-reflected-moebius-square-prefixes",
+  "parent": {
+    "id": "L-goldbach-liouville-reflected-moments",
+    "statement_sha256": "232bce19342c4dca55542622139743c81b02227d3b78693bb47fad12b404c86b"
+  },
+  "motivation": {
+    "zh": "蓝队 · 估计固定奇平方层内的反射 Möbius 前缀和",
+    "en": "Blue · Bound reflected Möbius prefixes in each fixed odd square layer"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-reflected-moebius-square-prefixes",
+      "statement": "by\n  classical\n  exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ε < 1/2 →\n    ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 4 ≤ X₀ ∧ ∀ X ≥ X₀,\n      let P := (Finset.Icc 1 X).filter Nat.Prime\n      let B := C * (P.card : ℝ) / (Real.log X)^(1/2-ε)\n      |∑ p ∈ P.filter (fun p => d^2 ∣ p+2), (ArithmeticFunction.moebius ((p+2)/d^2) : ℝ)| ≤ B ∧\n      (Even X → ∀ u : ℕ, u ≤ X →\n        |∑ p ∈ P.filter (fun p => p ≤ u ∧ p < X ∧ d^2 ∣ X-p),\n          (ArithmeticFunction.moebius ((X-p)/d^2) : ℝ)| ≤ B)",
+      "plain_statement": {
+        "zh": "蓝队 · 估计固定奇平方层内的反射 Möbius 前缀和",
+        "en": "Blue · Bound reflected Möbius prefixes in each fixed odd square layer"
+      },
+      "brief": {
+        "zh": "固定奇数 d。在 d²∣N−p 的真素数 p<N 上，对所有前缀估计 μ((N−p)/d²)，目标是 π(N)log^(−1/2+ε)N 的误差。对同一个 d 也要求 p+2 的正向层达到同一速率。先代入 p=N−d²m 或 p=d²m−2，处理 d 的非单位类，再分别审查反射和正向符号和中的双线性相位。 取 d=1 的正向全段恢复 Lichtman v1 定理 1.2。已证正向固定平方层只有 o(π(N))。反射部分相减两个前缀，给父题任何固定奇 d 的 q=t=1、Möbius 分支。其余阻尼、进程和一致随 N 增长的层仍需估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix an odd d. On primes with d² dividing N−p, bound each prefix sum of μ((N−p)/d²) by π(N)log^(−1/2+ε)N. Require the same rate for the forward p+2 sum. Use the affine prime forms after division by d². Check local nonunit classes and the bilinear phases for both orientations. Set d=1 in the forward sum to recover Lichtman v1, Theorem 1.2. The verified forward square layers have an o(π(N)) bound. Subtract reflected prefixes to obtain the q=t=1 Möbius bound for each fixed odd d. Variable layers, progression masks and other damping parameters still need estimates. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2611.28392v1#S1.Thmtheorem2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-shifted-prime-square-layers",
+        "L-goldbach-moebius-shifted-primes-subexp-shift"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-reflected-moebius-square-prefixes"
+      ],
+      "output": "L-goldbach-liouville-reflected-moments",
+      "explanation": {
+        "zh": "取 d=1 的正向全段恢复 Lichtman v1 定理 1.2。已证正向固定平方层只有 o(π(N))。反射部分相减两个前缀，给父题任何固定奇 d 的 q=t=1、Möbius 分支。其余阻尼、进程和一致随 N 增长的层仍需估计。",
+        "en": "Set d=1 in the forward sum to recover Lichtman v1, Theorem 1.2. The verified forward square layers have an o(π(N)) bound. Subtract reflected prefixes to obtain the q=t=1 Möbius bound for each fixed odd d. Variable layers, progression masks and other damping parameters still need estimates."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "取 d=1 的正向全段恢复 Lichtman v1 定理 1.2。已证正向固定平方层只有 o(π(N))。反射部分相减两个前缀，给父题任何固定奇 d 的 q=t=1、Möbius 分支。其余阻尼、进程和一致随 N 增长的层仍需估计。",
+    "en": "Set d=1 in the forward sum to recover Lichtman v1, Theorem 1.2. The verified forward square layers have an o(π(N)) bound. Subtract reflected prefixes to obtain the q=t=1 Möbius bound for each fixed odd d. Variable layers, progression masks and other damping parameters still need estimates."
+  }
+}

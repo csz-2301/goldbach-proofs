@@ -1,0 +1,25 @@
+{
+  "id": "L-quadratic-primes-shared-prime-root-cutoff",
+  "statement": "by\n  classical\n  exact\n    let roots := fun p : ℕ =>\n      (Finset.range p).filter (fun r => p ∣ r^2 + 1)\n    let wave := fun P Y h : ℕ =>\n      ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n        Real.log (p : ℝ) * ∑ r ∈ roots p,\n          Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n      ∀ Y : ℕ, P ≤ Y → Y ≤ 2 * P →\n        (∑ h ∈ Finset.Icc 1 H, (wave P Y h)^2) ≤\n          C * Real.rpow (P : ℝ) (7/4 : ℝ) / (Real.log (P : ℝ))^2",
+  "plain_statement": {
+    "zh": "蓝队 · 先估计所有频率共用素数截点时的二阶矩",
+    "en": "Blue · Bound the prime-root second moment at a common cutoff"
+  },
+  "brief": {
+    "zh": "Grimmelt–Merikoski v2 定理 1.2 的二次根特例给固定区间等分布。取一个固定 h，界得 O(P^(7/8)/log P)；正弦由共轭根抵消，分部求和及三角多项式逼近恢复原结论。对同一 Y 同时求和，可先交换平方与频率和，用 Dirichlet 核估计不同素数模的近邻根。这里的 sup_Y Σ_h 小于或等于父题所需的 Σ_h sup_Y。还须防止不同 h 的大前缀在不同截点出现。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Grimmelt–Merikoski v2, Theorem 1.2 gives fixed-interval equidistribution in the n²+1 specialization. Each fixed frequency now has bound O(P^(7/8)/log P). Conjugate roots cancel the sine term. Partial summation and trigonometric approximation recover the stated specialization. At one common Y, expand the square and sum over frequencies first. The resulting Dirichlet kernel measures root spacing across prime moduli. The parent must also control different peaks at different cutoffs. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://arxiv.org/pdf/2505.00493v2#page=2",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-quadratic-primes-gauss-two-root-phase",
+    "L-quadratic-primes-levent-root-phase-reality"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.QuadraticPrimes.GaussTwoRootPhase",
+    "Conjectures.QuadraticPrimes.LeventRootPhaseReality"
+  ]
+}

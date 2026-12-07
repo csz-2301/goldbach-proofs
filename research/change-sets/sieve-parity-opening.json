@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "problem": "sieve-parity",
+  "base_revision": "68ab4893a98d739cb51ca2e0334f6c9daa233919",
+  "request_id": "sieve-parity-opening-20261206",
+  "parent": {
+    "id": "L-sieve-parity-smooth-moving-2factor-107-189",
+    "statement_sha256": "34735677889bc0edd71bb4a1ce29804611ff0214a1a0658a9781a57214da3a10"
+  },
+  "motivation": {
+    "zh": "开设「陈氏筛法、自守色散与单点奇偶壁垒」研究分站，将 Visio-Vanitas/goldbach-sieve-parity-toolkit（commit 45d84ca，49 文件 / 6,645 条标准公理定理）中的自守谱原子接口、光滑移位色散世界纪录、ZArith 2A/2B.1 解析输入以及 Part III 的 Type-I 清零与 Beurling 容量壁垒拆解为 17 道纯 Mathlib 可独立核验的社区开放题（含 14 道无条件题）。",
+    "en": "Open the `sieve-parity` research desk, decomposing the automorphic spectrum interfaces, smooth-moving dispersion world records, ZArith 2A/2B.1 analytic inputs, and Part-III Type-I clearance & Beurling capacity obstructions of Visio-Vanitas/goldbach-sieve-parity-toolkit (commit 45d84ca, 49 files / 6,645 standard-axiom theorems) into 17 self-contained pure-Mathlib community tasks (including 14 unconditional tasks)."
+  },
+  "tasks": [
+    {
+      "id": "L-sieve-parity-kloosterman-crt-multiplicativity",
+      "statement": "∀ (c₁ c₂ m n : ℕ), 1 ≤ c₁ → 1 ≤ c₂ → Nat.Coprime c₁ c₂ → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∃ inv₁ inv₂ : ℕ, (c₂ * inv₁) % c₁ = 1 % c₁ ∧ (c₁ * inv₂) % c₂ = 1 % c₂ ∧ kl m n (c₁ * c₂) = kl (m * inv₁) (n * inv₁) c₁ * kl (m * inv₂) (n * inv₂) c₂",
+      "plain_statement": {
+        "zh": "Kloosterman 和在互素模数上的扭转 CRT 乘性分解",
+        "en": "Twisted Chinese Remainder Theorem multiplicativity of Kloosterman sums"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 引理（消解上游 `AutomorphicInterfaces.KloostermanCRTInput`）。思路：利用环同构 `ZMod.chineseRemainder` 诱导的单位群双射 `(ZMod (c₁ c₂))ˣ ≃ (ZMod c₁)ˣ × (ZMod c₂)ˣ`，取满足 `c₂ inv₁ ≡ 1 (mod c₁)`、`c₁ inv₂ ≡ 1 (mod c₂)` 的逆元，将相位 `(m x + n x⁻¹)/(c₁ c₂)` 按部分分式裂解为模 `c₁` 与模 `c₂` 之和。为下游一般模 Weil 界 `L-sieve-parity-kloosterman-general-weil-bound` 提供精确归约。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib lemma discharging `AutomorphicInterfaces.KloostermanCRTInput`. Attack: use the unit-group equivalence `(ZMod (c₁ c₂))ˣ ≃ (ZMod c₁)ˣ × (ZMod c₂)ˣ` induced by `ZMod.chineseRemainder` with modular inverses `c₂ inv₁ ≡ 1 (mod c₁)` and `c₁ inv₂ ≡ 1 (mod c₂)` to split the phase `(m x + n x⁻¹)/(c₁ c₂)` into mod-`c₁` and mod-`c₂` factors. Feeds `L-sieve-parity-kloosterman-general-weil-bound`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "01-kloosterman-weil-core"
+    },
+    {
+      "id": "L-sieve-parity-kloosterman-prime-weil-bound",
+      "statement": "∀ (p m n : ℕ), p.Prime → (¬ (p ∣ m) ∨ ¬ (p ∣ n)) → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n p‖ ≤ 2 * Real.sqrt (p : ℝ)",
+      "plain_statement": {
+        "zh": "素数模 Kloosterman 和的 Weil 界 ‖S(m, n; p)‖ ≤ 2√p（Bombieri–Stepanov 初等路线）",
+        "en": "Weil bound ‖S(m, n; p)‖ ≤ 2√p for prime-modulus Kloosterman sums (Bombieri–Stepanov method)"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 硬核引理（素数模 Weil 界，消解 `WeilKloostermanInput` 的核心瓶颈）。推荐完全绕开平展上同调，采用 Stepanov (1972) / Bombieri (1974) 初等辅助多项式法：先处理退化情形（`p ∣ m` 或 `p ∣ n` 时退化为 Ramanujan 和 `-1`），对 `p ∤ m n` 将 `S(m,n;p)` 与 Artin–Schreier 曲线 `y^p - y = m x + n x⁻¹` 上 `𝔽_{p^r}` 点数联系，在有限域上构造高重数零点辅助多项式，经 Hasse 导数估计 Frobenius 幂次迹并取 `r → ∞` 即得 `|S(m,n;p)| ≤ 2√p`。直接服务 `L-sieve-parity-kloosterman-general-weil-bound`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib core lemma (prime-modulus Weil bound, the key heart of `WeilKloostermanInput`). Recommended elementary route avoiding étale cohomology: handle the degenerate Ramanujan case (`p ∣ m` or `p ∣ n`, value `-1`), then apply the Stepanov (1972) / Bombieri (1974) auxiliary polynomial method on Artin–Schreier curves `y^p - y = m x + n x⁻¹` over `𝔽_{p^r}` using Hasse derivatives to bound Frobenius power traces and let `r → ∞`. Feeds `L-sieve-parity-kloosterman-general-weil-bound`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "01-kloosterman-weil-core"
+    },
+    {
+      "id": "L-sieve-parity-kloosterman-prime-power-weil",
+      "statement": "∀ (p k m n : ℕ), p.Prime → 2 ≤ k → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n (p ^ k)‖ ≤ ((k + 1 : ℕ) : ℝ) * Real.sqrt ((Nat.gcd (Nat.gcd m n) (p ^ k) : ℝ) * ((p ^ k : ℕ) : ℝ))",
+      "plain_statement": {
+        "zh": "素数幂模 Kloosterman 和的 Salié–Estermann 静止相 Weil 界（含 p = 2）",
+        "en": "Salié–Estermann stationary-phase Weil bound for prime-power Kloosterman sums (including p = 2)"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 引理（素数幂模 `p^k, k ≥ 2` 的初等静止相评估，完全无需代数几何）。思路：按 `v_p(gcd(m,n,p^k))` 提取公因子后归约到 `p ∤ m` 或 `p ∤ n`；将 `x ∈ (ℤ/p^k ℤ)ˣ` 写成 `x = u + p^{⌈k/2⌉} v` 做二阶泰勒展开，对内层 `v` 求线性指数和产生驻点同余 `m - n u⁻² ≡ 0 (mod p^{⌊k/2⌋})`，奇数 `k` 余下一维二次高斯和 `√p`；对 `p = 2` 单独核对驻点个数至多 4（因 `k+1 ≥ 3` 且对 `k=2` 已有 `|S| ≤ 2 ≤ 3√4`），全情形稳过 `(k+1)√(g p^k)`。直接服务 `L-sieve-parity-kloosterman-general-weil-bound`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib lemma (elementary Salié–Estermann stationary-phase bound for `p^k, k ≥ 2`, needing zero algebraic geometry). Attack: factor out `v_p(gcd(m, n, p^k))`, write `x = u + p^{⌈k/2⌉} v`, evaluate the linear inner sum over `v` to isolate stationary points `m - n u⁻² ≡ 0 (mod p^{⌊k/2⌋})`, evaluate the remaining quadratic Gauss sum for odd `k`, and handle `p = 2` directly (at most 4 roots, cleanly absorbed by `k + 1 ≥ 3`). Feeds `L-sieve-parity-kloosterman-general-weil-bound`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "01-kloosterman-weil-core"
+    },
+    {
+      "id": "L-sieve-parity-kloosterman-general-weil-bound",
+      "statement": "∀ (c m n : ℕ), 1 ≤ c → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n c‖ ≤ ((Nat.divisors c).card : ℝ) * Real.sqrt ((Nat.gcd (Nat.gcd m n) c : ℝ) * (c : ℝ))",
+      "plain_statement": {
+        "zh": "一般模数 Kloosterman 和完整 Weil–Estermann 界 ‖S(m, n; c)‖ ≤ τ(c) √((m, n, c) c)",
+        "en": "General-modulus Weil–Estermann bound ‖S(m, n; c)‖ ≤ τ(c) √((m, n, c) c) for all c ≥ 1"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 组合定理，完整消解上游 `AutomorphicInterfaces.WeilKloostermanInput`。思路：按 `c` 的素数幂分解归纳，利用 `L-sieve-parity-kloosterman-crt-multiplicativity` 拆成各素数幂因子，注意到 `Nat.Coprime` 扭转乘子 `inv_i` 不改变 `gcd(m, n, p^k)`，分别代入素数模界（`p ∣ m ∧ p ∣ n` 时为 `p - 1 ≤ 2 p = τ(p) √(p·p)`）与素数幂界，再乘以 `τ(c₁ c₂) = τ(c₁) τ(c₂)` 即成。直接服务下游 Petersson 与 Kuznetsov 几何边定理。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib assembly discharging `AutomorphicInterfaces.WeilKloostermanInput` for all `c ≥ 1`. Attack: induct on the prime-power factorization of `c` via `L-sieve-parity-kloosterman-crt-multiplicativity`, note that unit twists preserve `gcd(m, n, p^k)`, apply the prime (`p ∣ m ∧ p ∣ n` gives `p - 1 ≤ 2 p`) and prime-power bounds, and multiply divisor counts `τ(c₁ c₂) = τ(c₁) τ(c₂)`. Feeds both Petersson and Kuznetsov geometric-side bounds. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-kloosterman-crt-multiplicativity",
+        "L-sieve-parity-kloosterman-prime-weil-bound",
+        "L-sieve-parity-kloosterman-prime-power-weil"
+      ],
+      "imports": [],
+      "route": "01-kloosterman-weil-core"
+    },
+    {
+      "id": "L-sieve-parity-bessel-kuznetsov-transform-decay",
+      "statement": "open MeasureTheory in ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ y : ℝ, 0 < y → let Φ (z : ℝ) : ℝ := ∫ t in Set.Ioi (0 : ℝ), (t ^ 2 + 1 / 4) * Real.exp (-t ^ 2) * t * Real.sinh (Real.pi * t) * (∫ u in Set.Ioi (0 : ℝ), Real.exp (-z * Real.cosh u) * Real.cos (2 * t * u)); (y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) ∧ (1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ)))",
+      "plain_statement": {
+        "zh": "Kuznetsov 贝塞尔积分变换核 Φ(y) 的 O(min(y², y⁻¹ᐟ²)) 双端衰减界",
+        "en": "Two-sided O(min(y², y⁻¹ᐟ²)) decay bound for the Kuznetsov Bessel transform kernel Φ(y)"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 实分析引理（消解上游 `AutomorphicInterfaces.BesselTransformDecayInput`）。利用 `K_{2it}(y) = ∫₀^∞ e^{-y cosh u} cos(2tu) du` 与测试函数 `h(t) = (t² + 1/4) e^{-t²}`，经 Fubini 交换积分顺序把内层 `t`-积分显式化为高斯-三角包络：对 `y ≥ 1`，直接由 `e^{-y cosh u} ≤ e^{-y} e^{-y u²/2}` 得指数衰减（远强于 `y^{-1/2}`）；对 `0 < y ≤ 1`，利用因子 `(t² + 1/4)` 消去 `t = ±i/2` 极点，通过两次分部积分或围道平移证得 `|Φ(y)| ≤ C₁ y²`（实际达 `O(y³)`）。直接服务 `L-sieve-parity-kuznetsov-geometric-second-moment`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib real-analysis lemma discharging `AutomorphicInterfaces.BesselTransformDecayInput`. Using `K_{2it}(y) = ∫₀^∞ e^{-y cosh u} cos(2tu) du` with `h(t) = (t² + 1/4) e^{-t²}`, apply Fubini to evaluate the inner Gaussian-trigonometric `t`-integral explicitly: for `y ≥ 1`, `e^{-y cosh u} ≤ e^{-y}` gives exponential decay (beating `y^{-1/2}`); for `0 < y ≤ 1`, the factor `(t² + 1/4)` cancels the `±i/2` pole and yields `O(y³) ≤ C₁ y²`. Feeds `L-sieve-parity-kuznetsov-geometric-second-moment`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "01-kloosterman-weil-core"
+    },
+    {
+      "id": "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+      "statement": "∀ (lam χ : ℕ → ℂ), lam 1 = 1 → χ 1 = 1 → (∀ a b : ℕ, 1 ≤ a → 1 ≤ b → χ (a * b) = χ a * χ b) → (∀ a b : ℕ, 1 ≤ a → 1 ≤ b → Nat.Coprime a b → lam (a * b) = lam a * lam b) → (∀ p r : ℕ, p.Prime → lam (p ^ (r + 2)) = lam p * lam (p ^ (r + 1)) - χ p * lam (p ^ r)) → (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → lam m * lam n = ∑ d ∈ (Nat.gcd m n).divisors, χ d * lam (m * n / (d * d))) ∧ (∀ b D₂ : ℕ, 1 ≤ b → 1 ≤ D₂ → Squarefree D₂ → lam (b * D₂) = ∑ g ∈ (Nat.gcd b D₂).divisors, (ArithmeticFunction.moebius g : ℂ) * χ g * lam (b / g) * lam (D₂ / g))",
+      "plain_statement": {
+        "zh": "由素数幂 Hecke 递推推出完整 Hecke 乘积恒等式与无平方因子 Möbius–Hecke 裂分",
+        "en": "Full Hecke multiplication relation and squarefree Möbius–Hecke splitting from prime-power recursion"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 代数数论引理（消解上游 `HeckeMultiplicativityInput` 与 5 行除数 Hecke 平方四阶矩的前置裂分条件）。思路：先在单素数幂 `m = p^a, n = p^b` 上对 `min(a, b)` 归纳证出 Hecke 卷积公式，再由互素乘性合并为一般 `m, n`；第二式对无平方因子 `D₂` 用 Möbius 反演（对 `gcd(b, D₂)` 的每个素因子逐一拆开 `lam(b D₂) = lam(b) lam(D₂) - χ(p) lam(b/p) lam(D₂/p)`）即可闭环。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib lemma discharging `HeckeMultiplicativityInput` and the exact Möbius–Hecke splitting hypothesis of `UniversalDivisorHeckeSquaring`. Attack: induct on `min(a, b)` for prime powers `p^a, p^b`, lift via coprime multiplicativity to general `m, n`, and apply Möbius inversion over divisors of `gcd(b, D₂)` for squarefree `D₂`. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/UniversalDivisorHeckeSquaring.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "02-hecke-oldform-spectral-core"
+    },
+    {
+      "id": "L-sieve-parity-oldform-gram-spectral-floor",
+      "statement": "letI := Classical.propDecidable; ∀ (D : ℕ) (α : ℕ → ℝ) (v : ℕ → ℝ), 1 ≤ D → Squarefree D → (∀ p ∈ D.primeFactors, |α p| < 1) → (∏ p ∈ D.primeFactors, (1 - |α p|)) * (∑ d ∈ D.divisors, (v d) ^ 2) ≤ ∑ d₁ ∈ D.divisors, ∑ d₂ ∈ D.divisors, v d₁ * v d₂ * (∏ p ∈ D.primeFactors, if ((p ∣ d₁) ↔ (p ∣ d₂)) then (1 : ℝ) else α p)",
+      "plain_statement": {
+        "zh": "无平方因子旧形式张量 Gram 矩阵的精确正定谱下界 ∏_{p∣D} (1 − |α_p|)",
+        "en": "Exact positive-definite spectral floor ∏_{p∣D} (1 − |α_p|) for squarefree oldform Gram matrices"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 线性代数引理（服务光滑移动余数记录中的旧形式正交化与 Gram 逆矩阵收缩，避开 p = 2 处 |α_2| ≥ 1 退化边界）。思路：对 `D` 的素因子个数做归纳；令 `D = p * D'`（`p ∤ D'`），把 `D.divisors` 分为不含 `p` 与含 `p` 两半 `v₀, v₁`，利用 `2 × 2` 块矩阵 `[[1, α_p], [α_p, 1]]` 的特征值 `1 ± α_p ≥ 1 - |α_p| > 0` 及正交变换 `u_± = (v₀ ± v₁)/√2` 对张量因子逐素数剥离即得。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib linear-algebra lemma controlling oldform Gram orthogonalization in smooth-moving dispersion (hypothesis `|α p| < 1` cleanly avoids the `p = 2` boundary). Attack: induct on `D.primeFactors.card`; split `D = p * D'` into `p ∤ d` and `p ∣ d` components `v₀, v₁`, diagonalize the `2 × 2` factor `[[1, α_p], [α_p, 1]]` via `v₀ ± v₁` with eigenvalues `1 ± α_p ≥ 1 - |α_p|`, and apply the induction hypothesis. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "02-hecke-oldform-spectral-core"
+    },
+    {
+      "id": "L-sieve-parity-petersson-kloosterman-tail-envelope",
+      "statement": "∀ (k : ℕ), 4 ≤ k → ∃ C : ℝ, 0 < C ∧ ∀ (q m n : ℕ), 1 ≤ q → 1 ≤ m → 1 ≤ n → Nat.Coprime m q → Nat.Coprime n q → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∑' r : ℕ, (if r = 0 then (0 : ℝ) else (‖kl m n (r * q)‖ / ((r * q : ℕ) : ℝ)) * min (1 : ℝ) ((4 * Real.pi * Real.sqrt ((m * n : ℕ) : ℝ) / ((r * q : ℕ) : ℝ)) ^ (k - 1))) ≤ C * ((Nat.divisors q).card : ℝ) * ((Nat.divisors (Nat.gcd m n)).card : ℝ) * Real.sqrt (Nat.gcd m n : ℝ) * ((m * n : ℕ) : ℝ) ^ (1 / 4 : ℝ) / Real.sqrt (q : ℝ) * (Real.log (2 + ((q * m * n : ℕ) : ℝ))) ^ 2",
+      "plain_statement": {
+        "zh": "全纯 Petersson 迹公式 Kloosterman–Bessel 非对角尾项的无条件 Weil 包络界",
+        "en": "Unconditional Weil tail envelope for the holomorphic Petersson Kloosterman–Bessel series"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 解析引理（将 `L-sieve-parity-kloosterman-general-weil-bound` 转化为全纯 Petersson 迹公式的定量非对角尾项界，对接 `HolomorphicPeterssonInput`）。思路：利用一般模 Weil 界 `‖S(m,n;rq)‖/(rq) ≤ τ(rq)√((m,n,rq)/(rq))`，结合 `(m,q)=(n,q)=1` 得 `(m,n,rq) ∣ gcd(m,n)`；按 `rq ≤ 4π√(mn)`（取 `min = 1`）与 `rq > 4π√(mn)`（因 `k - 1 ≥ 3`，尾项衰减为 `r^{-(k - 1/2)}` 绝对收敛）两段求和即得。为后续对接 Mathlib 全纯 Petersson 内积铺平道路。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib analytic lemma turning `L-sieve-parity-kloosterman-general-weil-bound` into the quantitative off-diagonal tail envelope of `HolomorphicPeterssonInput`. Attack: substitute the general Weil bound `‖S(m,n;rq)‖/(rq) ≤ τ(rq)√((m,n,rq)/(rq))`, note `(m, n, rq) ∣ gcd(m, n)` from coprimality with `q`, and split the `r`-sum at `rq = 4π√(mn)` (with `k - 1 ≥ 3` giving rapid tail convergence). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-kloosterman-general-weil-bound"
+      ],
+      "imports": [],
+      "route": "02-hecke-oldform-spectral-core"
+    },
+    {
+      "id": "L-sieve-parity-kuznetsov-geometric-second-moment",
+      "statement": "∀ (Φ : ℝ → ℝ) (C₁ C₂ : ℝ), 0 < C₁ → 0 < C₂ → (∀ y : ℝ, 0 < y → y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) → (∀ y : ℝ, 1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ))) → ∃ C : ℝ, 0 < C ∧ ∀ (q m : ℕ), 1 ≤ q → 1 ≤ m → Nat.Coprime m q → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∑' r : ℕ, (if r = 0 then (0 : ℝ) else (‖kl m m (r * q)‖ / ((r * q : ℕ) : ℝ)) * |Φ (4 * Real.pi * (m : ℝ) / ((r * q : ℕ) : ℝ))|) ≤ C * ((Nat.divisors q).card : ℝ) * ((Nat.divisors m).card : ℝ) * (1 + Real.sqrt (m : ℝ) / (q : ℝ)) * (Real.log (2 + ((q * m : ℕ) : ℝ))) ^ 2",
+      "plain_statement": {
+        "zh": "互素固定级 Kuznetsov 几何边 Kloosterman 和的二阶矩包络界（直连 5 行除数 Hecke 平方）",
+        "en": "Coprime fixed-level Kuznetsov geometric-side second-moment envelope (feeding 5-line divisor Hecke squaring)"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 关键定理（给出 `FixedLevelKuznetsovWeilInput` 的完整几何边估计，直接驱动上游 `UniversalDivisorHeckeSquaring` 的 5 行四阶矩证明）。思路：先代入一般模 Weil 界得 `‖S(m,m;rq)‖/(rq) ≤ τ(rq)√((m,rq)/(rq))`，因 `Nat.Coprime m q` 有 `(m, rq) = (m, r)`；按 `d = (m, r) ∣ m` 分组写 `r = d k`，再于 `d k q ≍ 4π m` 处切分小 `y`（`y²` 收敛尾）与大 `y`（`y^{-1/2}` 抵消 `1/√(rq)`）两段，`∑_{k ≤ K} τ(k) ≪ K log K` 立即闭合 `1 + √m / q`。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib key theorem closing the geometric Weil side of `FixedLevelKuznetsovWeilInput`, directly feeding our 5-line universal divisor Hecke-squaring fourth moment. Attack: apply `L-sieve-parity-kloosterman-general-weil-bound` with `(m, rq) = (m, r)` (from `Nat.Coprime m q`), group by `d = (m, r) ∣ m` with `r = d k`, split at `d k q = 4π m` using `|Φ(y)| ≤ C₁ y²` (tail) and `C₂ y^{-1/2}` (bulk), and sum `τ(k)` to obtain `O(τ(q) τ(m) (1 + √m / q) log²(2+qm))`. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-kloosterman-general-weil-bound",
+        "L-sieve-parity-bessel-kuznetsov-transform-decay"
+      ],
+      "imports": [],
+      "route": "02-hecke-oldform-spectral-core"
+    },
+    {
+      "id": "L-sieve-parity-smooth-moving-2factor-107-189",
+      "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (D₁ D₂ : ℝ) (α β : ℕ → ℝ), 1 ≤ D₁ → 1 ≤ D₂ → D₁ * D₂ ≤ x ^ ((107 : ℝ) / 189 - ε) → (∀ d : ℕ, |α d| ≤ 1) → (∀ d : ℕ, |β d| ≤ 1) → |∑ d₁ ∈ Finset.Icc 1 ⌊D₁⌋₊, ∑ d₂ ∈ Finset.Icc 1 ⌊D₂⌋₊, if Nat.Coprime (d₁ * d₂) a then α d₁ * β d₂ * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % (d₁ * d₂) = a % (d₁ * d₂)), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient (d₁ * d₂) : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+      "plain_statement": {
+        "zh": "主目标（世界纪录 1）· 无条件光滑移动余数 2-因子良可分素数分布水平 θ = 107/189",
+        "en": "Target (Record 1) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189"
+      },
+      "brief": {
+        "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`（含 `2^k`、素数幂与素数阶乘），将 2-因子良可分素数分布水平推至 `107/189 ≈ 0.566138`，严格超越 Assing–Blomer–Li (2021) 的 `249/448 = 0.5558` 与 Zhu (2026) Mixed-Hecke 的 `505/896 = 0.5636`（且仅需同行评议 ABL 基底）。思路：按 `a' ≥ q_*²` 与 `q_* ≤ a' < q_*²` 两类套用上游 5 行「除数 Hecke 平方四阶矩」（`UniversalDivisorHeckeSquaring.lean` + `SmoothMovingHeckeShift.lean`），结合本台已拆的 Hecke 裂分、旧形式 Gram 收缩与 Kuznetsov 几何边，代入 ABL (2021) 色散框架即得。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional flagship target: establishes 2-factor well-factorable level of distribution `107/189 ≈ 0.566138` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η` (covering `2^k`, prime powers, and primorials), strictly beating Assing–Blomer–Li (2021, `249/448`) and Zhu (2026, `505/896`) on a pure peer-reviewed ABL base. Attack: combine our 5-line divisor Hecke-squaring fourth moment (`UniversalDivisorHeckeSquaring.lean` & `SmoothMovingHeckeShift.lean`) with Route 2's Hecke splitting, oldform Gram floor, and Kuznetsov geometric envelope. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+        "L-sieve-parity-oldform-gram-spectral-floor",
+        "L-sieve-parity-kuznetsov-geometric-second-moment"
+      ],
+      "imports": [],
+      "route": "03-smooth-dispersion-and-zarith"
+    },
+    {
+      "id": "L-sieve-parity-smooth-moving-twf-139-228",
+      "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (D₁ D₂ D₃ : ℝ) (α β γ : ℕ → ℝ), 1 ≤ D₁ → 1 ≤ D₂ → 1 ≤ D₃ → D₁ * D₂ * D₃ ≤ x ^ ((139 : ℝ) / 228 - ε) → (∀ d : ℕ, |α d| ≤ 1) → (∀ d : ℕ, |β d| ≤ 1) → (∀ d : ℕ, |γ d| ≤ 1) → |∑ d₁ ∈ Finset.Icc 1 ⌊D₁⌋₊, ∑ d₂ ∈ Finset.Icc 1 ⌊D₂⌋₊, ∑ d₃ ∈ Finset.Icc 1 ⌊D₃⌋₊, if Nat.Coprime (d₁ * d₂ * d₃) a then α d₁ * β d₂ * γ d₃ * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % (d₁ * d₂ * d₃) = a % (d₁ * d₂ * d₃)), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient (d₁ * d₂ * d₃) : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+      "plain_statement": {
+        "zh": "主目标（世界纪录 4）· 无条件光滑移动余数三可分素数分布水平 θ = 139/228",
+        "en": "Target (Record 4) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228"
+      },
+      "brief": {
+        "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`，将三可分素数分布水平推进至 `139/228 ≈ 0.609649`，严格超越 Maynard (2025) `3/5 = 0.6000`、Lichtman (2023) `153/256 = 0.5977` 与 Zhu (2026) `233/384 = 0.6068`，在 `2^k` 上直接导出无条件哥德巴赫上界 `r₂(2^k) ≤ 3.28732 HL`、陈氏常数 `1.6742` 与粗糙度 `0.2717`。思路：将 5 行除数 Hecke 平方四阶矩与上游已形式化多面体 `smooth_moving_twf_139_228_q1` 接入 Lichtman Prop 5.2（阿基米德上限 `66/107` 保留正余量 `175/24396`）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional flagship target: establishes triply well-factorable level `139/228 ≈ 0.609649` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`, strictly surpassing Maynard (2025, `3/5`), Lichtman (2023, `153/256`), and Zhu (2026, `233/384`), yielding `r₂(2^k) ≤ 3.28732 HL`, `C_Chen = 1.6742`, and roughness `0.2717`. Attack: pair the 5-line divisor Hecke-squaring fourth moment with the formalized polytope `smooth_moving_twf_139_228_q1` inside Lichtman Prop 5.2. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-smooth-moving-2factor-107-189"
+      ],
+      "imports": [],
+      "route": "03-smooth-dispersion-and-zarith"
+    },
+    {
+      "id": "L-sieve-parity-signed-titchmarsh-grh-closure",
+      "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (k : ℕ) (ε : ℝ), 1 ≤ k → 0 < ε → ε < 1 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ H : ℕ, Even H → H0 ≤ (H : ℝ) → let tauK : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ → ℕ) (fun n => if n = 1 then 1 else 0) (fun _ prev n => ∑ d ∈ n.divisors, prev (n / d)) k; |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.moebius (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε) ∧ |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.liouville (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε)",
+      "plain_statement": {
+        "zh": "主目标（Z-ARITH-K 定理 2A）· GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
+        "en": "Target (Z-ARITH-K Theorem 2A) · Single-H signed k-fold Goldbach–Titchmarsh bound under Dirichlet GRH"
+      },
+      "brief": {
+        "zh": "消解上游 `ZArith.TitchmarshAnalyticInput` 的完整 GRH 闭合目标：在单个固定偶数 `H` 上对任意 `k ≥ 1` 证得 `∑_{p<H} g(H-p) τ_k(H-p) ≪ H (log H)^{k/2 - 2 + ε}`（相对平凡主项 `H (log H)^{k - 2}` 节省 `k/2` 整幂对数！）。思路：复用上游 `ZArith/SignedTitchmarshFord.lean` 已证的例外集幂集分解，补齐互素 Bombieri–Vinogradov、Selberg/Brun 多变量例外集界与典型部分的双线性反射 Chowla 归约（可复用站内已验 `SharpMultiplicativeLargeSieve` 与 `ChowlaTypicalMoebiusCancellation`）。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Full GRH closure discharging `ZArith.TitchmarshAnalyticInput`: for a single fixed even `H` and every `k ≥ 1`, proves `∑_{p<H} g(H-p) τ_k(H-p) ≪ H (log H)^{k/2 - 2 + ε}` (saving `k/2` full powers of `log H` over the classical Titchmarsh order `H (log H)^{k-2}`). Attack: combine the exceptional powerset split formalized in `ZArith/SignedTitchmarshFord.lean` with coprime BV, Selberg/Brun exceptional bounds, and reflected Type-II cancellation (reusing `SharpMultiplicativeLargeSieve`). The frozen statement keeps Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/ZArith/SignedTitchmarshFord.lean",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH"
+      ],
+      "depends_on": [],
+      "imports": [
+        "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+      ],
+      "route": "03-smooth-dispersion-and-zarith"
+    },
+    {
+      "id": "L-sieve-parity-ford-divisor-parity-grh-closure",
+      "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (ε : ℝ), 0 < ε → ε < 1 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ H : ℕ, Even H → H0 ≤ (H : ℝ) → let tauMid (n : ℕ) : ℕ := (n.divisors.filter (fun d => Real.sqrt (H : ℝ) ≤ (d : ℝ) ∧ (d : ℝ) ≤ 2 * Real.sqrt (H : ℝ))).card; |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.moebius (H - p) : ℝ) * (tauMid (H - p) : ℝ)| ≤ C * (((Finset.Ioo 1 H).filter Nat.Prime).card : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
+      "plain_statement": {
+        "zh": "主目标（Z-ARITH-K 推论 2B.1）· GRH 下单点移位素数 Ford 中段除数重数奇偶抵消",
+        "en": "Target (Z-ARITH-K Corollary 2B.1) · Multiplicity-weighted Ford divisor parity for shifted primes under GRH"
+      },
+      "brief": {
+        "zh": "消解上游 `ZArith.FordAnalyticInput` 的完整 GRH 闭合目标：证明对单个固定偶数 `H`，中段除数重数加权移位莫比乌斯和满足 `|∑_{p<H} μ(H-p) τ_{[√H,2√H]}(H-p)| ≪ π_<(H)/(log H)^{1-ε}`（远超 Ford 2008 经典的 `(log H)^{-δ}` 密度尺度）。思路：把 `d ∈ [√H, 2√H]` 写成 `H - p = d m`（`m ~ √H`），展开 `μ(d m) = μ(d) μ(m) 1_{(d,m)=1}` 并经由上游 `ford_dyadic_reduction` 对接带除数权的窄窗 2B 估计与互素恢复。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Full GRH closure discharging `ZArith.FordAnalyticInput`: proves multiplicity-weighted Ford divisor parity `|∑_{p<H} μ(H-p) τ_{[√H,2√H]}(H-p)| ≪ π_<(H)/(log H)^{1-ε}` for every single large even `H`. Attack: write `H - p = d m` with `d ∈ [√H, 2√H]`, split `μ(d m) = μ(d) μ(m) 1_{(d,m)=1}`, and close via `ford_dyadic_reduction`, coprime recovery, and the narrow-window bilinear bound. The frozen statement keeps Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/ZArith/SignedTitchmarshFord.lean",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH"
+      ],
+      "depends_on": [
+        "L-sieve-parity-signed-titchmarsh-grh-closure"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+      ],
+      "route": "03-smooth-dispersion-and-zarith"
+    },
+    {
+      "id": "L-sieve-parity-z9-unconditional-type1-clearance",
+      "statement": "letI := Classical.propDecidable; ∀ (δ A C_coef : ℝ) (k : ℕ), 0 < δ → δ < 1 / 2 → 0 < A → 0 ≤ C_coef → ∃ B K N0 : ℝ, 0 < B ∧ 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (c : ℕ → ℝ), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → (∀ r : ℕ, 1 ≤ r → |c r| ≤ ((Nat.divisors r).card : ℝ) ^ k * (Real.log (N : ℝ)) ^ C_coef) → let D : ℕ := ⌊Real.sqrt ((M * L : ℕ) : ℝ) / (Real.log (N : ℝ)) ^ B⌋₊; let A_D (m n : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 D).filter (fun r => r ∣ (N - m * n)), c r; let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), A_D m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (A_D m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
+      "plain_statement": {
+        "zh": "主目标（Track Z9 定理 Z9-1）· 无条件全偶数双大筛 Type-I 双中心方差清零定理",
+        "en": "Target (Track Z9 Theorem Z9-1) · Unconditional double-large-sieve Type-I clearance for all even N"
+      },
+      "brief": {
+        "zh": "完全无条件（零 GRH！）核心主目标，将上游 `verify_z9_typeI_clearance.py` 对应的解析定理全面 Lean 4 化：对所有大偶数 `N`（含非互素 `gcd(r,N)>1` 精确分层）及任意幂次盒 `M, L ≥ N^δ, M L ≤ N/4`，把全部截断除数 Type-I 矩阵 `A_D(m,n)`（至 `D ≤ √(ML)/(log N)^B`）的双中心化行和方差压至 `O(L² / (log N)^A)`，彻底清零 Type-I，只留 6 变量纯 Type-II 硬核。思路：Hölder 化一次矩 + 除数截断 + 精确 `(a,b,t,P)` 非互素分层 + 双本原乘法大筛（可直接复用站内已验 `SharpMultiplicativeLargeSieve`）+ 缺素因子一致 Siegel–Walfisz。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Completely unconditional (zero GRH!) flagship target formalizing Theorem Z9-1 (`verify_z9_typeI_clearance.py`): for every large even `N` and every fixed-power box `M, L ≥ N^δ, M L ≤ N/4`, clears the doubly-centered Type-I divisor-sum variance up to `D ≤ √(ML)/(log N)^B` to `O(L² / (log N)^A)`, isolating the pure Type-II core. Attack: Hölder + divisor truncation + exact `(a,b,t,P)` non-coprime stratification + double primitive large sieve (reusing `SharpMultiplicativeLargeSieve`) + omitted-Euler uniform Siegel–Walfisz. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_z9_typeI_clearance.py",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [
+        "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+      ],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-w18-real-chen-hb3-type1-closure",
+      "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (θ ε : ℝ), 0 < θ → θ < 1 → 0 < ε → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ (H : ℕ) (z D : ℝ) (c : ℕ → ℝ), Even H → H0 ≤ (H : ℝ) → 1 ≤ z → z ≤ (H : ℝ) ^ (1 / 3 : ℝ) → 1 ≤ D → D ≤ (H : ℝ) ^ θ → (∀ r : ℕ, 1 ≤ r → |c r| ≤ (H : ℝ) ^ (ε / 4)) → let W (m : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 ⌊D⌋₊).filter (fun r => r ∣ m), c r; |∑ n ∈ Finset.Icc 1 ⌊z⌋₊, (ArithmeticFunction.moebius n : ℝ) * Real.log (n : ℝ) * W (H - n) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤ C * (H : ℝ) ^ (1 / 2 + ε) * (z + Real.sqrt D)",
+      "plain_statement": {
+        "zh": "主目标（Wave-18 Eq. (9)）· GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）HB3 Type-I 完整闭合",
+        "en": "Target (Wave-18 Eq. 9) · GRH closure of real-Chen HB3 Type-I sums up to D = H^θ (all θ < 1)"
+      },
+      "brief": {
+        "zh": "将上游 `verify_w18_hb3_typeI.py` 的核心 GRH 正定理 Lean 4 化：对单个固定大偶数 `H`、任意 `z ≤ H^{1/3}` 以及任意至多 `D = H^θ`（`θ < 1`，覆盖真实 Rosser–Iwaniec 陈氏层级 `D = H^{3/5}`，此时给出 `H^{5/6+ε} ≪ H/log H`）的除数权，彻底闭合整个 HB3 Type-I 项。思路：利用完全乘性拆开 `λ(H - n) = λ(r) λ((H - n)/r)`，按 `g = gcd(r, H)` 精确分层，以特征正交切换至 `L(s, χ)⁻¹` 的 Perron 围道移至 `Re s = 1/2 + δ`，联合原特征乘性大筛（可复用 `SharpMultiplicativeLargeSieve`）即可得出 `H^{1/2+ε}(z + √D)`。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Lean 4 formalization of Wave-18 Eq. (9) (`verify_w18_hb3_typeI.py`): under GRH, for every individual large even `H`, `z ≤ H^{1/3}`, and any divisor weight up to `D = H^θ` (`∀ θ < 1`, covering real Rosser–Iwaniec Chen level `D = H^{3/5}` with `H^{5/6+ε} ≪ H/log H`), closes the entire HB3 Type-I component. Attack: split `λ(rv) = λ(r)λ(v)`, stratify by `g = gcd(r, H)`, expand via Dirichlet characters and Perron shift to `1/2 + δ`, and apply the primitive multiplicative large sieve (`SharpMultiplicativeLargeSieve`). The frozen statement keeps Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w18_hb3_typeI.py",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH"
+      ],
+      "depends_on": [],
+      "imports": [
+        "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+      ],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (let S : Finset ℕ := ((Finset.Ioo 1 H).filter Nat.Prime \\ D_H) ∪ A_H; ∀ x ∈ S, ∀ y ∈ S, x + y ≠ H) → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (Real.log (Real.log (H : ℝ))) ^ 2 / (Real.log (H : ℝ)) ^ 3",
+      "plain_statement": {
+        "zh": "主目标（Wave-20 U4 定理 B1–B3）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
+        "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
+      },
+      "brief": {
+        "zh": "无条件（零 GRH！）单点奇偶障碍主定理，将上游 `verify_w20_u4_capacity.py`（Section 4B）Lean 4 化：即使一个 0–1 稀疏合数替换 `S = (ℙ_{<H} \\ D_H) ∪ A_H` 消灭了全部 `p + q = H` 素数对且通过直至 `q ≤ √H` 全部 Dirichlet 特征的平方根检验 `B ≤ √H (log H)^{C₀}`，二维 Selberg 上界筛仍无条件强迫交换规模 `K = |D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)`——超粗糙合数池容量先天缺一个 `log H` 因子！思路：取截断 `y = (log H)^{C₀ + 4}`，将 `A_H` 分为含 `≤ y` 小素因子部分（借模 `p ≤ y` 特征差受 `π(y)(4B + log H)/log(H/2)` 控制）与 `y`-粗糙合数部分（受二维 Selberg 上界筛 `≪ S'_H H (1 + log(√H/y))/L³` 控制）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional (zero GRH!) single-target parity obstruction formalizing Wave-20 U4 Section 4B (`verify_w20_u4_capacity.py`): even if a 0–1 sparse composite swap `S = (ℙ_{<H} \\ D_H) ∪ A_H` kills all Goldbach pairs summing to `H` while passing square-root character tests `≤ √H (log H)^{C₀}` for all `q ≤ √H`, a 2D Selberg upper sieve unconditionally forces `|D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)` (the ultra-rough composite pool lacks a full `log H` factor!). Attack: split `A_H` at `y = (log H)^{C₀ + 4}` into small-factor composites (bounded via mod-`p` characters) and `y`-rough composites (bounded by a 2D Selberg upper sieve). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-u4-pure-prime-cap-split",
+      "statement": "letI := Classical.propDecidable; ∀ (H : ℕ) (w : ℕ → ℝ) (M : ℝ), Even H → 4 ≤ H → 0 ≤ M → (∀ p : ℕ, p.Prime → p < H → 0 ≤ w p ∧ w p ≤ M) → (∀ p : ℕ, p.Prime → p < H → (H - p).Prime → w p = 0) → let P := (Finset.Ioo 1 H).filter Nat.Prime; let G := P.filter (fun p => (H - p).Prime); let P_lo := P.filter (fun p => 2 * p ≤ H); let G_lo := G.filter (fun p => 2 * p ≤ H); (∑ p ∈ P, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P, Real.log (p : ℝ)) - ∑ p ∈ G, Real.log (p : ℝ))) ∧ (∑ p ∈ P_lo, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P_lo, Real.log (p : ℝ)) - ∑ p ∈ G_lo, Real.log (p : ℝ))) ∧ (∀ ε : ℝ, 0 < ε → ∃ D : ℕ, 2 ≤ D ∧ ∃ b : ℕ → ℝ, (∀ d : ℕ, 1 ≤ d → d ≤ D → 0 ≤ b d) ∧ b 1 > 0 ∧ (∑ p ∈ (Finset.Icc 1 D).filter Nat.Prime, b p) ≤ ε * (∑ d ∈ Finset.Icc 1 D, b d))",
+      "plain_statement": {
+        "zh": "纯素数重加权容量不等式与自由 b(1) 素数阶乘卷积比归零引理（Wave-20 U4 4A & C3）",
+        "en": "Pure-prime reweighting cap bounds and free-b(1) convolution ratio vanishing lemma (Wave-20 U4 4A & C3)"
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 引理（对应上游 `verify_w20_u4_capacity.py` Section 4A & 4C）：前两项给出零哥德巴赫纯素数重加权在全窗与下半窗上的精确对偶上界（配 Selberg 平方筛即立推 `M_min ≥ (1 - θ/2)⁻¹ → 2` 对称/半窗 vs `M_min ≥ (1 - θ/4)⁻¹ → 4/3` 自由全窗的精确劈裂）；第三项证出一旦放开 `b(1) > 0`，素数质量与全除数质量之比可任意趋近于 `0`（由非负凸差或 `b_d = (μ * log^k)(d)` 在素数阶乘子列上实现）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib lemma corresponding to Wave-20 U4 Sections 4A & 4C (`verify_w20_u4_capacity.py`): establishes the exact finite reweighting cap inequalities on full and lower-half windows (which with Selberg's square sieve produce the `2` vs `4/3` pure-prime cap split) together with the free-`b(1) > 0` vanishing prime-to-divisor mass ratio (witnessed by nonnegative weights with `b(1) > 0` or `(μ * log^k)` along primorials). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "route": "04-type1-clearance-and-capacity"
+    }
+  ],
+  "links": [
+    {
+      "from": "L-sieve-parity-kloosterman-general-weil-bound",
+      "to": "L-sieve-parity-kloosterman-crt-multiplicativity",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-kloosterman-general-weil-bound",
+      "to": "L-sieve-parity-kloosterman-prime-weil-bound",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-kloosterman-general-weil-bound",
+      "to": "L-sieve-parity-kloosterman-prime-power-weil",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-petersson-kloosterman-tail-envelope",
+      "to": "L-sieve-parity-kloosterman-general-weil-bound",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-kuznetsov-geometric-second-moment",
+      "to": "L-sieve-parity-kloosterman-general-weil-bound",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-kuznetsov-geometric-second-moment",
+      "to": "L-sieve-parity-bessel-kuznetsov-transform-decay",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-smooth-moving-2factor-107-189",
+      "to": "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-smooth-moving-2factor-107-189",
+      "to": "L-sieve-parity-oldform-gram-spectral-floor",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-smooth-moving-2factor-107-189",
+      "to": "L-sieve-parity-kuznetsov-geometric-second-moment",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-smooth-moving-twf-139-228",
+      "to": "L-sieve-parity-smooth-moving-2factor-107-189",
+      "kind": "input"
+    },
+    {
+      "from": "L-sieve-parity-ford-divisor-parity-grh-closure",
+      "to": "L-sieve-parity-signed-titchmarsh-grh-closure",
+      "kind": "input"
+    }
+  ]
+}

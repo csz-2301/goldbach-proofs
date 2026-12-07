@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-type2-b2-large-prime-cap",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b2-b2",
+    "statement_sha256": "1f95d759dd8e756b61948fa0aba2eb77c75221bffaf32a99220f097ddf580a68"
+  },
+  "motivation": {
+    "zh": "蓝队 · 改进 Type II 过渡带大素因子核心的深次弧点态界",
+    "en": "Blue · Improve the deep minor arc bound for the large prime core of Type II band two"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-type2-b2-large-prime-cap",
+      "statement": "by\n  classical\n  exact\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let H := fun n : ℕ => 256 * Q₁ n * Q n\n    let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let Λ := ArithmeticFunction.vonMangoldt\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let core := fun (n m : ℕ) =>\n      ∑ a ∈ (Nat.divisors m).filter (fun a =>\n        B₁ n < a ∧ a ≤ B₂ n ∧ U n < m/a ∧ n.sqrt < m/a ∧ Nat.Prime (m/a)),\n        (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Real.log (m/a : ℕ)\n    ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, 2 ≤ n →\n      ∀ t ∈ Set.Icc (0 : ℝ) 1 ∩ (wideArcs n)ᶜ,\n        ‖S n (core n) t‖^2 ≤ K*(n : ℝ)^(15/8 : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 改进 Type II 过渡带大素因子核心的深次弧点态界",
+        "en": "Blue · Improve the deep minor arc bound for the large prime core of Type II band two"
+      },
+      "brief": {
+        "zh": "待证。在原弧域和原因子过渡带上，将大于 √n 的真素因子核心指数和平方界从 Cn^(181/96) 降至 Cn^(15/8)。保留 d>⌊n^(1/16)⌋ 的 Möbius 权。可在长因子 Fourier 核的估计中对余数聚集分层，或求更强的加权大筛界。 沿用已验收移动均方证明的 class_moment。把分组尺度取为 X^(1/16)，其两项开销为 X³/M 和 MX^(1+15/8)，允许 X^ε 损失。已验收 transition_power_saving 的逐点误差指数 31/32 给平方和指数 47/16。合并得 X^(47/16+ε)，强于原 761/256。仍须排除可能的单点大值才能完成 (2,2)。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the original arcs and factor band. Improve the squared exponential sum bound from Cn^(181/96) to Cn^(15/8). Keep true prime cofactors above √n and the Möbius divisor cutoff. Group close rational phases in the long prime factor sum, or seek a sharper weighted large sieve. Use class_moment in the verified moving second moment proof. Take M≈X^(1/16) groups. The two costs are X³/M and MX^(1+15/8), up to X^ε. The verified removal error has exponent 31/32 and gives the same second moment exponent 47/16. The new bound improves the original 761/256. The parent still needs pointwise control. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/92d5b3f6294dc07c2159a65bbaba8dd799fe995b/lean/Conjectures/Goldbach/Type2MovingDiagonalMoment.lean#L2725",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-type2-moving-diagonal-moment",
+        "L-goldbach-type2-fixed-target-reciprocal-error"
+      ],
+      "route": "frontier-type2-dyadic-matrix",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-type2-b2-large-prime-cap"
+      ],
+      "output": "L-goldbach-frontier-type2-b2-b2",
+      "explanation": {
+        "zh": "沿用已验收移动均方证明的 class_moment。把分组尺度取为 X^(1/16)，其两项开销为 X³/M 和 MX^(1+15/8)，允许 X^ε 损失。已验收 transition_power_saving 的逐点误差指数 31/32 给平方和指数 47/16。合并得 X^(47/16+ε)，强于原 761/256。仍须排除可能的单点大值才能完成 (2,2)。",
+        "en": "Use class_moment in the verified moving second moment proof. Take M≈X^(1/16) groups. The two costs are X³/M and MX^(1+15/8), up to X^ε. The verified removal error has exponent 31/32 and gives the same second moment exponent 47/16. The new bound improves the original 761/256. The parent still needs pointwise control."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用已验收移动均方证明的 class_moment。把分组尺度取为 X^(1/16)，其两项开销为 X³/M 和 MX^(1+15/8)，允许 X^ε 损失。已验收 transition_power_saving 的逐点误差指数 31/32 给平方和指数 47/16。合并得 X^(47/16+ε)，强于原 761/256。仍须排除可能的单点大值才能完成 (2,2)。",
+    "en": "Use class_moment in the verified moving second moment proof. Take M≈X^(1/16) groups. The two costs are X³/M and MX^(1+15/8), up to X^ε. The verified removal error has exponent 31/32 and gives the same second moment exponent 47/16. The new bound improves the original 761/256. The parent still needs pointwise control."
+  }
+}

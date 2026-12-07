@@ -1,0 +1,14 @@
+{
+  "id": "02-hecke-oldform-spectral-core",
+  "title": {
+    "zh": "Hecke 乘性、旧形式正交与谱迹几何边",
+    "en": "Hecke multiplicativity, oldform orthogonality, and trace-formula geometric bounds"
+  },
+  "description": {
+    "zh": "零 RH/GRH 依赖的 4 道核心题：Hecke 乘性裂分与平方恒等式、无平方因子旧形式 Gram 矩阵谱下界、全纯 Petersson 迹公式 Kloosterman 尾项包络，以及互素固定级 Kuznetsov 几何边二阶矩界。",
+    "en": "Four unconditional core tasks: Hecke multiplicative Möbius splitting and squaring, squarefree oldform Gram spectral floor, holomorphic Petersson Kloosterman tail envelope, and the coprime fixed-level Kuznetsov geometric-side second-moment envelope."
+  },
+  "feeds": [
+    "03-smooth-dispersion-and-zarith"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "blue-liouville",
+  "title": {
+    "zh": "蓝队 · Liouville 函数族",
+    "en": "Blue · The Liouville family"
+  },
+  "description": {
+    "zh": "在粗筛后分别估计普通符号和四次根虚部，也可用三次根模长单独检验。",
+    "en": "Estimate the ordinary sign and the imaginary part at i after rough sieving. The cubic-root modulus gives a separate test."
+  }
+}

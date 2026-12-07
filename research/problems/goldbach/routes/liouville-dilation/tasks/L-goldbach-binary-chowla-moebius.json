@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-binary-chowla-moebius",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      |∑ n ∈ Finset.Ioo 0 H,\n        (ArithmeticFunction.moebius n : ℝ) * (ArithmeticFunction.moebius (H - n) : ℝ)| ≤\n        C * (H : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
+  "plain_statement": {
+    "zh": "单点二元哥德巴赫–Chowla（Möbius 版）：对一切充分大偶数 H，证明 |∑_{0<n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε)",
+    "en": "Single-point binary Goldbach–Chowla (Möbius): for all large even H, |∑_{0<n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε)"
+  },
+  "brief": {
+    "zh": "待证。对固定偶数 H，无任何对 H 的平均，要求全支撑反射卷积 ∑_{1≤n<H} μ(n)μ(H−n) 达到近完整对数幂节省 H/(log H)^(1−ε)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 定理 1.1) 仅证固定移位 n+1，MRT (2015, arXiv:1503.05121) 仅对移位平均，Tao (2016, arXiv:1509.05422) 为对数平均；单点反射 H−n 此前连 o(H) 都未证明。证明可由参考文件 research/reference-proofs/GoldbachChowlaSplit.lean 经典型/例外对拆分直接归约到 L-goldbach-chowla-reflected-exceptional-pairs 与 L-goldbach-chowla-typical-moebius-cancellation（只需取 A=1 并用 n↦H−n 对合对称）。一般偶数上的主弧特征界可直接导入生产已开放的 GRH 模块 grh_show_term（New.Main），无需额外写进命题；有界根基情形（如 H=2^k）更可由 Iwaniec (1974) 定理 2 与 Siegel 定理无条件闭合。参考文献：Lichtman 定理 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ；Lü–Wang–Wu https://arxiv.org/html/2610.20242v2 ；MRT (2015) https://arxiv.org/abs/1503.05121 ；Tao (2016) https://arxiv.org/abs/1509.05422 ；OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ；Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ；Iwaniec (1974) https://doi.org/10.1007/BF01405163 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "Prove the single-point binary Goldbach–Chowla bound |∑_{1≤n<H} μ(n)μ(H−n)| ≤ C H/(log H)^(1−ε) uniformly for all sufficiently large even H with no averaging over H. Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Theorem 1.1) treats fixed shifts n+1 only, MRT (2015, arXiv:1503.05121) averages over shifts, and Tao (2016, arXiv:1509.05422) uses logarithmic averaging; even o(H) at a single reflected target H−n was open. As formalized in research/reference-proofs/GoldbachChowlaSplit.lean, this target follows directly from L-goldbach-chowla-reflected-exceptional-pairs and L-goldbach-chowla-typical-moebius-cancellation (taking A=1 and applying the involution n↦H−n). For general even H, the required GRH input on the major arcs is unconditionally available via grh_show_term (import New.Main), while bounded-radical targets such as H=2^k also close unconditionally via Iwaniec (1974) Theorem 2 and Siegel's theorem. References: Lichtman Thm. 1.1 https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1 ; Lü–Wang–Wu https://arxiv.org/html/2610.20242v2 ; MRT (2015) https://arxiv.org/abs/1503.05121 ; Tao (2016) https://arxiv.org/abs/1509.05422 ; OpenAI (2026) https://github.com/openai/math/blob/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf ; Tao–Teräväinen (2022) https://arxiv.org/abs/2109.06291 ; Iwaniec (1974) https://doi.org/10.1007/BF01405163 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2611.28392v1#S1.Thmtheorem1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-chowla-reflected-exceptional-pairs",
+    "L-goldbach-chowla-typical-moebius-cancellation"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
+  ]
+}

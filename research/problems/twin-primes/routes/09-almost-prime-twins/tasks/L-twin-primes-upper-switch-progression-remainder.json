@@ -1,0 +1,23 @@
+{
+  "id": "L-twin-primes-upper-switch-progression-remainder",
+  "statement": "by\n  classical\n  exact\n    let B (X : ℕ) := ((Finset.Icc 2 X).product (Finset.Icc 2 X)).filter (fun v =>\n      v.1.Prime ∧ v.2.Prime ∧ v.1 < v.2 ∧ X < 2*(v.1*v.2) ∧ v.1*v.2 ≤ X ∧\n      X^47 ≤ v.1^100 ∧ v.1^100 ≤ X^49)\n    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 4 ≤ X₀ ∧ ∀ X ≥ X₀,\n      (∑ d ∈ (Finset.Icc 1 X).filter (fun d => Odd d ∧ Squarefree d ∧ d^100 ≤ X^57),\n        |(((B X).filter (fun v => (v.1*v.2)%d = 2%d)).card : ℝ) -\n          (((B X).filter (fun v => Nat.Coprime (v.1*v.2) d)).card : ℝ) / Nat.totient d|) ≤\n        C*(X : ℝ)/(Real.log X)^A",
+  "plain_statement": {
+    "zh": "蓝队 · 估计近平衡素数乘积在额外筛模数上的余项",
+    "en": "Blue · Average progression errors for the upper switching band"
+  },
+  "brief": {
+    "zh": "Wu v1 的 Chen 切换上筛与第 1 轮第 3.5 节使用同一个 rq−2 筛序列。两素数卷积的 Bombieri–Vinogradov 基准可至 X^(1/2)/logᴮX；所求绝对余项和延至 X^0.57，保留上段、奇平方自由模数及真实互素主项。截断回旧区间即恢复同序列的基准。试对 r^100≥X^47 的两变量用色散控制额外模数。在线性上筛中余项可按绝对值支付，主项仍须核对局部因子和 0.284 的预算。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Wu v1 and the first split, §3.5, sieve the shifted product rq−2. The Bombieri–Vinogradov convolution range for these two primes goes to X^(1/2)/logᴮX. Extend the absolute remainder sum to X^0.57 for odd squarefree moduli, retaining the upper product band and the observed coprime mass. Restriction recovers the same-sequence baseline. Try dispersion on the extra moduli. These errors pay the upper-sieve remainder. The local product and its 0.284 main-term budget must still be evaluated. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://arxiv.org/pdf/0705.1652v1",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-twin-primes-shifted-chen-switching"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.TwinPrimes.ShiftedChenSwitching"
+  ]
+}

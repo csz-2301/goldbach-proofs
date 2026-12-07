@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-blue-five-start-radical-prefix",
+  "statement": "by\n  classical\n  exact\n    let product := fun A : Finset ℕ => ∏ p ∈ A, (1 - (1 : ℚ) / p)\n    ∀ (A : Finset ℕ) (hne : A.Nonempty),\n      5 ∈ A → (∀ p ∈ A, 5 ≤ p ∧ p.Prime) →\n      product A ≤ 1 / 2 → (1 : ℚ) / 2 < product (A.erase (A.max' hne)) →\n      (∏ p ∈ A, (p : ℚ)) ≤ (8/5 : ℚ) ^ (2 ^ A.card) - (8/5 : ℚ) ^ (2 ^ (A.card - 1))",
+  "plain_statement": {
+    "zh": "蓝队 · 从 5 起步的首个丰度阈值前缀改进根基界",
+    "en": "Blue · Improve the radical bound for the first abundancy crossing that starts at five"
+  },
+  "brief": {
+    "zh": "令 A 为递增奇素数前缀，最小值 5。要求 ∏(1−1/p) 首次降至 1/2 或以下。证明 ∏p≤F_k(8/5)，其中 F_k(t)=t^(2^k)−t^(2^(k−1))、k=|A|。先按第二个素数展开有理差，再利用后续各项必须为奇素数，改进 Stone 的尾端递推。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Let A be an increasing prefix of odd primes starting at 5. Its product of (1−1/p) first reaches 1/2 or below. Prove that ∏p≤F_k(8/5), where F_k(t)=t^(2^k)−t^(2^(k−1)) and k=|A|. Split by the second prime and use the odd-prime condition in the tail recurrence. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://math.colgate.edu/~integers/y114/y114.pdf",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

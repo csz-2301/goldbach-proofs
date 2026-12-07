@@ -1,0 +1,26 @@
+{
+  "id": "L-neg-moments-mertens-liouville-rh-closure",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "RH"
+  ],
+  "depends_on": [
+    "L-neg-moments-euler-maclaurin-zeta-disk",
+    "L-neg-moments-truncated-perron-mobius-r",
+    "L-neg-moments-zeta-single-line-moment",
+    "L-neg-moments-zeta-unweighted-good-height"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/MainTheorems.lean",
+  "statement": "RiemannHypothesis → ∃ C K x0 : ℝ, 0 < C ∧ 0 < K ∧ Real.exp 2 ≤ x0 ∧ ∀ x : ℝ, x0 ≤ x → |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.moebius n : ℝ)| ≤ K * Real.sqrt x * Real.exp (C * Real.sqrt (Real.log x) / Real.log (Real.log x)) ∧ |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (ArithmeticFunction.liouville n : ℝ)| ≤ K * Real.sqrt x * Real.exp (C * Real.sqrt (Real.log x) / Real.log (Real.log x))",
+  "plain_statement": {
+    "zh": "主目标（定理 1.3）· RH 下 Mertens 函数 M(x) 与 Liouville 和 L(x) 的 √x exp(C√log x / log log x) 界",
+    "en": "Target (Theorem 1.3) · Mertens M(x) and Liouville L(x) bound ≪ √x exp(C√log x / log log x) under RH"
+  },
+  "brief": {
+    "zh": "核心主目标定理：在 RH 下把 M(x) 与 L(x) 指数推至 √(log x)/log log x（超越 Balazard–de Roton 2010 的 √X (log X)^{5/2+ε}，并在指数中比 Bui–Florea–Heycock 2026 节省 √(log X) 因子）。思路：组合 `L-neg-moments-truncated-perron-mobius-r` (r=1)、`L-neg-moments-zeta-unweighted-good-height`、`L-neg-moments-zeta-single-line-moment` (r=1) 与低段 |t|≤exp(E) 点界，并在 Re s = 1/2 + (√X log X)⁻¹ 上闭合围道；L(x) 通过 ζ(2s)/ζ(s) 与零自由盘 `L-neg-moments-euler-maclaurin-zeta-disk` 同法得到（也可由平方卷积从 M(x) 迁移）。本陈述显式保留 RH / Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌下游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Flagship target (Theorem 1.3): proves M(x), L(x) ≪ √x exp(C√log x / log log x) under RH, improving Balazard–de Roton (2010) and saving √(log log x) / √(log X) in the exponent over Bui–Florea–Heycock (2026, Theorem 1.4). Attack: combine `L-neg-moments-truncated-perron-mobius-r`, `L-neg-moments-zeta-unweighted-good-height`, `L-neg-moments-zeta-single-line-moment`, and low-height pointwise bounds on Re s = 1/2 + (√X log X)⁻¹, transferring to L(x) via ζ(2s)/ζ(s) or square convolution. The frozen statement keeps RH / Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

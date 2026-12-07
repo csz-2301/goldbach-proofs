@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "4f7694897395da0c0aa889d5c77f978c5665429d",
+  "request_id": "substation-2-joshi-abc-blue-two-term-radical-root-bound",
+  "parent": {
+    "id": "L-joshi-abc-blue-two-term-radical-root-bound",
+    "statement_sha256": "57c6a39191c9189182dba80be810e2352e1c23e97137c5866e3b59dadce05ad8"
+  },
+  "motivation": {
+    "zh": "蓝队 · 用较小一侧的根基控制两项高度余项",
+    "en": "Blue · Bound the two-term height error by the smaller radical"
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-blue-unbalanced-radical-height",
+      "statement": "by\n  classical\n  exact\n    let h := fun (a b : ℕ) => Real.log ((a+b : ℕ) : ℝ)\n    let rho := fun (a b : ℕ) => Real.log (((b*(a+b)).primeFactors.prod id : ℕ) : ℝ)\n    let oneRad := fun n : ℕ => Real.log ((n.primeFactors.prod id : ℕ) : ℝ)\n    let logstar := fun x : ℝ => max 1 (Real.log x)\n    ∃ C : ℝ, 0 < C ∧ ∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b →\n      (h a b - Real.log (a : ℝ)) / logstar (h a b) ≤\n        Real.exp (C * (Real.sqrt (rho a b * logstar (rho a b)) +\n          (min (oneRad b) (oneRad (a+b)))^(2/3 : ℝ)))",
+      "plain_statement": {
+        "zh": "蓝队 · 用较小一侧的根基控制两项高度余项",
+        "en": "Blue · Bound the two-term height error by the smaller radical"
+      },
+      "brief": {
+        "zh": "Pasten–Sepúlveda-Manzo v1 定理 2.2 在同样的互素三元组及左端上给指数 O(ρ log*₃(rad(bc))/log*₂(rad(bc)))。令 c=a+b，u=min(log rad b,log rad c)；待证指数 O(√(ρ log*ρ)+u^(2/3)) 全局为 O(ρ^(2/3))，调大有界区常数可恢复 2.2。对 u≤(ρ log*ρ)^(3/4)，已达到父题的平方根指数。尝试在两侧分别对素因子数和最大素因子优化线性对数形式；尚缺平衡两侧的小根基损失。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Pasten–Sepúlveda-Manzo v1, Theorem 2.2 uses these same triples and left side with exponent O(ρ log*₃(rad(bc))/log*₂(rad(bc))). Set c=a+b and u=min(log rad b,log rad c). The proposed exponent is O(sqrt(ρ log*ρ)+u^(2/3)), hence O(ρ^(2/3)) globally and implies Theorem 2.2 after adjusting bounded constants. It gives the parent’s square-root exponent for u≤(ρ log*ρ)^(3/4). Group prime logarithms by side and optimize the linear forms separately. The balanced-radical range retains a loss. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/pdf/2406.05083v1#page=3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-joshi-abc-radical-support"
+      ],
+      "route": "07-global-heights"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-joshi-abc-blue-unbalanced-radical-height"
+      ],
+      "output": "L-joshi-abc-blue-two-term-radical-root-bound",
+      "explanation": {
+        "zh": "Pasten–Sepúlveda-Manzo v1 定理 2.2 在同样的互素三元组及左端上给指数 O(ρ log*₃(rad(bc))/log*₂(rad(bc)))。令 c=a+b，u=min(log rad b,log rad c)；待证指数 O(√(ρ log*ρ)+u^(2/3)) 全局为 O(ρ^(2/3))，调大有界区常数可恢复 2.2。对 u≤(ρ log*ρ)^(3/4)，已达到父题的平方根指数。尝试在两侧分别对素因子数和最大素因子优化线性对数形式；尚缺平衡两侧的小根基损失。",
+        "en": "Pasten–Sepúlveda-Manzo v1, Theorem 2.2 uses these same triples and left side with exponent O(ρ log*₃(rad(bc))/log*₂(rad(bc))). Set c=a+b and u=min(log rad b,log rad c). The proposed exponent is O(sqrt(ρ log*ρ)+u^(2/3)), hence O(ρ^(2/3)) globally and implies Theorem 2.2 after adjusting bounded constants. It gives the parent’s square-root exponent for u≤(ρ log*ρ)^(3/4). Group prime logarithms by side and optimize the linear forms separately. The balanced-radical range retains a loss."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 用较小一侧的根基控制两项高度余项",
+    "en": "Blue · Bound the two-term height error by the smaller radical"
+  }
+}

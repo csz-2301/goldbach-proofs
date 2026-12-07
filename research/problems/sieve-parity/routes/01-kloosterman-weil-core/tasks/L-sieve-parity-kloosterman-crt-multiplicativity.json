@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-kloosterman-crt-multiplicativity",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+  "statement": "∀ (c₁ c₂ m n : ℕ), 1 ≤ c₁ → 1 ≤ c₂ → Nat.Coprime c₁ c₂ → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∃ inv₁ inv₂ : ℕ, (c₂ * inv₁) % c₁ = 1 % c₁ ∧ (c₁ * inv₂) % c₂ = 1 % c₂ ∧ kl m n (c₁ * c₂) = kl (m * inv₁) (n * inv₁) c₁ * kl (m * inv₂) (n * inv₂) c₂",
+  "plain_statement": {
+    "zh": "Kloosterman 和在互素模数上的扭转 CRT 乘性分解",
+    "en": "Twisted Chinese Remainder Theorem multiplicativity of Kloosterman sums"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（消解上游 `AutomorphicInterfaces.KloostermanCRTInput`）。思路：利用环同构 `ZMod.chineseRemainder` 诱导的单位群双射 `(ZMod (c₁ c₂))ˣ ≃ (ZMod c₁)ˣ × (ZMod c₂)ˣ`，取满足 `c₂ inv₁ ≡ 1 (mod c₁)`、`c₁ inv₂ ≡ 1 (mod c₂)` 的逆元，将相位 `(m x + n x⁻¹)/(c₁ c₂)` 按部分分式裂解为模 `c₁` 与模 `c₂` 之和。为下游一般模 Weil 界 `L-sieve-parity-kloosterman-general-weil-bound` 提供精确归约。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma discharging `AutomorphicInterfaces.KloostermanCRTInput`. Attack: use the unit-group equivalence `(ZMod (c₁ c₂))ˣ ≃ (ZMod c₁)ˣ × (ZMod c₂)ˣ` induced by `ZMod.chineseRemainder` with modular inverses `c₂ inv₁ ≡ 1 (mod c₁)` and `c₁ inv₂ ≡ 1 (mod c₂)` to split the phase `(m x + n x⁻¹)/(c₁ c₂)` into mod-`c₁` and mod-`c₂` factors. Feeds `L-sieve-parity-kloosterman-general-weil-bound`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

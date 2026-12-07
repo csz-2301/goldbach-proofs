@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "legendre",
+  "base_revision": "4f7694897395da0c0aa889d5c77f978c5665429d",
+  "request_id": "substation-2-legendre-rough-two-almost-primes",
+  "parent": {
+    "id": "L-legendre-rough-two-almost-primes",
+    "statement_sha256": "364eac52f741a6f359504f2d3978deb9b5918d08302468f2e4f9fa9a3570f506"
+  },
+  "motivation": {
+    "zh": "蓝队 · 每个平方窗内找一个两因子以内的粗数",
+    "en": "Blue · Find one rough almost prime in every square window"
+  },
+  "tasks": [
+    {
+      "id": "L-legendre-rough-pair-one-witness",
+      "statement": "by\n  classical\n  exact ∀ n : ℕ, 1 ≤ n → ∃ m ∈ Finset.Ioc (n^2) (n^2+2*n),\n    n ≤ m.minFac^4 ∧ m.primeFactorsList.length ≤ 2",
+      "plain_statement": {
+        "zh": "蓝队 · 每个平方窗内找一个两因子以内的粗数",
+        "en": "Blue · Find one rough almost prime in every square window"
+      },
+      "brief": {
+        "zh": "Campbell v2 定理 1.1 对每个 n 给 Ω≤3，引理 2.1 在 n²≤10³¹ 给 Ω≤2。新题将后一个见证扩到每窗，并要求最小素因子至少为 n 的四次根。忘去粗度即恢复上述两项。Chen 的充分大窗口结论没有补齐显式门槛以下的粗度。可将 Campbell 的 Richert 权下界与小窗的可复核区间证书接合。向粗筛父题先交付逐窗非空，再取代单个见证为 c n/log n 个。若窗无素数，则见证必为两个粗素数的乘积。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Campbell v2, Theorem 1.1 gives Ω≤3 in every window. Lemma 2.1 gives Ω≤2 through n²≤10³¹. The target extends the latter to every window and requires least prime factor at least n^(1/4). Forget roughness to recover both conclusions. Chen’s eventual theorem leaves the explicit transition for rough witnesses open. Match Richert weights to certified small intervals. This gives nonemptiness for the rough-count parent. A lower bound of c n/log n still needs multiplicity. In an empty prime window the witness must be a product of two rough primes. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/pdf/2603.10356v2#page=2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-sieve"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-rough-pair-one-witness"
+      ],
+      "output": "L-legendre-rough-two-almost-primes",
+      "explanation": {
+        "zh": "Campbell v2 定理 1.1 对每个 n 给 Ω≤3，引理 2.1 在 n²≤10³¹ 给 Ω≤2。新题将后一个见证扩到每窗，并要求最小素因子至少为 n 的四次根。忘去粗度即恢复上述两项。Chen 的充分大窗口结论没有补齐显式门槛以下的粗度。可将 Campbell 的 Richert 权下界与小窗的可复核区间证书接合。向粗筛父题先交付逐窗非空，再取代单个见证为 c n/log n 个。若窗无素数，则见证必为两个粗素数的乘积。",
+        "en": "Campbell v2, Theorem 1.1 gives Ω≤3 in every window. Lemma 2.1 gives Ω≤2 through n²≤10³¹. The target extends the latter to every window and requires least prime factor at least n^(1/4). Forget roughness to recover both conclusions. Chen’s eventual theorem leaves the explicit transition for rough witnesses open. Match Richert weights to certified small intervals. This gives nonemptiness for the rough-count parent. A lower bound of c n/log n still needs multiplicity. In an empty prime window the witness must be a product of two rough primes."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 每个平方窗内找一个两因子以内的粗数",
+    "en": "Blue · Find one rough almost prime in every square window"
+  }
+}

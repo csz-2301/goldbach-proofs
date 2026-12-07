@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0d3f6a774e6f9bf9b4b674a9543e6d80a62d4d6d",
+  "request_id": "goldbach-task-split-6-red-team-a-hecke-progression-moments",
+  "parent": {
+    "id": "L-goldbach-red-team-a-hecke-moment-shadow",
+    "statement_sha256": "614e7425e21dbfeea0eccc146b19d921bcd8083045209beefedfbcd243de8e4f"
+  },
+  "motivation": {
+    "zh": "新路线 · Theta 反射 · TH-8004 · 红队 A · 在同一无配对权上保留每个进程窗的增长阶 Hecke 矩",
+    "en": "Theta reflection · TH-8004 · Red A · Preserve growing Hecke moments in every progression window on one pair-free weight"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-hecke-progression-moments",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p%q=r)\n    let x := fun p : ℕ => (tau p:ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          ∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let A := E ∩ prog l u q r\n            let err := |2*((U ∩ prog l u q r).card:ℝ)-(A.card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ) ∧\n                  ∀ j : ℕ, j ≤ 2*⌊(Real.log n)^(1/8:ℝ)⌋₊ →\n                    |∑ p ∈ A, (2*(if p ∈ U then (1:ℝ) else 0)-1)*Real.log p*(x p)^j|\n                      ≤ C*(n:ℝ)^(1/4:ℝ)*(Real.log n)^(7/8:ℝ))",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8004 · 红队 A · 在同一无配对权上保留每个进程窗的增长阶 Hecke 矩",
+        "en": "Theta reflection · TH-8004 · Red A · Preserve growing Hecke moments in every progression window on one pair-free weight"
+      },
+      "brief": {
+        "zh": "待证。在保留一般集合几何红 A 的全部结论后，对素数子集再同时控制每个进程窗中带 log p 权的归一化 Δ 系数幂矩，次数至 2⌊(log N)^(1/8)⌋。误差为 C N^(1/4)log^(7/8)N。可把有界幂矩按 Hecke 系数阈值积分。难点是在原配对染色上同时控制进程与系数阈值的交。取中央素数和模 30 可给 Hecke 红 A 的近似见证，仍需保证后续正权修正可行，才能得到精确矩。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep every conclusion of the verified geometry Red A result. On prime subsets, also match the log-weighted moments of the normalized Delta coefficients in every progression window up to degree 2 floor((log N)^(1/8)). The absolute error is C N^(1/4)log^(7/8)N. Use threshold sets for the normalized coefficients in the paired coloring. The central window and modulus 30 give an approximate witness for the Hecke parent. An exact witness also needs a feasible nonnegative correction. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e06d8c0c836700282de992d9e02bc9a7bd2a370a/lean/Conjectures/Goldbach/RedTeamAGeometryProgressionShadow.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-hecke-progression-moments"
+      ],
+      "output": "L-goldbach-red-team-a-hecke-moment-shadow",
+      "explanation": {
+        "zh": "待证。在保留一般集合几何红 A 的全部结论后，对素数子集再同时控制每个进程窗中带 log p 权的归一化 Δ 系数幂矩，次数至 2⌊(log N)^(1/8)⌋。误差为 C N^(1/4)log^(7/8)N。可把有界幂矩按 Hecke 系数阈值积分。难点是在原配对染色上同时控制进程与系数阈值的交。取中央素数和模 30 可给 Hecke 红 A 的近似见证，仍需保证后续正权修正可行，才能得到精确矩。",
+        "en": "Keep every conclusion of the verified geometry Red A result. On prime subsets, also match the log-weighted moments of the normalized Delta coefficients in every progression window up to degree 2 floor((log N)^(1/8)). The absolute error is C N^(1/4)log^(7/8)N. Use threshold sets for the normalized coefficients in the paired coloring. The central window and modulus 30 give an approximate witness for the Hecke parent. An exact witness also needs a feasible nonnegative correction."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "新路线 · Theta 反射 · TH-8004 · 红队 A · 在同一无配对权上保留每个进程窗的增长阶 Hecke 矩",
+    "en": "Theta reflection · TH-8004 · Red A · Preserve growing Hecke moments in every progression window on one pair-free weight"
+  }
+}

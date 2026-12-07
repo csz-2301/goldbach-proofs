@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-rough-fifth-early-switch",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-triples",
+    "statement_sha256": "5d0003ab1be1d3345a0810a69f3645b4e85b42226bf36e85d06a495577db3c46"
+  },
+  "motivation": {
+    "zh": "蓝队 · 控制中央五次根粗筛早段三因子切换的单侧余项",
+    "en": "Blue · Bound the upper error in an early triple-factor switch for the central rough sieve"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-rough-fifth-early-switch",
+      "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p : ℝ)-1)^2 else 1\n    let D := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.Icc 2 N).filter Nat.Prime\n      let B := (P.product (P.product P)).filter (fun i =>\n        let u := i.1\n        let v := i.2.1\n        let w := i.2.2\n        let a := u*v\n        u < v ∧ v < w ∧ N < u^5 ∧ u^4 ≤ N ∧\n          N^5 < a^12 ∧ a^2 ≤ N ∧ a.Coprime N ∧ N < 3*a*w ∧ 3*a*w < 2*N)\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ i ∈ B,\n        let a := i.1*i.2.1\n        let p := N-a*i.2.2\n        (if p.Prime then (1 : ℝ) else 0) - 2*C₂*D (a*N)/Real.log p)\n          ≤ ε*(C.card : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 控制中央五次根粗筛早段三因子切换的单侧余项",
+        "en": "Blue · Bound the upper error in an early triple-factor switch for the central rough sieve"
+      },
+      "brief": {
+        "zh": "待证。保留 u<v<w 全为素数，N^(1/5)<u≤N^(1/4)，N^(5/12)<a=uv≤N^(1/2)，(a,N)=1，N/3<aw<2N/3。对真实 p=N−aw 的素性指示减去 2C₂D(aN)/log(N−aw)，要求总和至多 εM，M 是同一中央五次根候选集的基数。沿 a=uv 做切换，合并各 a 的有符号误差。 在同一切换盒中，把 w 和 N−aw 当两条线性素数条件作 Selberg 上界，只给带筛乘常数的局部主项。新题把该盒的系数压到 1 并保留一致 εM 余量。已证候选质量给出误差尺度，平方误差处理重复因子。还须评价这里的主项并支付其余盒，才能与全窗 3M/10 比较。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use distinct primes u<v<w in the specified early factor box. Keep (uv,N)=1 and the central product window. Subtract the local density 2C₂D(uvN)/log(N−uvw) from the prime indicator for N−uvw. Bound the sum from above by εM, where M is the central rough candidate count. Switch at a=uv and sum the signed errors. The upper bound sieve for the two linear forms gives a multiple of the local density. This task seeks coefficient one with a uniform εM allowance. Use the verified candidate mass for the error scale and the square estimate for repeated factors. Evaluate this main term and bound the other boxes to test the full 3M/10 budget. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2207.09452v6#S5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-mass",
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-rough-fifth-early-switch"
+      ],
+      "output": "L-goldbach-rough-fifth-triples",
+      "explanation": {
+        "zh": "在同一切换盒中，把 w 和 N−aw 当两条线性素数条件作 Selberg 上界，只给带筛乘常数的局部主项。新题把该盒的系数压到 1 并保留一致 εM 余量。已证候选质量给出误差尺度，平方误差处理重复因子。还须评价这里的主项并支付其余盒，才能与全窗 3M/10 比较。",
+        "en": "The upper bound sieve for the two linear forms gives a multiple of the local density. This task seeks coefficient one with a uniform εM allowance. Use the verified candidate mass for the error scale and the square estimate for repeated factors. Evaluate this main term and bound the other boxes to test the full 3M/10 budget."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在同一切换盒中，把 w 和 N−aw 当两条线性素数条件作 Selberg 上界，只给带筛乘常数的局部主项。新题把该盒的系数压到 1 并保留一致 εM 余量。已证候选质量给出误差尺度，平方误差处理重复因子。还须评价这里的主项并支付其余盒，才能与全窗 3M/10 比较。",
+    "en": "The upper bound sieve for the two linear forms gives a multiple of the local density. This task seeks coefficient one with a uniform εM allowance. Use the verified candidate mass for the error scale and the square estimate for repeated factors. Evaluate this main term and bound the other boxes to test the full 3M/10 budget."
+  }
+}

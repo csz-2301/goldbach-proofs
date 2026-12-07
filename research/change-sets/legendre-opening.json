@@ -1,0 +1,610 @@
+{
+  "version": 1,
+  "problem": "legendre",
+  "base_revision": "18f930cfda90dcacdc50ebc91eb0fcdc4f67bb29",
+  "request_id": "legendre-conjecture-opening",
+  "parent": {
+    "id": "L-legendre-endpoint",
+    "statement_sha256": "76b2843a3d2dee37b95c681fc23b106d9f2a568a3fb6158d03da83f367e6c5af"
+  },
+  "motivation": {
+    "zh": "在平方窗的 2n 刻度拆出可独立攻关的逐窗估计。分别研究指定方法的零窗模型和真实反例的共同约束。",
+    "en": "Split the pointwise square-window problem at length 2n. Study zero-window models of specified methods and constraints on genuine counterexamples."
+  },
+  "tasks": [
+    {
+      "id": "L-legendre-rh-central-zero-band",
+      "statement": "by\n  classical\n  exact\n    let Z (n : ℕ) (lo hi : ℝ) : ℝ :=\n      (∑ᶠ ρ : ℂ,\n        if riemannZeta ρ = 0 ∧ ρ.re = 1 / 2 ∧ lo < |ρ.im| ∧ |ρ.im| ≤ hi then\n          let u := Real.log ((n : ℝ) ^ 2)\n          let h := Real.log (1 + 1 / (n : ℝ))\n          ((analyticOrderAt riemannZeta ρ).toNat : ℂ) *\n            Complex.exp (ρ * (u : ℂ)) * ((Complex.exp (ρ * (h : ℂ)) - 1) / ρ) ^ 2\n        else 0).re\n    RiemannHypothesis → ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, Z n ((n : ℝ) / (Real.log n) ^ 2) (n : ℝ) ≤ 1 / 2",
+      "plain_statement": {
+        "zh": "控制高度 n 以下关键零点段的有符号和",
+        "en": "Bound the signed central band of zeta zeros"
+      },
+      "brief": {
+        "zh": "假设 RH。按解析重数求实部，上界取 1 / 2。在 n/log²n<|γ|≤n 保留 e^(2iγ log n) 后分段，寻找同窗的一侧估计。 与另一段合计至多 3/4。低端、高端及真素数幂合计 o(1)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Assume RH. Count analytic multiplicities and bound the real part by 1 / 2. Retain the phase e^(2iγ log n) on n/log²n<|γ|≤n. Seek a signed bound on subranges. The other band takes the total to at most 3/4. The omitted tails and proper prime powers contribute o(1). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/PrimeDistribution/SmoothedZeroSums.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "RH"
+      ],
+      "depends_on": [],
+      "route": "blue-explicit-formula"
+    },
+    {
+      "id": "L-legendre-rh-upper-zero-band",
+      "statement": "by\n  classical\n  exact\n    let Z (n : ℕ) (lo hi : ℝ) : ℝ :=\n      (∑ᶠ ρ : ℂ,\n        if riemannZeta ρ = 0 ∧ ρ.re = 1 / 2 ∧ lo < |ρ.im| ∧ |ρ.im| ≤ hi then\n          let u := Real.log ((n : ℝ) ^ 2)\n          let h := Real.log (1 + 1 / (n : ℝ))\n          ((analyticOrderAt riemannZeta ρ).toNat : ℂ) *\n            Complex.exp (ρ * (u : ℂ)) * ((Complex.exp (ρ * (h : ℂ)) - 1) / ρ) ^ 2\n        else 0).re\n    RiemannHypothesis → ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, Z n (n : ℝ) ((n : ℝ) * (Real.log n) ^ 2) ≤ 1 / 4",
+      "plain_statement": {
+        "zh": "控制高度 n 以上关键零点段的有符号和",
+        "en": "Bound the signed upper band of zeta zeros"
+      },
+      "brief": {
+        "zh": "假设 RH。按解析重数求实部，上界取 1 / 4。在 n<|γ|≤n log²n 用二阶差分核和分部求和。找能抵消中间相位的 dyadic 估计。 与另一段合计至多 3/4。低端、高端及真素数幂合计 o(1)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Assume RH. Count analytic multiplicities and bound the real part by 1 / 4. Use the second-difference kernel and partial summation on n<|γ|≤n log²n. Seek cancellation on dyadic pieces. The other band takes the total to at most 3/4. The omitted tails and proper prime powers contribute o(1). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/PrimeDistribution/SmoothedZeroSums.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "RH"
+      ],
+      "depends_on": [],
+      "route": "blue-explicit-formula"
+    },
+    {
+      "id": "L-legendre-quadratic-split-mass",
+      "statement": "by\n  classical\n  exact\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (n : ℝ) / 2 ≤\n        ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), if m.Prime ∧ (m % 5 = 1 ∨ m % 5 = 4) then Real.log m else 0",
+      "plain_statement": {
+        "zh": "在实二次域 Q(√5) 的分裂类取得逐窗质量下界",
+        "en": "Give a square-window mass lower bound for split primes of Q(√5)"
+      },
+      "brief": {
+        "zh": "目标是在平方窗中给模 5 的 1、4 类合计至少 n/2 的对数质量。使用 ζ(s)L(s,χ₅) 的联合显式公式，或 ERH 的素理想版本。惰性素理想范数为平方，已从开窗消失。GRH 写作 Lean 的显式前提。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Seek log mass at least n/2 from the classes 1 and 4 modulo 5 in each square window. Use a joint explicit formula for ζ(s)L(s,χ₅) or the prime-ideal version under ERH. Inert prime ideal norms are squares, which lie outside the open window. The Lean statement assumes Dirichlet GRH. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/PrimeDistribution/ArithmeticProgressions.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH"
+      ],
+      "depends_on": [],
+      "route": "blue-explicit-formula"
+    },
+    {
+      "id": "L-legendre-circle-central-gain",
+      "statement": "by\n  classical\n  exact\n    let w : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    let F (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Icc 1 (2 * n ^ 2),\n        (w m : ℂ) * Complex.exp (((2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let D (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n),\n        Complex.exp (((-2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let f (n : ℕ) (t : ℝ) : ℝ := (F n t * D n t).re\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, (3 / 2 : ℝ) * n ≤ ∫ t in -(1 / (n : ℝ))..(1 / (n : ℝ)), f n t",
+      "plain_statement": {
+        "zh": "中央弧的带相位质量至少为 3n/2",
+        "en": "Prove a signed central-arc gain of at least 3n/2"
+      },
+      "brief": {
+        "zh": "素数对数和截到 2n²，乘以窗口的 Fourier 核。中央弧取 |t|≤1/n。先对平滑的 Fejér 型权试算主项，再估计换回矩形窗核的损失。 两题相加给每个充分大的窗至少 n/2 的对数质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Multiply the prime log sum through 2n² by the Fourier kernel of the square window. Use |t|≤1/n as the central arc. Compute a smoothed main term first. Control the passage back to the rectangular window kernel. The two bounds give log mass at least n/2 in each sufficiently large window. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1312.7748",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-circle"
+    },
+    {
+      "id": "L-legendre-circle-peripheral-loss",
+      "statement": "by\n  classical\n  exact\n    let w : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    let F (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Icc 1 (2 * n ^ 2),\n        (w m : ℂ) * Complex.exp (((2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let D (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n),\n        Complex.exp (((-2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let f (n : ℕ) (t : ℝ) : ℝ := (F n t * D n t).re\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, -(n : ℝ) ≤ (∫ t in (-1/2 : ℝ)..(-(1 / (n : ℝ))), f n t) + (∫ t in (1 / (n : ℝ))..(1/2 : ℝ), f n t)",
+      "plain_statement": {
+        "zh": "限制中央弧外的净负贡献为至多 n",
+        "en": "Limit the signed loss outside the central arc to n"
+      },
+      "brief": {
+        "zh": "素数对数和截到 2n²，乘以窗口的 Fourier 核。中央弧取 |t|≤1/n。按到小分母有理数的距离分层，对负相位项试用 Vaughan 恒等式与双线性估计。 两题相加给每个充分大的窗至少 n/2 的对数质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Multiply the prime log sum through 2n² by the Fourier kernel of the square window. Use |t|≤1/n as the central arc. Group by distance to rationals of small denominator. Use Vaughan’s identity and bilinear estimates on the negative contribution. The two bounds give log mass at least n/2 in each sufficiently large window. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1312.7748",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-circle"
+    },
+    {
+      "id": "L-legendre-richert-weight-floor",
+      "statement": "by\n  classical\n  exact\n    let W (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ m ∈ (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => n ≤ m.minFac ^ 4),\n        (1 - ∑ q ∈ (Nat.primeFactors m).filter (fun (q : ℕ) => (q : ℝ) < y),\n          (Nat.factorization m q : ℝ) * (1 - Real.log q / Real.log y))\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, (4 / 3 : ℝ) * n / Real.log n ≤ W n",
+      "plain_statement": {
+        "zh": "把固定 Richert 权的逐窗和推到 4n/(3 log n)",
+        "en": "Give a 4n/(3 log n) floor for one fixed Richert sum"
+      },
+      "brief": {
+        "zh": "筛限 n^(1/4)，标记上限 √(n²+2n)，按重数计。对一次标记项用线性上筛，再对主项用下筛，需要共享余项或一次 Buchstab 切换。Campbell 能用 Richert 权确保 Ω≤3。这里的同一权必须超过两段半素数的 5n/(4 log n) 预算。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use cutoff n^(1/4) and mark prime factors below √(n²+2n) with multiplicity. Try the upper sieve on marked terms and the lower sieve on the main term, with shared remainders or one Buchstab switch. Campbell ensures Ω≤3 with Richert weights. This sum must exceed the joint 5n/(4 log n) semiprime budget. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-sieve"
+    },
+    {
+      "id": "L-legendre-richert-small-factor-cap",
+      "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ q ^ 2 ≤ n),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ (3 / 8 : ℝ) * n / Real.log n",
+      "plain_statement": {
+        "zh": "扣除较小因子不超过 √n 的半素数正权",
+        "en": "Cap positive semiprime weight from smaller factors at most √n"
+      },
+      "brief": {
+        "zh": "每个半素数 qr 在平方窗中满足 q≤n<r。以 log q/log √(n²+2n) 加权，目标上界为 (3 / 8)n/log n。在较长的商区间合并对 q 的素数分布误差。与另一段及 Richert 下界合并，净余量为 n/(12 log n)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Each semiprime qr in the window has q≤n<r. Weight it by log q/log √(n²+2n). The cap is (3 / 8)n/log n. Sum prime-distribution errors over q in the longer quotient intervals. Use both caps with the Richert floor to leave n/(12 log n). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-sieve"
+    },
+    {
+      "id": "L-legendre-richert-large-factor-cap",
+      "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ n < q ^ 2),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ (7 / 8 : ℝ) * n / Real.log n",
+      "plain_statement": {
+        "zh": "扣除较小因子超过 √n 的半素数正权",
+        "en": "Cap positive semiprime weight from smaller factors above √n"
+      },
+      "brief": {
+        "zh": "每个半素数 qr 在平方窗中满足 q≤n<r。以 log q/log √(n²+2n) 加权，目标上界为 (7 / 8)n/log n。靠近 q≈n 时商窗口只有常数长度。试把双素数计数换到曲线 qr≈n² 的近邻，避免逐个 q 要求有商素数。与另一段及 Richert 下界合并，净余量为 n/(12 log n)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Each semiprime qr in the window has q≤n<r. Weight it by log q/log √(n²+2n). The cap is (7 / 8)n/log n. Near q≈n the quotient interval has bounded length. Count prime pairs near the curve qr≈n² instead of estimating each q separately. Use both caps with the Richert floor to leave n/(12 log n). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-sieve"
+    },
+    {
+      "id": "L-legendre-rough-two-almost-primes",
+      "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 10 ^ 15 ≤ n →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 2)).card : ℝ)",
+      "plain_statement": {
+        "zh": "从 10¹⁵ 起逐窗给定量粗筛二几乎素数",
+        "en": "Give a quantitative supply of rough two-almost-primes from 10¹⁵ onwards"
+      },
+      "brief": {
+        "zh": "保留最小素因子≥n^(1/4)。Chen 已证充分大窗口有 Ω≤2。使阈值降到 10¹⁵ 可接 Campbell 引理 2.1，得到每一窗都有 Ω≤2。大窗还要求 n/log n 级计数。用显式 Buchstab 切换并跟踪两小因子标记项。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep least prime factor at least n^(1/4). Chen gives Ω≤2 for sufficiently large windows. A cutoff of 10¹⁵ joins Campbell’s Lemma 2.1 to give Ω≤2 for every window. Large windows must also have counts of order n/log n. Try explicit Buchstab switching and track two marked small factors. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-sieve"
+    },
+    {
+      "id": "L-legendre-liouville-rough2-sign-gap",
+      "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 2)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∑ m ∈ U n, (-1 : ℝ) ^ m.primeFactorsList.length) ≤ (7 / 8 : ℝ) * (U n).card",
+      "plain_statement": {
+        "zh": "用普通 Liouville 给粗二几乎素数的符号留出余量",
+        "en": "Leave a margin in the ordinary Liouville sum on rough two-almost-primes"
+      },
+      "brief": {
+        "zh": "允许空集合。要求非空窗的符号和至多为 7M/8。尝试在一次 Buchstab 切换后估计带 λ 的净差。与粗二几乎素数的定量供给合并，有 2A₁=M−F(−1)≥M/8。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Allow the filtered set to be empty. Bound its Liouville sum by 7M/8. Try estimating the signed difference after a Buchstab switch. The supply bound for rough two-almost-primes then gives 2A₁=M−F(−1)≥M/8. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1501.04585",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-liouville"
+    },
+    {
+      "id": "L-legendre-liouville-rough4-parity",
+      "statement": "by\n  classical\n  exact\n    let R (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => (n + 1) ^ 2 ≤ m.minFac ^ 5)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∑ m ∈ R n, (-1 : ℝ) ^ m.primeFactorsList.length) ≤ ((R n).card : ℝ) / 3",
+      "plain_statement": {
+        "zh": "四粗筛上的 Liouville 符号和上界",
+        "en": "Bound the ordinary Liouville sum after rough sieving"
+      },
+      "brief": {
+        "zh": "筛限为 (n+1)^(2/5)，故 Ω≤4。用 λ₋₁ 的短和估计和对大除数的切换，目标只控制正向偏差。 联用两题给 4A₁≥M/6。线性筛在 s=9/4 给 M≳n/log n，须用同窗质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "The cutoff (n+1)^(2/5) ensures Ω≤4. Use short sums of λ₋₁ and switch large divisors. Bound the upward deviation. Together the two estimates give 4A₁≥M/6. Use the same window mass, which the linear sieve at s=9/4 bounds below by a multiple of n/log n. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1501.04585",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-liouville"
+    },
+    {
+      "id": "L-legendre-liouville-rough4-imaginary",
+      "statement": "by\n  classical\n  exact\n    let R (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => (n + 1) ^ 2 ≤ m.minFac ^ 5)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      -((R n).card : ℝ) / 4 ≤ ((∑ m ∈ R n, Complex.I ^ m.primeFactorsList.length).im)",
+      "plain_statement": {
+        "zh": "四粗筛上 λᵢ 虚部的一侧下界",
+        "en": "Bound the imaginary part at i from below after rough sieving"
+      },
+      "brief": {
+        "zh": "筛限为 (n+1)^(2/5)，故 Ω≤4。只需控制虚部的负向偏差。将 Ω=3 的负量写成按最小素因子切换的三因子短和。 联用两题给 4A₁≥M/6。线性筛在 s=9/4 给 M≳n/log n，须用同窗质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "The cutoff (n+1)^(2/5) ensures Ω≤4. Bound the downward deviation of the imaginary part. Switch on the least prime factor in the negative contribution from Ω=3. Together the two estimates give 4A₁≥M/6. Use the same window mass, which the linear sieve at s=9/4 bounds below by a multiple of n/log n. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1501.04585",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-liouville"
+    },
+    {
+      "id": "L-legendre-liouville-rough3-cubic",
+      "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m =>\n      n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 3)\n    let omega := Complex.exp (((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      ‖∑ m ∈ U n, omega ^ m.primeFactorsList.length‖ < ((U n).card : ℝ) / 2",
+      "plain_statement": {
+        "zh": "粗筛三几乎素数上的三次单位根模长严格低于半质量",
+        "en": "Bring the cubic-root modulus below half the rough three-almost-prime mass"
+      },
+      "brief": {
+        "zh": "先筛去小于 n^(1/4) 的素因子，再取 Ω≤3。用 Kuhn 权提供正质量，按最小素因子拆短和。对 ω 的模长取严格界即可，即使余量趋零。空窗使投影恰好到达 −M/2。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep least prime factor at least n^(1/4) and Ω≤3. Use Kuhn weights for positive mass and split short sums by least prime factor. A strict modulus bound suffices even if its margin tends to zero. A prime-free window forces the projection to equal −M/2. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1501.04585",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-liouville"
+    },
+    {
+      "id": "L-legendre-theta-three-cutoff-deficit",
+      "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    let R (q d : ℕ) (x : ℝ) : ℝ :=\n      (∑ m ∈ Finset.Icc 1 ⌊x⌋₊, beta q d m * H x m) - Real.log x / (Nat.totient q : ℝ)\n    let delta (G : ℝ → ℝ) (n : ℕ) : ℝ :=\n      (n : ℝ) * G ((n : ℝ) ^ 2) - (2 * (n : ℝ) + 1) * G ((n : ℝ) * (n + 1 : ℕ)) +\n        ((n : ℝ) + 1) * G (((n : ℝ) + 1) ^ 2)\n    ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      -delta (R 18480 9239) n ≤ (1 - δ) * Real.log (1 + 1 / (n : ℝ)) / (Nat.totient 18480 : ℝ)",
+      "plain_statement": {
+        "zh": "自守余项在三个相邻截点联合留下固定正余量",
+        "en": "Leave a fixed positive margin in the automorphic remainder at three nearby cutoffs"
+      },
+      "brief": {
+        "zh": "固定上游允许的 q=18480、d=9239。让两个提升数据组使用共同阶 Y=(n(n+1))²，匹配权 b、c、a 的重数 n、−(2n+1)、n+1。在相同级和测度下检验 Rallis 配对及 seesaw 的局部匹配。需要同格的有符号估计，误差除以共同正归一化后须小于主项 h/φ(q)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix the upstream pair q=18480 and d=9239. Use common order Y=(n(n+1))² and match the three weights b, c, a with multiplicities n, −(2n+1), n+1. Check Rallis pairings and seesaw local terms at common level and measure. The signed same-lattice error divided by the common positive normalization must stay below h/φ(q). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lsernau/grh-lean/grh_show_term/src/New/Reduction/OneSidedBound.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "blue-theta"
+    },
+    {
+      "id": "L-legendre-red-a-exact-divisor-model",
+      "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m =>\n      n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 3)\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      ∃ w : ℕ → ℝ,\n        (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n        (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), m.Prime → w m = 0) ∧\n        (∀ d : ℕ, 0 < d → d ^ 5 ≤ (n + 1) ^ 2 →\n          (∑ m ∈ (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => d ∣ m), w m) =\n            (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => d ∣ m)).card : ℝ)) ∧\n        c * n / Real.log n ≤ ∑ m ∈ U n, w m",
+      "plain_statement": {
+        "zh": "构造保留精确小除数计数的合数权模型",
+        "en": "Build a composite-weight model with exact small-divisor counts"
+      },
+      "brief": {
+        "zh": "同一窗口只给合数正权，权上限为 2。对 d≤(n+1)^(2/5) 保留精确计数，包括 d=1，同时保留 Uₙ 的定量下界。试向粗半素数或三素因子数搬移质量。接近筛临界层时，容量与 Uₙ 下界须同时满足。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use one weight supported on composites in the window, with cap 2. Match exact counts for every d≤(n+1)^(2/5), including d=1. Keep a quantitative floor on Uₙ. Try moving mass to rough semiprimes or integers with three prime factors. Meet the capacity constraint and the Uₙ floor together. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lixiang90/AnalyticNumberTheory-Lean/AnalyticNumberTheory/SieveMethods/LinearSieveFunctions.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-a-method-limits"
+    },
+    {
+      "id": "L-legendre-red-a-major-arc-model",
+      "statement": "by\n  classical\n  exact\n    let base : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    ∃ K : ℝ, 0 < K ∧ ∃ N : ℕ, 5 ≤ N ∧ ∀ n ≥ N,\n      let span := Finset.Icc 1 (2 * n ^ 2)\n      ∃ w : ℕ → ℝ,\n        (∀ m, 0 ≤ w m ∧ w m ≤ 2 * Real.log ((2 * n ^ 2 : ℕ) : ℝ)) ∧\n        (∀ m ∉ Finset.Ioc (n ^ 2 - 4 * n) (n ^ 2 + 6 * n), w m = if m ∈ span then base m else 0) ∧\n        (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n        ∀ q r : ℕ, 0 < q → (q : ℝ) ≤ (Real.log n) ^ 2 → r < q →\n          (∀ j : ℕ, j ≤ 1 →\n            (∑ m ∈ span.filter (fun m => m % q = r),\n              (w m - base m) * (m : ℝ) ^ j) = 0) ∧\n          (∀ t : ℝ, |t| ≤ ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹ →\n            ‖∑ m ∈ span, (w m - base m : ℝ) *\n              Complex.exp (((2 * Real.pi * (m : ℝ) * ((r : ℝ) / q + t) : ℝ) : ℂ) * Complex.I)‖ ≤ K)",
+      "plain_statement": {
+        "zh": "构造保留小分母主弧矩和复近似的零窗模型",
+        "en": "Build a zero-window model that preserves small-denominator arc moments"
+      },
+      "brief": {
+        "zh": "在窗口外两侧各留 4n 的搬移范围，同一非负模型匹配 q≤log²n 每一类的质量和一阶矩，并将距 r/q 不超过 n^(-3/2) 的复 Fourier 误差压到常数。可从有限线性规划的对偶找容量和分布条件。Helfgott 的主弧分析是方法参考。此模型约束保留弧上的相位。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Allow changes within 4n on either side. One nonnegative model must match mass and first moment in every class for q≤log²n. Keep the complex Fourier error bounded by a constant within n^(−3/2) of those rationals. Use finite linear programming duality to find capacity and distribution conditions. Helfgott’s major-arc analysis is a baseline for what data to retain. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1312.7748",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-a-method-limits"
+    },
+    {
+      "id": "L-legendre-red-a-theta-remainder-model",
+      "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ w : ℕ → ℝ,\n      (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n      (∀ N : ℕ, ∃ n ≥ max 3 N, ∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n      ∀ q d : ℕ, 0 < q → 18480 ∣ q → d.Prime → d % q = q / 2 - 1 →\n        ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta q d m * H x m| ≤ C / x ^ (3 / 4 : ℝ)",
+      "plain_statement": {
+        "zh": "用一个真实素数幂支撑的权同时保持各固定 Theta 余项",
+        "en": "Preserve every fixed theta remainder with one prime-power reweighting"
+      },
+      "brief": {
+        "zh": "在 Dirichlet GRH 下，用一个取值在 [0,2] 的乘数挖去无界的平方窗。对每对固定 q,d，加权余项与原余项之差须为 O(x^(-3/4))。尝试把不同窗分开，在逐步加大的共同模数的每一类中，向两侧长缓冲区搬移质量，同时匹配总质量与倒数矩。分析保留下来的上游单点界。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Assume Dirichlet GRH. Use one multiplier in [0,2] to empty an unbounded sequence of square windows. For each fixed q,d keep the remainder within O(x^(−3/4)) of the original. Try disjoint collars and a growing common modulus. Move mass to both sides in each residue class while matching mass and reciprocal moment. Compare the result with the upstream single-point bound. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lsernau/grh-lean/grh_show_term/src/New/Reduction/OneSidedBound.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH"
+      ],
+      "depends_on": [],
+      "route": "red-a-method-limits"
+    },
+    {
+      "id": "L-legendre-red-b-rough-factor-2",
+      "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => m.primeFactorsList.length = 2 ∧ (n + 1) ^ 2 ≤ m.minFac ^ 5 ∧ m.minFac ^ 2 ≤ n)).card : ℝ)",
+      "plain_statement": {
+        "zh": "真实空窗须在中段承载定量粗半素数",
+        "en": "A genuine empty window must carry many rough semiprimes in a middle range"
+      },
+      "brief": {
+        "zh": "只约束真实反例。较小因子限在 [(n+1)^(2/5),√n]，较大因子必超过 n。尝试比较修正 Richert 权在这一段的质量和其他区段污染。 这些成员也在 Uₙ 中。两题合起来迫使 |F_Uₙ(−1)|≤M_Uₙ−2c n/log n，同时 F_Uₙ(ω) 的致盲投影仍取等号。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "This applies to genuine counterexamples. Restrict the smaller factor to [(n+1)^(2/5),√n]. The other factor exceeds n. Compare a modified Richert sum with contamination from other ranges. These members also belong to Uₙ. The two estimates would force |F_Uₙ(−1)|≤M_Uₙ−2c n/log n, while the blind projection at the cubic root still attains equality. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-b-counterexample"
+    },
+    {
+      "id": "L-legendre-red-b-rough-factor-3",
+      "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => m.primeFactorsList.length = 3 ∧ n ^ 3 ≤ m.minFac ^ 10)).card : ℝ)",
+      "plain_statement": {
+        "zh": "真实空窗须承载定量粗三素因子数",
+        "en": "A genuine empty window must carry many rough integers with three prime factors"
+      },
+      "brief": {
+        "zh": "只约束真实反例。要求最小素因子≥n^(3/10)。尝试两次 Buchstab 切换，再利用空窗把素数项设零并扣掉二、四素因子数。由此对普通 Liouville 的正向致盲极端取得定量限制。 这些成员也在 Uₙ 中。两题合起来迫使 |F_Uₙ(−1)|≤M_Uₙ−2c n/log n，同时 F_Uₙ(ω) 的致盲投影仍取等号。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "This applies to genuine counterexamples. Require least prime factor at least n^(3/10). Try two Buchstab switches, set the prime term to zero in a genuine empty window, and subtract the terms with two or four factors. This would bound the upper extreme of ordinary Liouville blindness. These members also belong to Uₙ. The two estimates would force |F_Uₙ(−1)|≤M_Uₙ−2c n/log n, while the blind projection at the cubic root still attains equality. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-b-counterexample"
+    },
+    {
+      "id": "L-legendre-red-b-theta-large-moduli",
+      "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    let R (q d : ℕ) (x : ℝ) : ℝ :=\n      (∑ m ∈ Finset.Icc 1 ⌊x⌋₊, beta q d m * H x m) - Real.log x / (Nat.totient q : ℝ)\n    let delta (G : ℝ → ℝ) (n : ℕ) : ℝ :=\n      (n : ℝ) * G ((n : ℝ) ^ 2) - (2 * (n : ℝ) + 1) * G ((n : ℝ) * (n + 1 : ℕ)) +\n        ((n : ℝ) + 1) * G (((n : ℝ) + 1) ^ 2)\n    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      (((Finset.Icc n (2 * n)).filter (fun r =>\n        r.Prime ∧ ∃ d : ℕ, d.Prime ∧ d % (18480 * r) = (18480 * r) / 2 - 1 ∧\n          -delta (R (18480 * r) d) n < Real.log (1 + 1 / (n : ℝ)) / (Nat.totient (18480 * r) : ℝ))).card : ℝ)\n        ≤ C * Real.sqrt (Real.log n)",
+      "plain_statement": {
+        "zh": "限制真实空窗打破 Theta 精确饱和的大素数模因子",
+        "en": "Bound large prime modulus factors that break exact theta saturation in an empty window"
+      },
+      "brief": {
+        "zh": "对 n≤r≤2n 的素数 r 取 q=18480r。空窗中的偏离只能来自某个 p^k−1 被 r 整除。逐指数计数给 O(log n)，争取 O(√log n)。可利用大奇指数的幂间距和同窗候选间的公因数限制。界对每个 r 一次计数，同时覆盖其所有允许的 d。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "For a prime r between n and 2n use q=18480r. A departure from exact saturation needs some p^k−1 divisible by r. Counting one power per exponent gives O(log n). Seek O(√log n) using spacing for large odd exponents and common-divisor constraints among powers in the same window. Count each r once across all eligible d. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lsernau/grh-lean/grh_show_term/src/New/Reduction/OneSidedBound.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-b-counterexample"
+    },
+    {
+      "id": "L-legendre-red-b-circle-band-loss",
+      "statement": "by\n  classical\n  exact\n    let w : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    let F (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Icc 1 (2 * n ^ 2),\n        (w m : ℂ) * Complex.exp (((2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let D (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n),\n        Complex.exp (((-2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let f (n : ℕ) (t : ℝ) : ℝ := (F n t * D n t).re\n    let mass (n : ℕ) (T : ℝ) : ℝ :=\n      ∫ t in (-1 / 2 : ℝ)..(1 / 2 : ℝ), max 0 (1 - |t| / T) * f n t\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      mass n ((n : ℝ)⁻¹) - mass n (((n : ℝ) ^ (3 / 2 : ℝ))⁻¹) ≤ -(n : ℝ)",
+      "plain_statement": {
+        "zh": "在真实空窗定位两个 Fejér 尺度之间的圆法亏损",
+        "en": "Locate circle-method loss between two Fejér scales at a genuine empty window"
+      },
+      "brief": {
+        "zh": "比较频宽 n⁻¹ 和 n⁻³ᐟ²。慢尺度可用长度约 n^(3/2) 的素数分布校准。在空窗里，快尺度在整数侧的全部质量来自窗外 Fejér 尾。试将边界泄漏限制到使两者之差至少亏 n。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Compare frequency widths n⁻¹ and n⁻³ᐟ². Calibrate the narrower arc from prime distribution at lengths near n^(3/2). In an empty window the wider arc gets its entire integer-side mass from outside leakage. Bound that leakage tightly enough to force a signed loss of n. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1312.7748",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "red-b-counterexample"
+    },
+    {
+      "id": "L-legendre-red-b-rh-exception-count",
+      "statement": "by\n  classical\n  exact\n    RiemannHypothesis →\n    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ M ≥ N,\n      (((Finset.Ico M (2 * M)).filter (fun n => (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime))).card : ℝ)\n        ≤ C * Real.log M",
+      "plain_statement": {
+        "zh": "仅用 RH 将二进块中的真实空窗计数压到 O(log M)",
+        "en": "Use RH alone to bound genuine empty windows in a dyadic block by O(log M)"
+      },
+      "brief": {
+        "zh": "只数实际无素数的平方窗。RH 下的标准二阶短区间界给 O(log² M)。从平方起点上的带相位矩或截断零点对相关着手，争取省掉一个对数。计数界约束无界反例列的稀疏度，闭合全称仍须逐点排除。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Count genuine prime-free square windows. The standard RH short-interval second moment gives O(log² M). Try moments sampled at square starts or truncated zero-pair correlations to save a logarithm. This constrains an unbounded exception sequence. The endpoint still requires pointwise exclusion. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.7169/facm/1323705816",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "RH"
+      ],
+      "depends_on": [],
+      "route": "red-b-counterexample"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-rh-central-zero-band",
+        "L-legendre-rh-upper-zero-band"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "在 RH 下，解析重数零点和的两段共用截点并给 3/4。扣掉 o(1) 尾项及真幂后得到渐近正性，还须有效化和有限覆盖。",
+        "en": "Under RH the two bands use common cutoffs and total at most 3/4. After the o(1) tails and proper powers, this gives eventual positivity. An effective cutoff and finite prefix still need to be joined."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-quadratic-split-mass"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "分裂类的逐窗正质量直接给渐近见证，Lean 命题保留 GRH 前提。",
+        "en": "Positive split-prime mass gives an eventual witness. The Lean statement keeps the GRH premise."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-circle-central-gain",
+        "L-legendre-circle-peripheral-loss"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "Fourier 正交给真实素数质量。两个阶段的共同预算留下 n/2。",
+        "en": "Fourier orthogonality gives actual prime mass. The two signed estimates leave n/2."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-richert-weight-floor",
+        "L-legendre-richert-small-factor-cap",
+        "L-legendre-richert-large-factor-cap"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "用同一组权，W−C小−C大≥n/(12log n)，从而逐窗获得正素数质量。",
+        "en": "Use one set of weights. W minus the two caps is at least n/(12 log n), giving positive prime mass in each sufficiently large window."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-rough-two-almost-primes",
+        "L-legendre-liouville-rough2-sign-gap"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "同一粗筛集合有正质量。两个符号类给 2A₁=M−F(−1)≥M/8。",
+        "en": "The same rough set has positive mass. Its two sign classes give 2A₁=M−F(−1)≥M/8."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-liouville-rough4-parity",
+        "L-legendre-liouville-rough4-imaginary"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "4A₁=M−F(−1)+2 Im F(i)，两项预算给 M/6。还须接纸面筛下界及有限覆盖。",
+        "en": "The identity 4A₁=M−F(−1)+2 Im F(i) gives M/6 from the two budgets. Add the sieve floor and finite coverage."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-liouville-rough3-cubic"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "空窗会使三次根模长至少为半质量，严格相反的逐窗界给渐近正性。",
+        "en": "A prime-free window forces the cubic-root modulus to be at least half the mass. The strict bound gives eventual positivity."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-legendre-theta-three-cutoff-deficit"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "三点恒等式把定理变成指定剩余类的正质量。真素数幂相对固定 q 的预算为 o(1)。",
+        "en": "The three-cutoff identity gives positive mass in the specified classes. Proper prime powers cost o(1) relative to the fixed-q budget."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-a-exact-divisor-model"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "检验精确小除数计数、权上限和粗筛质量可否同时识别素数。",
+        "en": "Test whether exact divisor counts, a weight cap and rough-sieve mass identify primes."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-a-major-arc-model"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "检验小分母弧上的相位和低阶矩能否容许一个零窗模型。",
+        "en": "Test whether the phase and the first two moments on small-denominator arcs allow a zero window."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-a-theta-remainder-model"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "检验一个真实素数支撑上的权能否统一通过所有固定扭曲的单点余项检验。",
+        "en": "Test whether one reweighting on actual prime-power support can pass every fixed single-point remainder test."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-b-rough-factor-2"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "强制真实反例支付 Liouville 偶符号的中段半素数质量。",
+        "en": "Force a genuine counterexample to carry even Liouville mass from middle-range semiprimes."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-b-rough-factor-3"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "强制同一反例支付 Liouville 奇符号的粗三因子质量。",
+        "en": "Force the same counterexample to carry odd Liouville mass from rough three-factor integers."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-b-theta-large-moduli"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "缩小在无素数时可能打破大模数精确饱和的真幂例外。",
+        "en": "Reduce the proper-power exceptions to exact saturation at large moduli when primes are absent."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-b-circle-band-loss"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "定位真实反例的圆法抵消并区别平方根尺度与较长尺度。",
+        "en": "Locate circle-method cancellation at a genuine exception and distinguish square-root from longer scales."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-b-rh-exception-count"
+      ],
+      "output": "L-legendre-endpoint",
+      "explanation": {
+        "zh": "限制真实反例列的稀疏度。剩下的例外仍需逐点排除。",
+        "en": "Bound the density of genuine counterexamples. Any remaining exceptions require pointwise exclusion."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "组合后有的只得到渐近结论，有的仍需 RH 或 GRH。余下有限首段必须与实际阈值吻合。",
+    "en": "Some combinations give eventual results. Some keep RH or GRH hypotheses. The finite prefix must meet the actual cutoff."
+  }
+}

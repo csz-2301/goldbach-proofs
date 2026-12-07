@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-short-window-stopping-algebra",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/DynamicBlocks.lean",
+  "statement": "(∀ D Db : ℝ, Real.exp 100 ≤ Db → Db ≤ D → (8 / 10 : ℝ) * Db / Real.log Db ≤ (9 / 10 : ℝ) * D / Real.log (4 * D)) ∧ (∀ (r θ c C1 : ℝ), 0 < r → 0 < θ → θ ≤ 1 → 0 < c → let ρ : ℝ := r / θ; let crit (A V : ℝ) (J : ℕ) : Prop := 4 ≤ J ∧ (2 : ℝ) ≤ (J : ℝ) - (-Real.log (1 - Real.exp (-(A * (J : ℝ) / V)))); (ρ ≤ 1 → ∃ V0 : ℝ, 1 ≤ V0 ∧ ∀ (D η V : ℝ) (J : ℕ), 10 ≤ D → c / D ≤ η → η ≤ 1 / 4 → V0 ≤ V → V ≤ 4 * D → crit (η * D) V J → (∀ k : ℕ, k < J → ¬ crit (η * D) V k) → C1 ≤ Real.log V - ρ * (J : ℝ)) ∧ (1 < ρ → ∃ K D0 V0 : ℝ, 1 ≤ K ∧ Real.exp 2 ≤ D0 ∧ 1 ≤ V0 ∧ ∀ (D η V : ℝ) (J : ℕ), D0 ≤ D → K * D ^ (-1 / ρ) / Real.log D ≤ η → η ≤ 1 / 4 → V0 ≤ V → V ≤ 4 * D → crit (η * D) V J → (∀ k : ℕ, k < J → ¬ crit (η * D) V k) → C1 ≤ Real.log V - ρ * (J : ℝ)))",
+  "plain_statement": {
+    "zh": "短窗同步停止树块代数：单调密度阈值与临界/超临界裕度 s − (r/θ)J ≥ C₁",
+    "en": "Short-window synchronized stopping-tree algebra: monotone threshold and gap s − (r/θ)J ≥ C₁"
+  },
+  "brief": {
+    "zh": "无条件纯实分析/不等式引理（推广 `DynamicBlocks.lean` 与 `BlockDeficit.lean` 到任意短窗指数 0 < θ ≤ 1，论文式 (3.1)–(3.2)）。第一部分证密度无损阈值单调性 0.8 Db/log Db ≤ 0.9 D/log(4D)；第二部分对最小带宽 J≥4（满足 J−ℒ(AJ/V)≥2）利用反演 ℒ(ℒ(v))=v 导出 A(J−1)/V < ℒ(J−3) ≪ e^{-J}，在临界 ρ=r/θ≤1 与超临界 ρ>1 两种体制下统一证得正裕度 log V − ρ J ≥ C₁。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-real-analysis extension of `DynamicBlocks.lean` and `BlockDeficit.lean` to arbitrary 0 < θ ≤ 1 (Paper eqs. (3.1)–(3.2)). Part 1 proves the monotone density-free threshold 0.8 Db/log Db ≤ 0.9 D/log(4D); Part 2 uses ℒ(ℒ(v)) = v on the minimal integer bandwidth J ≥ 4 to obtain A(J−1)/V < ℒ(J−3) ≪ e^{-J} and deduce log V − (r/θ) J ≥ C₁ in both subcritical/critical (ρ ≤ 1) and supercritical (ρ > 1) regimes. Feeds the critical-endpoint and hybrid moment bounds. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

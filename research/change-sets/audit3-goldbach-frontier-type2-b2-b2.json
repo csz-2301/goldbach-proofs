@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "2a7e552048b9cecc24c5bff6a8648401910663e4",
+  "request_id": "audit3-goldbach-frontier-type2-b2-b2",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b2-b2",
+    "statement_sha256": "1f95d759dd8e756b61948fa0aba2eb77c75221bffaf32a99220f097ddf580a68"
+  },
+  "motivation": {
+    "zh": "蓝队 · 控制跨过 n 的八分之三次幂的中间素数行对",
+    "en": "Blue · Extend the signed wide-arc estimate to intermediate prime gaps"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-type2-b22-intermediate-prime-gap",
+      "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n    let L := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊\n    let B := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B n * (Nat.log 2 (n+2))^2\n    let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ B n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n        |t-(a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n    let P := fun n : ℕ => (Finset.range (n+1)).filter (fun p => n.sqrt < p ∧ Nat.Prime p)\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let C := fun n p a : ℕ =>\n      if L n < a ∧ U n < p ∧ a*p ≤ n\n      then (((∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * Real.log p : ℝ) : ℂ)\n      else 0\n    let R := fun n p : ℕ => fun t : ℝ =>\n      ∑ a ∈ Finset.range (B n+1), C n p a * e ((a : ℝ)*p*t)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ D : ℕ, 1 ≤ D → D ≤ ⌊(n : ℝ)^(2/5 : ℝ)⌋₊ →\n        let A := ((P n).product (P n)).filter (fun pq : ℕ × ℕ =>\n          pq.1 ≠ pq.2 ∧ |(pq.1 : ℤ)-pq.2| ≤ D)\n        ‖∫ t in (Set.Icc (0 : ℝ) 1 ∩ wide n),\n          (∑ pq ∈ A, R n pq.1 t * R n pq.2 t) * e (-(n : ℝ)*t)‖ ≤\n            K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 控制跨过 n 的八分之三次幂的中间素数行对",
+        "en": "Blue · Extend the signed wide-arc estimate to intermediate prime gaps"
+      },
+      "brief": {
+        "zh": "旧定理在 D≤n^(3/8) 已证同一估计。只攻新增的 n^(3/8)<|p−q|≤D≤n^(2/5) 环带，按 p−q 分层展开带 e(−nt) 的 Ramanujan 核。末端宽弧代价为 n^(159/160)，仍是 o(n)。全圆同带用已证除数计数支付；归约留下 |p−q|>n^(2/5) 的 V−W。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "The accepted theorem gives the same bound for D≤n^(3/8). Expand the Ramanujan kernel with its e(−nt) phase on the additional gap band through n^(2/5). Its endpoint costs n^(159/160)=o(n). Use the divisor estimate for the full-circle coefficient. The reciprocal residual V−W beyond n^(2/5) remains open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueType2B2NearPrimeArcCancellation.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-type2-b2-near-prime-arc-cancellation",
+        "L-goldbach-type2-fixed-target-reciprocal-error",
+        "L-goldbach-type2-close-pair-divisor-mass"
+      ],
+      "route": "frontier-type2-dyadic-matrix"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-type2-b22-intermediate-prime-gap"
+      ],
+      "output": "L-goldbach-frontier-type2-b2-b2",
+      "explanation": {
+        "zh": "旧定理在 D≤n^(3/8) 已证同一估计。只攻新增的 n^(3/8)<|p−q|≤D≤n^(2/5) 环带，按 p−q 分层展开带 e(−nt) 的 Ramanujan 核。末端宽弧代价为 n^(159/160)，仍是 o(n)。全圆同带用已证除数计数支付；归约留下 |p−q|>n^(2/5) 的 V−W。",
+        "en": "The accepted theorem gives the same bound for D≤n^(3/8). Expand the Ramanujan kernel with its e(−nt) phase on the additional gap band through n^(2/5). Its endpoint costs n^(159/160)=o(n). Use the divisor estimate for the full-circle coefficient. The reciprocal residual V−W beyond n^(2/5) remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 控制跨过 n 的八分之三次幂的中间素数行对",
+    "en": "Blue · Extend the signed wide-arc estimate to intermediate prime gaps"
+  }
+}

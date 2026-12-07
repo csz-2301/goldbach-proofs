@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-halving-tree-tilted-hoeffding",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in ∀ k : ℝ, 0 < k → ∃ C1 C2 : ℝ, 0 < C1 ∧ 0 < C2 ∧ ∀ (η z : ℝ), 0 < η → η ≤ 1 / 4 → 2 ≤ z → let P : Finset ℕ := (Finset.Icc 2 ⌊z⌋₊).filter Nat.Prime; let a (p : ℕ) : ℝ := (p : ℝ) ^ (-(1 / 2 : ℝ) - η); let E (θ : P → ℝ) : ℂ := ∏ p : P, Complex.exp (((k * a p.1 : ℝ) : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (θ p : ℂ)) + ((k * (a p.1) ^ 2 / 2 : ℝ) : ℂ) * Complex.exp (4 * Real.pi * Complex.I * (θ p : ℂ))); let box : Set (P → ℝ) := Set.univ.pi (fun _ => Set.Icc (0 : ℝ) 1); let Mz : ℝ := ∫ θ in box, ‖E θ‖ ^ 2; Mz ≤ C1 * (min η⁻¹ (1 + Real.log z)) ^ (k ^ 2) ∧ ∀ (d : ℕ → ℂ) (m : ℕ), 1 ≤ m → let U (θ : P → ℝ) : ℂ := ∑ p : P, d p.1 * Complex.exp (2 * Real.pi * Complex.I * (θ p : ℂ)); (∫ θ in box, ‖E θ * (U θ) ^ m‖ ^ 2) ≤ Mz * (C2 * ((m : ℝ) * (∑ p ∈ P, ‖d p‖ ^ 2) + (∑ p ∈ P, ‖d p‖ / Real.sqrt (p : ℝ)) ^ 2)) ^ m",
+  "plain_statement": {
+    "zh": "二分停止树短素数 Taylor 权 |E_z|² 的环面归一化与倾斜乘积测度 Hoeffding 矩界",
+    "en": "Torus normalization and tilted product-measure Hoeffding moment bound for the halving-tree weight |E_z|²"
+  },
+  "brief": {
+    "zh": "无条件纯概率/调和分析引理（论文第 3 节式 (3.4) 的核心概率引擎，驱动临界端点 k=1/2 与 k=1 尖锐负矩）。思路：在单位圆独立相位 ξ_p = e(θ_p) 上，局部二阶矩为 1 + k² a_p² + O_k(a_p³)，乘积给出 M_z ≪_k min(η⁻¹, 1+log z)^{k²}；在倾斜乘积概率测度 |E_z|²/M_z 下各 ξ_p 仍独立且 |𝔼 ξ_p| ≪_k a_p，中心化实部/虚部满足 Hoeffding 指数矩界 exp(C v² ∑ |d_p|²)，积分 2m u^{2m-1} du 还原均值即得重叠矩界。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure probability/harmonic-analysis core of the halving stopping tree (Paper Section 3, eq. (3.4)). Attack: on i.i.d. unit-circle phases ξ_p = e(θ_p), the local factor has L² norm 1 + k² a_p² + O_k(a_p³), yielding M_z ≪_k min(η⁻¹, 1+log z)^{k²}; under the tilted product measure |E_z|² / M_z, variables remain independent with |𝔼 ξ_p| ≪_k a_p, so centered Hoeffding MGF + layer-cake integration yields the overlapping moment bound. Feeds the critical-endpoint moment targets. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

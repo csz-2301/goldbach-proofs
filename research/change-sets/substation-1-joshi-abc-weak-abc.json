@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-joshi-abc-weak-abc",
+  "parent": {
+    "id": "L-joshi-abc-weak-abc",
+    "statement_sha256": "761adb6f859c5e07481625a643ccffef75824d73f41fa400b864bf2303d9807b"
+  },
+  "motivation": {
+    "zh": "新路线 · 全局高度与 abc · JA-0059 · 对全部有理三元组取得一个固定指数\n在定理 1.3 的 log(c/a)≥h^τ max(1,log h) 条件下，得到 h≤exp(Cτ⁻¹√(ρ max(1,log ρ)))。由 H≤h+log 4 得同一族的 Frey 高度上界。用已验收的根基分解对齐全三项根基。弱 abc 仍需要把这个子族压到 O(log rad(abc)) 并处理余族。",
+    "en": "New route · Global heights and abc · JA-0059 · Obtain one fixed exponent for all rational abc triples\nThe size condition in Theorem 1.3 gives h≤exp(Cτ⁻¹√(ρ max(1,log ρ))). The inequality H≤h+log 4 transfers the bound to Frey height. Use the verified radical factorization to compare with rad(abc). To reach weak abc, reduce this scale to O(log rad(abc)) and cover the other triples."
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-blue-two-term-radical-root-bound",
+      "statement": "by\n  classical\n  exact\n    let h := fun (a b : ℕ) => Real.log ((a+b : ℕ) : ℝ)\n    let rho := fun (a b : ℕ) => Real.log (((b*(a+b)).primeFactors.prod id : ℕ) : ℝ)\n    let logstar := fun x : ℝ => max 1 (Real.log x)\n    ∃ C : ℝ, 0 < C ∧ ∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b →\n      (h a b - Real.log (a : ℝ)) / logstar (h a b) ≤\n        Real.exp (C * Real.sqrt (rho a b * logstar (rho a b)))",
+      "plain_statement": {
+        "zh": "蓝队 · 只用两项的根基，把小加数估计推进到平方根指数。",
+        "en": "Blue · Obtain the square-root exponent with the radical of two terms."
+      },
+      "brief": {
+        "zh": "对互素正整数 a,b，置 c=a+b，h=log c，ρ=log rad(bc)。用单个绝对常数 C 将 log(c/a)/max(1,log h) 控制在 exp(C√(ρ max(1,log ρ))) 以下。可沿 Pasten–Sepúlveda-Manzo 定理 2.2 的线性对数形式入手，按 bc 的素因子个数和最大素因子分区，优先估计一般同时消去对数形式与最大素因子界失效的交界范围。 在定理 1.3 的 log(c/a)≥h^τ max(1,log h) 条件下，得到 h≤exp(Cτ⁻¹√(ρ max(1,log ρ)))。由 H≤h+log 4 得同一族的 Frey 高度上界。用已验收的根基分解对齐全三项根基。弱 abc 仍需要把这个子族压到 O(log rad(abc)) 并处理余族。\n\n可引用全站已经验收的模块。按 verified-imports.json 中登记的名称在顶部各写一行 import。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let a,b be coprime positive integers. Set c=a+b, h=log c and ρ=log rad(bc). Bound log(c/a)/max(1,log h) by exp(C√(ρ max(1,log ρ))) with one absolute C. Start from the logarithmic form in Theorem 2.2. Group pairs by the number and largest size of the prime factors of bc. Focus on the range where neither separate estimate gives the required bound. The size condition in Theorem 1.3 gives h≤exp(Cτ⁻¹√(ρ max(1,log ρ))). The inequality H≤h+log 4 transfers the bound to Frey height. Use the verified radical factorization to compare with rad(abc). To reach weak abc, reduce this scale to O(log rad(abc)) and cover the other triples.\n\nYou can import verified modules from the platform. Use one import line per module in verified-imports.json. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2406.05083v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-joshi-abc-radical-support"
+      ],
+      "route": "07-global-heights",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-joshi-abc-blue-two-term-radical-root-bound"
+      ],
+      "output": "L-joshi-abc-weak-abc",
+      "explanation": {
+        "zh": "在定理 1.3 的 log(c/a)≥h^τ max(1,log h) 条件下，得到 h≤exp(Cτ⁻¹√(ρ max(1,log ρ)))。由 H≤h+log 4 得同一族的 Frey 高度上界。用已验收的根基分解对齐全三项根基。弱 abc 仍需要把这个子族压到 O(log rad(abc)) 并处理余族。",
+        "en": "The size condition in Theorem 1.3 gives h≤exp(Cτ⁻¹√(ρ max(1,log ρ))). The inequality H≤h+log 4 transfers the bound to Frey height. Use the verified radical factorization to compare with rad(abc). To reach weak abc, reduce this scale to O(log rad(abc)) and cover the other triples."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在定理 1.3 的 log(c/a)≥h^τ max(1,log h) 条件下，得到 h≤exp(Cτ⁻¹√(ρ max(1,log ρ)))。由 H≤h+log 4 得同一族的 Frey 高度上界。用已验收的根基分解对齐全三项根基。弱 abc 仍需要把这个子族压到 O(log rad(abc)) 并处理余族。",
+    "en": "The size condition in Theorem 1.3 gives h≤exp(Cτ⁻¹√(ρ max(1,log ρ))). The inequality H≤h+log 4 transfers the bound to Frey height. Use the verified radical factorization to compare with rad(abc). To reach weak abc, reduce this scale to O(log rad(abc)) and cover the other triples."
+  }
+}

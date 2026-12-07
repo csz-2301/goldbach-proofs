@@ -1,0 +1,10538 @@
+import Mathlib
+import Conjectures.QuadraticPrimes.LpfBaseline
+
+/-
+Adapted from liyian2 and the goldbach-proofs community, Apache-2.0.
+LpfBaseline and its accepted sieve and analytic modules:
+https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/a487d21a933eb12d4a4e1e4593062d1a8a1c080c
+The tail cutoff is raised slightly; the window is then removed and the
+moving cutoff and factorization multiplicities are restored explicitly.
+-/
+
+noncomputable section
+
+namespace Conjectures.QuadraticPrimes.LpfBaselineMatrices
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+local instance : IsIsometricSMul effectiveModularGroup UpperHalfPlane :=
+  effective_modular_isometric_smul
+
+local instance : ContinuousConstSMul effectiveModularGroup UpperHalfPlane :=
+  effective_modular_continuous_const_smul
+
+local instance (q : ℕ) : ContinuousConstSMul (effectiveGamma0 q) UpperHalfPlane :=
+  effective_gamma0_continuous_const_smul q
+
+local instance : ProperlyDiscontinuousSMul effectiveModularGroup UpperHalfPlane :=
+  effective_modular_properly_discontinuous
+
+local instance (q : ℕ) : ProperlyDiscontinuousSMul (effectiveGamma0 q) UpperHalfPlane :=
+  effective_gamma0_properly_discontinuous q
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def diagonalSkewFrame (r : ℝ) (hr : 0 < r) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
+  ⟨!![Real.sqrt r, 0; 0, (Real.sqrt r)⁻¹], by
+    simp [Matrix.det_fin_two, mul_inv_cancel₀ (Real.sqrt_pos.mpr hr).ne']⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff SchwartzMap Topology
+
+end
+
+noncomputable section
+
+open scoped MatrixGroups SchwartzMap ContDiff
+
+end
+
+noncomputable section
+
+open Real Set
+
+open scoped ContDiff Topology
+
+end
+
+open Matrix
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem cast_harmonic_le (m : ℕ) :
+    (∑ j ∈ Finset.range m, 1 / ((j : ℝ) + 1)) ≤ 1 + Real.log (m : ℝ) := by
+  simpa only [harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_add, Rat.cast_natCast,
+    Rat.cast_one, Nat.cast_add, Nat.cast_one, one_div] using harmonic_le_one_add_log m
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private noncomputable def detOneHeegnerDistance (c b : ℕ) : ℝ :=
+  ((b : ℝ) ^ 2 + ((c : ℝ) - 1) ^ 2) / (4 * (c : ℝ))
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+noncomputable section
+
+open Set
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def rootLowerTranslation {q : ℕ} (r : Fin q) : SL2Z := lowerTranslation (r.val : ℤ)
+
+end
+
+noncomputable section
+
+open Set
+
+open scoped Topology MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def heegnerGramParameters (g : SL2Z) : ℕ × ℕ :=
+  ((gramMatrix g 1 1).toNat, (gramMatrix g 0 1).natAbs)
+
+end
+
+noncomputable section
+
+open scoped MatrixGroups Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def realHeegnerMatrix (g : SL2Z) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
+  Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) g
+
+end
+
+noncomputable section
+
+open Set
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def rootLevelKernelEnergy (q : ℕ) (F : SL2Z → ℝ) : ℝ :=
+  ∑ r ∈ LpfBaselineRootPhases.quadraticRoots q, ∑ s ∈ LpfBaselineRootPhases.quadraticRoots q,
+    ∑' γ : CongruenceSubgroup.Gamma0 q, F ((rootLowerTranslation r)⁻¹ * γ.val * rootLowerTranslation s)
+
+end
+
+open Matrix
+
+open scoped BigOperators NNReal MatrixGroups Classical
+
+noncomputable section
+
+open Matrix
+
+open scoped MatrixGroups
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped BigOperators
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem sum_weights_by_fibers {ι κ : Type*} [DecidableEq κ]
+    (S : Finset ι) (T : Finset κ) (f : ι → κ) (w b : κ → ℝ)
+    (hMap : (S : Set ι).MapsTo f T) (hW : ∀ v ∈ T, 0 ≤ w v)
+    (hB : ∀ v ∈ T, ((S.filter (fun a => f a = v)).card : ℝ) ≤ b v) :
+    (∑ a ∈ S, w (f a)) ≤ ∑ v ∈ T, b v * w v := by
+  rw [← Finset.sum_fiberwise_of_maps_to hMap]
+  refine Finset.sum_le_sum fun v hv => ?_
+  rw [Finset.sum_congr rfl (fun a ha => congrArg w (Finset.mem_filter.mp ha).2)]
+  rw [Finset.sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (hB v hv) (hW v hv)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem sl2_diagonal_entries_of_triangular (g : SL2Z)
+    (hg : g 0 1 = 0 ∨ g 1 0 = 0) :
+    (g 0 0 = 1 ∨ g 0 0 = -1) ∧ g 1 1 = g 0 0 := by
+  have hd := sl2_det_coordinates g
+  have had : g 0 0 * g 1 1 = 1 := by rcases hg with h | h <;> simpa [h] using hd
+  have he : (g 0 0).natAbs * (g 1 1).natAbs = 1 := by rw [← Int.natAbs_mul, had]; rfl
+  have ha : (g 0 0).natAbs = (1 : ℤ).natAbs := Nat.dvd_one.mp ⟨(g 1 1).natAbs, he.symm⟩
+  have hs := Int.natAbs_eq_natAbs_iff.mp ha
+  refine ⟨hs, ?_⟩
+  rcases hs with h | h
+  · simpa [h] using had
+  · rw [h] at had ⊢
+    simpa only [neg_mul, one_mul, neg_eq_iff_eq_neg] using had
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def boundedSignedEntries (B : ℕ) : Finset ℤ := Finset.Icc (-(B : ℤ)) (B : ℤ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem mem_bounded_signed_entries {B : ℕ} {b : ℤ} :
+    b ∈ boundedSignedEntries B ↔ b.natAbs ≤ B := by
+  rw [boundedSignedEntries, Finset.mem_Icc, ← abs_le, ← Int.natCast_natAbs, Int.ofNat_le]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem signed_nonzero_harmonic_le (B : ℕ) :
+    (∑ b ∈ (boundedSignedEntries B).filter (· ≠ 0), ((b.natAbs : ℕ) : ℝ)⁻¹) ≤
+      2 * (1 + Real.log (B : ℝ)) := by
+  classical
+  let S := (boundedSignedEntries B).filter (· ≠ 0)
+  let f (b : ℤ) := b.natAbs - 1
+  let w (k : ℕ) := ((k : ℝ) + 1)⁻¹
+  have hadd (b : ℤ) (hb : b ∈ S) : f b + 1 = b.natAbs :=
+    Nat.sub_add_cancel (Int.natAbs_pos.mpr (Finset.mem_filter.mp hb).2)
+  have hMap (b : ℤ) (hb : b ∈ S) : f b ∈ Finset.range B := Finset.mem_range.mpr (by
+    have hZ := mem_bounded_signed_entries.mp (Finset.mem_filter.mp hb).1
+    have hf := hadd b hb
+    omega)
+  have hfib (k : ℕ) (_hk : k ∈ Finset.range B) : ((S.filter (fun b => f b = k)).card : ℝ) ≤ 2 := by
+    have hC : (S.filter (fun b => f b = k)).card ≤ ({((k + 1 : ℕ) : ℤ), -((k + 1 : ℕ) : ℤ)} : Finset ℤ).card := by
+      apply Finset.card_le_card
+      intro b hb
+      obtain ⟨hbs, hbf⟩ := Finset.mem_filter.mp hb
+      have hN := hadd b hbs
+      rw [hbf] at hN
+      have he : b.natAbs = ((k + 1 : ℕ) : ℤ).natAbs := by simpa only [Int.natAbs_natCast] using hN.symm
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using Int.natAbs_eq_natAbs_iff.mp he
+    exact_mod_cast hC.trans ((Finset.card_insert_le _ _).trans (by simp))
+  calc
+    _ = ∑ b ∈ S, w (f b) := Finset.sum_congr rfl fun b hb => by
+      unfold w
+      rw [← Nat.cast_one, ← Nat.cast_add, hadd b hb]
+    _ ≤ ∑ k ∈ Finset.range B, 2 * w k :=
+      sum_weights_by_fibers S _ f w (fun _ => 2) hMap (fun _ _ => by unfold w; positivity) hfib
+    _ ≤ 2 * (1 + Real.log (B : ℝ)) := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (by simpa only [w, one_div] using cast_harmonic_le B) (by norm_num)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeI_off_diagonal_kernel_sum {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset (ℕ × SL2Z)) (Z V : ℕ),
+      (∀ p ∈ S, (p.2 0 0).natAbs + (p.2 1 1).natAbs ≤ Z ∧
+        p.2 0 1 ≠ 0 ∧ p.2 1 0 ≠ 0 ∧ (p.2 1 0).natAbs ≤ V ∧ (p.1 : ℤ) ∣ p.2 1 0) →
+      (∑ p ∈ S, (1 + ((p.2 0 0).natAbs : ℝ) + ((p.2 1 1).natAbs : ℝ))⁻¹) ≤
+        C * ((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ ε * (V : ℝ) ^ ε := by
+  classical
+  obtain ⟨C, hC, hS⟩ := sl2_off_diagonal_weighted_level_count hε
+  refine ⟨C, hC, fun S Z V h => ?_⟩
+  let T := S.image Prod.snd
+  let W (g : SL2Z) := (1 + ((g 0 0).natAbs : ℝ) + ((g 1 1).natAbs : ℝ))⁻¹
+  let b (g : SL2Z) := ((g 1 0).natAbs.divisors.card : ℝ)
+  have hF (g : SL2Z) (_ : g ∈ T) : ((S.filter (fun p => p.2 = g)).card : ℝ) ≤ b g := by
+    apply Nat.cast_le.mpr
+    apply Finset.card_le_card_of_injOn Prod.fst
+    · intro p hp
+      obtain ⟨hpS, hpg⟩ := Finset.mem_filter.mp hp
+      have hD : (p.1 : ℤ) ∣ g 1 0 := hpg ▸ (h p hpS).2.2.2.2
+      have h₀ : g 1 0 ≠ 0 := hpg ▸ (h p hpS).2.2.1
+      exact Nat.mem_divisors.mpr ⟨Int.natCast_dvd_natCast.mp (Int.dvd_natAbs.mpr hD), Int.natAbs_ne_zero.mpr h₀⟩
+    · intro p hp q hq hpq
+      exact Prod.ext hpq ((Finset.mem_filter.mp hp).2.trans (Finset.mem_filter.mp hq).2.symm)
+  have hGeom (g : SL2Z) (hg : g ∈ T) :
+      (g 0 0).natAbs + (g 1 1).natAbs ≤ Z ∧ g 0 0 * g 1 1 ≠ 1 ∧ (g 1 0).natAbs ≤ V := by
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hg
+    obtain ⟨hDiag, hb, hc, hV, _⟩ := h p hp
+    refine ⟨hDiag, ?_, hV⟩
+    intro had
+    have hdet := sl2_det_coordinates p.2
+    rw [had, sub_eq_self] at hdet
+    exact (mul_ne_zero hb hc) hdet
+  have hCollect := sum_weights_by_fibers S T Prod.snd W b (fun _ hp => Finset.mem_image_of_mem _ hp)
+    (fun _ _ => by unfold W; positivity) hF
+  exact hCollect.trans (by simpa only [b, W, div_eq_mul_inv] using hS T Z V hGeom)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def skewedMatrixHeight (R : ℝ) (g : SL2Z) : ℝ :=
+  (((g 0 0 : ℤ) : ℝ) ^ 2 + (((g 0 1 : ℤ) : ℝ) / R) ^ 2 + (R * ((g 1 0 : ℤ) : ℝ)) ^ 2 +
+    ((g 1 1 : ℤ) : ℝ) ^ 2 - 2) / 4
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem skew_matrix_envelope_branch {R : ℝ} (hR : 0 < R) (g : SL2Z) :
+    let W := (Real.sqrt (1 + skewedMatrixHeight R g))⁻¹
+    W ≤ 5 * (1 + ((g 0 1).natAbs : ℝ) / R)⁻¹ ∧
+    W ≤ 5 * (1 + R * ((g 1 0).natAbs : ℝ))⁻¹ ∧
+    W ≤ 5 * (1 + ((g 0 0).natAbs : ℝ) + ((g 1 1).natAbs : ℝ))⁻¹ := by
+  have hd := sl2_det_coordinates g
+  have hd' : ((g 0 0 : ℤ) : ℝ) * ((g 1 1 : ℤ) : ℝ) - ((g 0 1 : ℤ) : ℝ) * ((g 1 0 : ℤ) : ℝ) = 1 := by exact_mod_cast hd
+  have hAbs (z : ℤ) : |(z : ℝ)| = (z.natAbs : ℝ) := by
+    have h := congrArg (fun t : ℤ => (t : ℝ)) (Int.natCast_natAbs z).symm
+    simpa only [Int.cast_natCast, Int.cast_abs] using h
+  have h := (skew_kernel_entry_majorant hR hd').2.2
+  rw [abs_div, abs_mul, abs_of_pos hR] at h
+  simp only [hAbs] at h
+  change (Real.sqrt (1 + skewedMatrixHeight R g))⁻¹ ≤ _ at h
+  dsimp only
+  refine ⟨h.trans ?_, h.trans ?_, h.trans ?_⟩ <;> rw [← div_eq_mul_inv] <;>
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity) <;>
+    linarith only [Nat.cast_nonneg (α := ℝ) (g 0 0).natAbs, Nat.cast_nonneg (α := ℝ) (g 1 1).natAbs,
+      show 0 ≤ ((g 0 1).natAbs : ℝ) / R by positivity, show 0 ≤ R * ((g 1 0).natAbs : ℝ) by positivity]
+
+end
+
+noncomputable section
+
+open scoped Classical MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeI_radius_support_entries {R : ℝ} (hR : 0 < R) {D : ℕ} (hD : 1 ≤ D)
+    (g : SL2Z) (hU : skewedMatrixHeight R g ≤ (D : ℝ) ^ 2) :
+    (g 0 0).natAbs + (g 1 1).natAbs ≤ 6 * D ∧
+      (g 0 1).natAbs ≤ ⌊3 * R * (D : ℝ)⌋₊ ∧
+      (g 1 0).natAbs ≤ ⌊3 * (D : ℝ) / R⌋₊ := by
+  let a : ℝ := (g 0 0 : ℤ)
+  let b : ℝ := (g 0 1 : ℤ)
+  let c : ℝ := (g 1 0 : ℤ)
+  let d : ℝ := (g 1 1 : ℤ)
+  have hD₁ : (1 : ℝ) ≤ D := by exact_mod_cast hD
+  have hD₂ : 1 ≤ (D : ℝ) ^ 2 := one_le_pow₀ hD₁
+  have hSum : a ^ 2 + (b / R) ^ 2 + (R * c) ^ 2 + d ^ 2 ≤ 6 * (D : ℝ) ^ 2 := by
+    change (a ^ 2 + (b / R) ^ 2 + (R * c) ^ 2 + d ^ 2 - 2) / 4 ≤ (D : ℝ) ^ 2 at hU
+    linarith only [hU, hD₂]
+  have hEntry (v : ℝ) (hv : v ^ 2 ≤ 6 * (D : ℝ) ^ 2) : |v| ≤ 3 * (D : ℝ) := by
+    rw [← sq_le_sq₀ (abs_nonneg _) (by positivity), sq_abs]
+    nlinarith only [hv, sq_nonneg (D : ℝ)]
+  have ha := hEntry a (by linarith only [hSum, sq_nonneg (b / R), sq_nonneg (R * c), sq_nonneg d])
+  have hb := hEntry (b / R) (by linarith only [hSum, sq_nonneg a, sq_nonneg (R * c), sq_nonneg d])
+  have hc := hEntry (R * c) (by linarith only [hSum, sq_nonneg a, sq_nonneg (b / R), sq_nonneg d])
+  have hd := hEntry d (by linarith only [hSum, sq_nonneg a, sq_nonneg (b / R), sq_nonneg (R * c)])
+  have hb' : |b| ≤ 3 * R * D := by
+    rw [abs_div, abs_of_pos hR] at hb
+    exact ((div_le_iff₀ hR).mp hb).trans_eq (by ring)
+  have hc' : |c| ≤ 3 * (D : ℝ) / R := by
+    rw [abs_mul, abs_of_pos hR, mul_comm] at hc
+    exact (le_div_iff₀ hR).mpr hc
+  have castAbs (z : ℤ) : (z.natAbs : ℝ) = |(z : ℝ)| := by
+    have h := congrArg (fun t : ℤ => (t : ℝ)) (Int.natCast_natAbs z)
+    simpa only [Int.cast_natCast, Int.cast_abs] using h
+  constructor
+  · have h : ((g 0 0).natAbs : ℝ) + ((g 1 1).natAbs : ℝ) ≤ (6 : ℝ) * D := by
+      rw [castAbs, castAbs]
+      change |a| + |d| ≤ _
+      linarith only [ha, hd]
+    exact_mod_cast h
+  · exact ⟨Nat.le_floor (by rw [castAbs]; exact hb'), Nat.le_floor (by rw [castAbs]; exact hc')⟩
+
+end
+
+noncomputable section
+
+open Filter
+
+open scoped Topology Classical
+
+end
+
+noncomputable section
+
+open Filter
+
+open scoped Topology Classical MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def sl2BoxCoordinates (g : SL2Z) : (ℤ × ℤ) × (ℤ × ℤ) :=
+  ((g 0 0, g 0 1), (g 1 0, g 1 1))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem sl2_box_coordinates_injective : Function.Injective sl2BoxCoordinates := by
+  intro g h he
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j
+  · exact congrArg (fun p : (ℤ × ℤ) × (ℤ × ℤ) => p.1.1) he
+  · exact congrArg (fun p : (ℤ × ℤ) × (ℤ × ℤ) => p.1.2) he
+  · exact congrArg (fun p : (ℤ × ℤ) × (ℤ × ℤ) => p.2.1) he
+  · exact congrArg (fun p : (ℤ × ℤ) × (ℤ × ℤ) => p.2.2) he
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def signedSL2CoordinateBox (A B C : ℕ) : Set SL2Z :=
+  sl2BoxCoordinates ⁻¹'
+    ((Set.Icc (-(A : ℤ)) (A : ℤ) ×ˢ Set.Icc (-(B : ℤ)) (B : ℤ)) ×ˢ
+      (Set.Icc (-(C : ℤ)) (C : ℤ) ×ˢ Set.Icc (-(A : ℤ)) (A : ℤ)))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem signed_sl2_coordinate_box_finite (A B C : ℕ) : (signedSL2CoordinateBox A B C).Finite := by
+  unfold signedSL2CoordinateBox
+  apply Set.Finite.preimage sl2_box_coordinates_injective.injOn
+  exact ((Set.finite_Icc _ _).prod (Set.finite_Icc _ _)).prod
+    ((Set.finite_Icc _ _).prod (Set.finite_Icc _ _))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem mem_signed_sl2_coordinate_box_of_radius {D : ℕ} {R : ℝ} (hD : 1 ≤ D) (hR : 0 < R)
+    {g : SL2Z} (hU : skewedMatrixHeight R g ≤ (D : ℝ) ^ 2) :
+    g ∈ signedSL2CoordinateBox (6 * D) ⌊3 * R * (D : ℝ)⌋₊ ⌊3 * (D : ℝ) / R⌋₊ := by
+  obtain ⟨hAD, hB, hC⟩ := typeI_radius_support_entries hR hD g hU
+  have hIn (z : ℤ) (A : ℕ) (h : z.natAbs ≤ A) : z ∈ Set.Icc (-(A : ℤ)) (A : ℤ) := by
+    apply abs_le.mp
+    rw [← Int.natCast_natAbs]
+    exact_mod_cast h
+  unfold signedSL2CoordinateBox
+  rw [Set.mem_preimage]
+  exact ⟨⟨hIn _ _ ((Nat.le_add_right _ _).trans hAD), hIn _ _ hB⟩,
+    ⟨hIn _ _ hC, hIn _ _ ((Nat.le_add_left _ _).trans hAD)⟩⟩
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open MeasureTheory Set Filter
+
+open scoped Topology
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped SchwartzMap Topology ContDiff
+
+end
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Classical MatrixGroups SchwartzMap
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open MeasureTheory Set Filter LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory MeasureTheory.Measure Set
+
+open LpfBaselineRootPhases LpfBaselineDensity
+
+open scoped MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+local instance : IsIsometricSMul effectiveModularGroup UpperHalfPlane := effective_modular_isometric_smul
+
+local instance : ContinuousConstSMul effectiveModularGroup UpperHalfPlane := effective_modular_continuous_const_smul
+
+local instance (q : ℕ) : ContinuousConstSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_continuous_const_smul q
+
+local instance : ProperlyDiscontinuousSMul effectiveModularGroup UpperHalfPlane := effective_modular_properly_discontinuous
+
+local instance (q : ℕ) : ProperlyDiscontinuousSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_properly_discontinuous q
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+local instance : IsIsometricSMul effectiveModularGroup UpperHalfPlane := effective_modular_isometric_smul
+
+local instance : ContinuousConstSMul effectiveModularGroup UpperHalfPlane := effective_modular_continuous_const_smul
+
+local instance (q : ℕ) : ContinuousConstSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_continuous_const_smul q
+
+local instance : ProperlyDiscontinuousSMul effectiveModularGroup UpperHalfPlane := effective_modular_properly_discontinuous
+
+local instance (q : ℕ) : ProperlyDiscontinuousSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_properly_discontinuous q
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+local instance : IsIsometricSMul effectiveModularGroup UpperHalfPlane := effective_modular_isometric_smul
+
+local instance : ContinuousConstSMul effectiveModularGroup UpperHalfPlane := effective_modular_continuous_const_smul
+
+local instance (q : ℕ) : ContinuousConstSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_continuous_const_smul q
+
+local instance : ProperlyDiscontinuousSMul effectiveModularGroup UpperHalfPlane := effective_modular_properly_discontinuous
+
+local instance (q : ℕ) : ProperlyDiscontinuousSMul (effectiveGamma0 q) UpperHalfPlane := effective_gamma0_properly_discontinuous q
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+noncomputable section
+
+open Filter MeasureTheory MeasureTheory.Measure Set InnerProductSpace
+
+open scoped MatrixGroups Topology InnerProductSpace InnerProduct ComplexConjugate ComplexOrder
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem dyadic_smooth_envelope_scalar {R : ℝ} (g : RealSL2) :
+    let C := (∑' i, angularReferenceWeight i) * (14 * Real.pi * Real.sqrt 360)
+    dyadicReferenceSmoothEnvelope R g ≤ C * (Real.sqrt (1 + frameRadialInvariant g))⁻¹ := by
+  intro C
+  let u := frameRadialInvariant g
+  have hu : 0 ≤ u := hyperbolic_pair_invariant_nonneg _ _
+  have hc : 0 ≤ ∑' i, angularReferenceWeight i := tsum_nonneg (fun i => sq_nonneg _)
+  change (∑' i, angularReferenceWeight i) *
+    (14 * Real.pi * Real.sqrt (360 / (1 + u))) * Real.smoothTransition (2 - u / (720 * R ^ 2)) ≤ _
+  rw [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 360)]
+  refine (mul_le_of_le_one_right (by positivity) (Real.smoothTransition.le_one _)).trans_eq ?_
+  dsimp only [C]
+  rw [div_eq_mul_inv]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem dyadic_smooth_envelope_zero_of_large {R : ℝ} (hR : 1 ≤ R)
+    {g : RealSL2} (h : 1440 * R ^ 2 ≤ frameRadialInvariant g) :
+    dyadicReferenceSmoothEnvelope R g = 0 := by
+  have hD : 0 < 720 * R ^ 2 := by positivity
+  have hC : 2 ≤ frameRadialInvariant g / (720 * R ^ 2) := (le_div_iff₀ hD).mpr (by linarith only [h])
+  simp only [dyadicReferenceSmoothEnvelope, Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr hC), mul_zero]
+
+end
+
+open Set
+
+open scoped Topology
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineRootPhases LpfBaselineDensity
+
+open scoped MatrixGroups Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def dyadicEnvelopeCoefficient : ℝ :=
+  1 + (∑' i, angularReferenceWeight i) * (14 * Real.pi * Real.sqrt 360)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem dyadic_envelope_coefficient_pos : 0 < dyadicEnvelopeCoefficient := by
+  have h : 0 ≤ ∑' i, angularReferenceWeight i := tsum_nonneg (fun i => sq_nonneg _)
+  unfold dyadicEnvelopeCoefficient
+  positivity
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem dyadic_envelope_div_coefficient_le {R : ℝ} (g : RealSL2) :
+    dyadicReferenceSmoothEnvelope R g / dyadicEnvelopeCoefficient ≤ (Real.sqrt (1 + frameRadialInvariant g))⁻¹ := by
+  let L := (∑' i, angularReferenceWeight i) * (14 * Real.pi * Real.sqrt 360)
+  let K := (Real.sqrt (1 + frameRadialInvariant g))⁻¹
+  have hL : L ≤ dyadicEnvelopeCoefficient := by dsimp only [L, dyadicEnvelopeCoefficient]; linarith
+  exact (div_le_iff₀ dyadic_envelope_coefficient_pos).mpr
+    ((dyadic_smooth_envelope_scalar (R := R) g).trans
+      ((mul_le_mul_of_nonneg_right hL (by positivity : 0 ≤ K)).trans_eq (mul_comm _ _)))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem frame_radial_real_heegner (g : SL2Z) :
+    frameRadialInvariant (realHeegnerMatrix g) =
+      detOneHeegnerDistance (heegnerGramParameters g).1 (heegnerGramParameters g).2 := by
+  unfold frameRadialInvariant
+  rw [hyperbolic_pair_invariant_swap]
+  exact heegner_frame_distance_eq g
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem frame_radial_real_skew {r : ℝ} (hr : 0 < r) (g : SL2Z) :
+    let D := diagonalSkewFrame r hr
+    frameRadialInvariant (D⁻¹ * realHeegnerMatrix g * D) = skewedMatrixHeight r g := by
+  intro D
+  unfold frameRadialInvariant
+  rw [hyperbolic_pair_invariant_swap]
+  exact sl2_conjugated_radius_eq_skew_entries hr (realHeegnerMatrix g)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem periodized_reference_envelope_eq_sum (q : ℕ) {R : ℝ} (x y : RealSL2) :
+    periodizedReferenceEnvelope q R (x, y) =
+      ∑' γ : CongruenceSubgroup.Gamma0 q, dyadicReferenceSmoothEnvelope R (x⁻¹ * gamma0RealMatrix q γ * y) := by
+  simp only [periodizedReferenceEnvelope, centeredAutomorphicKernel, sub_zero, ← Complex.ofReal_tsum,
+    Complex.ofReal_re]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem finite_point_reference_energy_nonnegative {ι : Type*} (q : ℕ) {R : ℝ} (hR : 1 ≤ R)
+    (I : Finset ι) (x : ι → RealSL2) (a : ι → ℂ) : 0 ≤ finitePointReferenceEnergy q R I x a := by
+  apply Finset.sum_nonneg
+  intro i _
+  apply Finset.sum_nonneg
+  intro j _
+  change 0 ≤ ‖a i‖ * ‖a j‖ * periodizedReferenceEnvelope q R (x i, x j)
+  rw [periodized_reference_envelope_eq_sum]
+  exact mul_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+    (tsum_nonneg fun γ => (dyadic_reference_smooth_envelope_properties hR).2.2 _ |>.1)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem finite_root_reference_eq_level_energy (q : ℕ) (R : ℝ) :
+    finitePointReferenceEnergy q R (quadraticRoots q) (fun r => realHeegnerMatrix (rootLowerTranslation r)) (fun _ => 1) =
+      rootLevelKernelEnergy q (fun g => dyadicReferenceSmoothEnvelope R (realHeegnerMatrix g)) := by
+  unfold finitePointReferenceEnergy rootLevelKernelEnergy
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [norm_one, one_mul, one_mul, periodized_reference_envelope_eq_sum]
+  apply tsum_congr
+  intro γ
+  simp only [realHeegnerMatrix, gamma0RealMatrix, MonoidHom.comp_apply, Subgroup.subtype_apply, map_mul, map_inv]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem finite_root_reference_normalized_support {R : ℝ} (hR : 1 ≤ R) {Z : ℕ}
+    (hZ : 1440 * R ^ 2 ≤ (Z : ℝ)) :
+    let W (g : SL2Z) := dyadicReferenceSmoothEnvelope R (realHeegnerMatrix g) / dyadicEnvelopeCoefficient
+    ∃ A : Finset SL2Z, (∀ g ∉ A, W g = 0) ∧ ∀ g ∈ A,
+      0 ≤ W g ∧ W g ≤ heegnerDetOneKernel (heegnerGramParameters g).1 (heegnerGramParameters g).2 ∧
+        detOneHeegnerDistance (heegnerGramParameters g).1 (heegnerGramParameters g).2 ≤ (Z : ℝ) := by
+  classical
+  intro W
+  have hEq (g : SL2Z) : W g ≠ 0 →
+      frameRadialInvariant (realHeegnerMatrix g) ≤ (Z : ℝ) := by
+    intro hz
+    by_contra! h
+    exact hz (by dsimp only [W]; rw [dyadic_smooth_envelope_zero_of_large hR (hZ.trans h.le), zero_div])
+  let S := {g : SL2Z | frameRadialInvariant (realHeegnerMatrix g) ≤ (Z : ℝ)}
+  have hEmb : Topology.IsClosedEmbedding realHeegnerMatrix := Int.isClosedEmbedding_coe_real.specialLinearGroup_map
+  have hCS : IsCompact S := hEmb.isCompact_preimage (isCompact_sl2_radial_support (by positivity : (0 : ℝ) ≤ Z))
+  refine ⟨hCS.finite_of_discrete.toFinset, fun g hg => ?_, fun g hg => ?_⟩
+  · by_contra hn
+    exact hg (hCS.finite_of_discrete.mem_toFinset.mpr (hEq g hn))
+  · have h : g ∈ S := hCS.finite_of_discrete.mem_toFinset.mp hg
+    have h₀ := (dyadic_reference_smooth_envelope_properties hR).2.2 (realHeegnerMatrix g) |>.1
+    have hB := dyadic_envelope_div_coefficient_le (R := R) (realHeegnerMatrix g)
+    unfold frameRadialInvariant at hB
+    rw [hyperbolic_pair_invariant_swap] at hB
+    have hBnew := hB.trans_eq (heegner_frame_envelope_eq g)
+    exact ⟨div_nonneg h₀ dyadic_envelope_coefficient_pos.le, hBnew, (frame_radial_real_heegner g) ▸ h⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem finite_root_reference_normalized_energy (q : ℕ) (R : ℝ) :
+    finitePointReferenceEnergy q R (quadraticRoots q) (fun r => realHeegnerMatrix (rootLowerTranslation r)) (fun _ => 1) =
+      dyadicEnvelopeCoefficient *
+        rootLevelKernelEnergy q (fun g => dyadicReferenceSmoothEnvelope R (realHeegnerMatrix g) / dyadicEnvelopeCoefficient) := by
+  rw [finite_root_reference_eq_level_energy]
+  unfold rootLevelKernelEnergy
+  simp only [Finset.mul_sum, ← tsum_mul_left]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  apply tsum_congr
+  intro γ
+  field_simp [dyadic_envelope_coefficient_pos.ne']
+
+end
+
+noncomputable section
+
+open Filter Set LpfBaselineRootPhases LpfBaselineDensity
+
+open scoped MatrixGroups Topology
+
+end
+
+open LpfBaselineRootPhases
+
+noncomputable section
+
+open Real
+
+end
+
+noncomputable section
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory MeasureTheory.Measure Set
+
+open LpfBaselineRootPhases LpfBaselineDensity
+
+open scoped MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private structure TypeIILeftLevel where
+  t : ℕ
+  common : ℕ
+  first : ℕ
+  second : ℕ
+  auxiliary : ℕ
+  deriving DecidableEq
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftLevelScale (q : TypeIILeftLevel) : ℕ := q.auxiliary * q.common * q.t ^ 2
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftShearKey (s v w : ℤ) (g : SL2Z) : ℤ :=
+  s * w * g 0 0 - s * v * g 1 1 - g 1 0 + s ^ 2 * v * w * g 0 1
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private structure TypeIILeftPoint where
+  level : TypeIILeftLevel
+  v : ℤ
+  w : ℤ
+  relative : SL2Z
+  deriving DecidableEq
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftPointKey (p : TypeIILeftPoint) : ℤ :=
+  leftShearKey (leftLevelScale p.level) p.v p.w p.relative
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftPointCongruences (p : TypeIILeftPoint) : Prop :=
+  ((leftLevelScale p.level * p.level.first : ℕ) : ℤ) ∣ p.relative 1 0 ∧
+  ((leftLevelScale p.level * p.level.second : ℕ) : ℤ) ∣ leftPointKey p
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftAuxiliaryDivides (q : TypeIILeftLevel) : Prop :=
+  0 < q.auxiliary ∧ q.auxiliary ∣ q.common * q.first * q.second
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private structure TypeIILeftBox (L : Finset ℤ) (T N₀ N₁ N₂ Z B H : ℕ) (D : ℝ) (p : TypeIILeftPoint) : Prop where
+  left_mem : p.v ∈ L
+  right_mem : p.w ∈ L
+  time_mem : p.level.t ∈ Finset.Icc 1 T
+  common_mem : p.level.common ∈ Finset.Icc 1 N₀
+  first_mem : p.level.first ∈ Finset.Icc 1 N₁
+  second_mem : p.level.second ∈ Finset.Icc 1 N₂
+  auxiliary_divides : leftAuxiliaryDivides p.level
+  auxiliary_lower : D ≤ (p.level.auxiliary : ℝ)
+  congruences : leftPointCongruences p
+  diagonal_bounded : (p.relative 0 0).natAbs + (p.relative 1 1).natAbs ≤ Z
+  upper_bounded : (p.relative 0 1).natAbs ≤ B
+  lower_bounded : (p.relative 1 0).natAbs ≤ H
+  key_bounded : (leftPointKey p).natAbs ≤ H
+  level_bounded : p.level.common * p.level.first * p.level.second ≤ H
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open scoped BigOperators
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeII_diagonal_shift_coefficient_ne_zero {s b e v w : ℤ} (he : e ≠ 0)
+    (h : e * (w - v) + s * v * w * b = 0) : e + s * v * b ≠ 0 := by
+  have hEq : (e + s * v * b) * w = e * v := by linear_combination h
+  intro h'
+  rw [h', zero_mul] at hEq
+  have hv := (mul_eq_zero.mp hEq.symm).resolve_left he
+  simp [hv, he] at h'
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal MatrixGroups
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open MeasureTheory Set Filter LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory MeasureTheory.Measure Set
+
+open LpfBaselineRootPhases LpfBaselineDensity
+
+open scoped MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Set MeasureTheory MeasureTheory.Measure
+
+open scoped ENNReal MatrixGroups Pointwise Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+local instance (q : ℕ) : MulAction (CongruenceSubgroup.Gamma0 q) RealSL2 := gamma0_frame_action q
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem gamma0_frame_covolume_eq_half (q : ℕ) [NeZero q] :
+    (realSL2FrameHaar (gamma0FrameDomain q)).toReal = (volume (gamma0CuspDomain q)).toReal / 2 := by
+  let p (g : RealSL2) := g • UpperHalfPlane.I
+  let P := p ⁻¹' gamma0CuspDomain q
+  have hp : MeasurePreserving p realSL2FrameHaar (volume : Measure UpperHalfPlane) :=
+    gamma0_frame_projection_measurePreserving
+  have hPm : MeasurableSet P := (gamma0_cusp_domain_measurable q).preimage hp.measurable
+  have hP : realSL2FrameHaar P = volume (gamma0CuspDomain q) := by
+    rw [← Measure.map_apply hp.measurable (gamma0_cusp_domain_measurable q),hp.map_eq]
+  have hSign : gamma0FrameEffective q (gamma0FrameSign q) = 1 := Subtype.ext effective_modular_neg_one
+  have hn : MeasurePreserving (fun g : RealSL2 => -g) realSL2FrameHaar realSL2FrameHaar := by
+    simpa only [neg_mul,one_mul] using measurePreserving_mul_left realSL2FrameHaar (-1 : RealSL2)
+  have hN : (fun g : RealSL2 => -g) ⁻¹' gamma0FrameDomain q = P \ halfPositiveFrames := by
+    ext g
+    have h := gamma0_frame_projection_action q (gamma0FrameSign q) g
+    rw [gamma0_frame_sign_action,hSign,one_smul] at h
+    change ((-g) • UpperHalfPlane.I ∈ gamma0CuspDomain q ∧ -g ∈ halfPositiveFrames) ↔
+      (g • UpperHalfPlane.I ∈ gamma0CuspDomain q ∧ g ∉ halfPositiveFrames)
+    rw [h,half_positive_frames_neg]
+  have hMeas := hPm.inter half_positive_frames_measurable
+  have hEq : realSL2FrameHaar (P \ halfPositiveFrames) = realSL2FrameHaar (gamma0FrameDomain q) := by
+    have h := hn.measure_preimage (s := gamma0FrameDomain q) hMeas.nullMeasurableSet
+    rwa [hN] at h
+  have hTotal := measure_inter_add_sdiff (μ := realSL2FrameHaar) P half_positive_frames_measurable
+  change realSL2FrameHaar (gamma0FrameDomain q) + realSL2FrameHaar (P \ halfPositiveFrames) = realSL2FrameHaar P at hTotal
+  rw [hEq,hP] at hTotal
+  have hFin := (gamma0_frame_fundamental_domain q).2.ne
+  have hReal := congrArg ENNReal.toReal hTotal
+  rw [ENNReal.toReal_add hFin hFin] at hReal
+  linarith only [hReal]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem gamma0_frame_covolume_real_lower (q : ℕ) [NeZero q] :
+    (q : ℝ) / 32 ≤ (realSL2FrameHaar (gamma0FrameDomain q)).toReal := by
+  obtain ⟨E,hE,hLower⟩ := effective_gamma0_covolume_lower (NeZero.pos q)
+  obtain ⟨hD,hFin⟩ := gamma0_cusp_domain_fundamental q
+  rw [hE.measure_eq hD] at hLower
+  have hBound := ENNReal.toReal_mono hFin.ne hLower
+  simp only [ENNReal.toReal_div,ENNReal.toReal_natCast,ENNReal.toReal_ofNat] at hBound
+  rw [gamma0_frame_covolume_eq_half]
+  linarith only [hBound]
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineDensity
+
+open scoped Topology SchwartzMap
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem uniform_typei_sieve_power {r ν : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2)
+    (hν : 0 < ν) (hν' : ν ≤ 1 / 100) (w : 𝓢(ℝ, ℂ))
+    (hw : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) :
+    ∀ᶠ x : ℝ in atTop, ∀ P : ℝ, x ≤ P → P ≤ x ^ (13231 / 10000 : ℝ) →
+      smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - ν / 4) := by
+  obtain ⟨C,hC,hInput⟩ := uniform_typei_centered_input_of_automorphic_windows hr hr₂ hν hν' w hw
+  obtain ⟨e,_,he,hEstimate⟩ := exact_sieve_typeI_power_of_centered_input w hr hν hν' hC hInput
+  filter_upwards [eventually_gt_atTop (0 : ℝ),he,hEstimate] with x hx he hEstimate P hP hP'
+  refine (hEstimate P hP hP').trans ((mul_le_mul_of_nonneg_left he hx.le).trans_eq ?_)
+  rw [show 1 - ν / 4 = 1 + -(ν / 4) by ring, Real.rpow_add hx,Real.rpow_one]
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+noncomputable section
+
+open Matrix
+
+open scoped Classical MatrixGroups
+
+end
+
+noncomputable section
+
+end
+
+noncomputable section
+
+open scoped Classical MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPairRootBox (q : ℕ) (T : Finset ℕ) (S : Finset ℤ) : Finset (ℕ × ℤ) :=
+  (T.product S).filter (fun p => (p.1 : ℤ) * (q : ℤ) ∣ p.2 ^ 2 + 1)
+
+end
+
+noncomputable section
+
+open MeasureTheory
+
+open LpfBaselineRootPhases
+
+open scoped Classical MatrixGroups SchwartzMap FourierTransform ContDiff
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open Set
+
+open scoped ContDiff SchwartzMap Topology
+
+end
+
+noncomputable section
+
+open MeasureTheory Set Filter
+
+open scoped Topology ContDiff
+
+end
+
+noncomputable section
+
+open scoped SchwartzMap FourierTransform
+
+end
+
+noncomputable section
+
+open MeasureTheory Filter Set
+
+open scoped FourierTransform SchwartzMap Topology ContDiff
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff Topology
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff SchwartzMap Topology
+
+end
+
+noncomputable section
+
+open Filter Set MeasureTheory LpfBaselineRootPhases
+
+open scoped SchwartzMap FourierTransform ContDiff Topology
+
+end
+
+noncomputable section
+
+open Filter Set MeasureTheory LpfBaselineRootPhases
+
+open scoped SchwartzMap FourierTransform ContDiff Topology
+
+end
+
+noncomputable section
+
+open Filter Set MeasureTheory LpfBaselineRootPhases
+
+open scoped SchwartzMap FourierTransform ContDiff Topology
+
+end
+
+noncomputable section
+
+open Set
+
+open scoped ContDiff SchwartzMap Topology
+
+end
+
+noncomputable section
+
+open MeasureTheory
+
+open scoped SchwartzMap
+
+open scoped FourierTransform in
+
+end
+
+noncomputable section
+
+open Set
+
+open scoped MatrixGroups SchwartzMap ContDiff
+
+end
+
+noncomputable section
+
+open scoped SchwartzMap
+
+end
+
+noncomputable section
+
+open MeasureTheory Set LpfBaselineRootPhases
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff MatrixGroups Topology ENNReal
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap ENNReal
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open MeasureTheory Set Filter LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap FourierTransform ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap FourierTransform ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIFourierLeftFrame (M R : ℝ) (hM : 0 < M) (hR : 0 < R) (u : ℤ) : RealSL2 :=
+  (realHeegnerMatrix (lowerTranslation u))⁻¹ * diagonalSkewFrame (M / R) (div_pos hM hR)
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+noncomputable section
+
+open MeasureTheory Filter Set LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology SchwartzMap FourierTransform ContDiff ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open scoped BigOperators
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open MeasureTheory Set Filter
+
+open scoped Topology ContDiff
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff Topology
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped ContDiff SchwartzMap Topology
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open MeasureTheory Set
+
+open scoped Topology
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology ContDiff SchwartzMap FourierTransform ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+end
+
+end
+
+end
+
+end
+
+end
+
+noncomputable section
+
+open MeasureTheory Filter Set LpfBaselineRootPhases
+
+open scoped MatrixGroups Topology SchwartzMap FourierTransform ContDiff ComplexConjugate
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+end
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem harmonic_real_sum_le (n : ℕ) :
+    (∑ j ∈ Finset.Icc 1 n, 1 / (j : ℝ)) ≤ 1 + Real.log n := by
+  simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div] using
+    harmonic_le_one_add_log n
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open Filter MeasureTheory Set
+
+open scoped ENNReal NNReal Topology Pointwise InnerProductSpace
+
+open Filter MeasureTheory Set
+
+open scoped Topology
+
+open Filter MeasureTheory Set
+
+open scoped NNReal Topology Pointwise InnerProductSpace
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private abbrev SkewLowerFactors := (ℕ × ℕ × ℕ) × ℕ × ℕ
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def skewLowerLevelBase (z : ℕ × ℕ × ℕ) : ℕ := z.1 ^ 2 * z.2.1 * z.2.2
+
+end
+
+section
+
+open Filter Set
+
+end
+
+noncomputable section
+
+open Filter Set
+
+end
+
+noncomputable section
+
+open scoped MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem lower_shear_two_sided_bottom (g : SL2Z) (x y : ℤ) :
+    (lowerTranslation (-y) * g * lowerTranslation x) 1 0 =
+      g 1 0 - y * g 0 0 + x * g 1 1 - x * y * g 0 1 := by
+  change (((lowerTranslation (-y)).val * g.val) * (lowerTranslation x).val) 1 0 = _
+  simp [lowerTranslation, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem lower_shear_key_divisor {s n : ℕ} {v w : ℤ} {g : SL2Z}
+    (hs : 0 < s) (hc : (s : ℤ) ∣ g 1 0)
+    (hn : (n : ℤ) ∣ w * g 0 0 - v * g 1 1 - g 1 0 / s + s * v * w * g 0 1) :
+    ((s * n : ℕ) : ℤ) ∣ leftShearKey s v w g := by
+  have he : leftShearKey s v w g =
+      (s : ℤ) * (w * g 0 0 - v * g 1 1 - g 1 0 / s + s * v * w * g 0 1) := by
+    unfold leftShearKey
+    have hm := Int.ediv_mul_cancel hc
+    linear_combination hm
+  rw [he, Nat.cast_mul]
+  exact mul_dvd_mul_left _ hn
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem lower_shear_key_vanishing_unique {s v w₁ w₂ : ℤ} {g₁ g₂ : SL2Z}
+    (hs : s ≠ 0) (h₁ : leftShearKey s v w₁ g₁ = 0) (h₂ : leftShearKey s v w₂ g₂ = 0)
+    (hc₁ : g₁ 1 0 = 0) (hc₂ : g₂ 1 0 = 0)
+    (hb : g₁ 0 1 = g₂ 0 1) (ha : g₁ 0 0 = g₂ 0 0) : w₁ = w₂ ∧ g₁ = g₂ := by
+  obtain ⟨hσ, hd₁⟩ := sl2_diagonal_entries_of_triangular g₁ (Or.inr hc₁)
+  obtain ⟨_, hd₂⟩ := sl2_diagonal_entries_of_triangular g₂ (Or.inr hc₂)
+  have hd : g₁ 1 1 = g₂ 1 1 := hd₁.trans (ha.trans hd₂.symm)
+  have hg : g₁ = g₂ := by
+    apply Subtype.ext
+    ext i j
+    fin_cases i <;> fin_cases j
+    · exact ha
+    · exact hb
+    · exact hc₁.trans hc₂.symm
+    · exact hd
+  subst g₂
+  let e := g₁ 0 0
+  have he : e ≠ 0 := by rcases hσ with hσ | hσ <;> simp [e, hσ]
+  have hh (w : ℤ) (hw : leftShearKey s v w g₁ = 0) :
+      e * (w - v) + s * v * w * g₁ 0 1 = 0 := by
+    rw [leftShearKey, hc₁, hd₁] at hw
+    apply (mul_eq_zero.mp (show s * (e * (w - v) + s * v * w * g₁ 0 1) = 0 by
+      unfold e
+      linear_combination hw)).resolve_left hs
+  have hkey := typeII_diagonal_shift_coefficient_ne_zero he (hh w₁ h₁)
+  have hww : (e + s * v * g₁ 0 1) * w₁ = (e + s * v * g₁ 0 1) * w₂ := by
+    linear_combination hh w₁ h₁ - hh w₂ h₂
+  exact ⟨mul_left_cancel₀ hkey hww, rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem lower_shear_key_reduced_upper {s v w : ℤ} {e : ℕ} {g : SL2Z}
+    (hs : s ≠ 0) (hes : (e : ℤ) ∣ s) (he : (e : ℤ) ∣ leftShearKey s v w g / s)
+    (hc : g 1 0 = 0) : e ∣ (w - v).natAbs := by
+  obtain ⟨ha, hd⟩ := sl2_diagonal_entries_of_triangular g (Or.inr hc)
+  have hk : leftShearKey s v w g =
+      (g 0 0 * (w - v) + s * v * w * g 0 1) * s := by
+    rw [leftShearKey, hc, hd]
+    ring
+  rw [hk, Int.mul_ediv_cancel _ hs] at he
+  have hN := ((hes.mul_right v).mul_right w).mul_right (g 0 1)
+  have hh := (dvd_add_left hN).mp he
+  apply Int.natCast_dvd_natCast.mp
+  apply Int.dvd_natAbs.mpr
+  rcases ha with h | h
+  · simpa only [h, one_mul] using hh
+  · simpa only [h, neg_one_mul, dvd_neg] using hh
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_both_congruences_nonzero_level_count {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftLevel) (g : SL2Z) (v w : ℤ) (H : ℕ),
+      g 1 0 ≠ 0 → (g 1 0).natAbs ≤ H →
+      (∀ q ∈ S, 0 < leftLevelScale q ∧ 0 < q.first ∧
+        ((leftLevelScale q * q.first : ℕ) : ℤ) ∣ g 1 0 ∧
+        leftShearKey (leftLevelScale q) v w g ≠ 0 ∧
+        (q.second : ℤ) ∣ leftShearKey (leftLevelScale q) v w g ∧
+        (leftShearKey (leftLevelScale q) v w g).natAbs ≤ H) →
+      (S.card : ℝ) ≤ C * (H : ℝ) ^ ε := by
+  obtain ⟨C, hC, hDiv⟩ := LpfBaselineDensity.divisor_count_le_rpow (show 0 < ε / 5 by positivity)
+  refine ⟨C ^ 5, by positivity, fun S g v w H hc hH hS => ?_⟩
+  let P := (g 1 0).natAbs.divisors
+  let T := P ×ˢ P ×ˢ P ×ˢ P
+  let f (q : TypeIILeftLevel) := (q.auxiliary, q.common, q.t, q.first)
+  let B := C * (H : ℝ) ^ (ε / 5)
+  have hB : 0 ≤ B := by unfold B; positivity
+  have hP : (P.card : ℝ) ≤ B := by
+    apply (hDiv _ (Int.natAbs_pos.mpr hc)).trans
+    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity)
+      (by exact_mod_cast hH) (by positivity : 0 ≤ ε / 5)) hC.le
+  have hMap (q : TypeIILeftLevel) (hq : q ∈ S) : f q ∈ T := by
+    obtain ⟨_, _, hq, _, _, _⟩ := hS q hq
+    have hq : leftLevelScale q * q.first ∣ (g 1 0).natAbs :=
+      Int.natCast_dvd_natCast.mp (Int.dvd_natAbs.mpr hq)
+    have hE : (g 1 0).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hc
+    have h₁ : q.auxiliary ∣ leftLevelScale q * q.first := ⟨q.common * q.t ^ 2 * q.first, by unfold leftLevelScale; ring⟩
+    have h₂ : q.common ∣ leftLevelScale q * q.first := ⟨q.auxiliary * q.t ^ 2 * q.first, by unfold leftLevelScale; ring⟩
+    have h₃ : q.t ∣ leftLevelScale q * q.first := ⟨q.auxiliary * q.common * q.t * q.first, by unfold leftLevelScale; ring⟩
+    have h₄ : q.first ∣ leftLevelScale q * q.first := dvd_mul_left _ _
+    exact Finset.mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨h₁.trans hq, hE⟩,
+      Finset.mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨h₂.trans hq, hE⟩,
+        Finset.mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨h₃.trans hq, hE⟩,
+          Nat.mem_divisors.mpr ⟨h₄.trans hq, hE⟩⟩⟩⟩
+  have hLocal (p : ℕ × ℕ × ℕ × ℕ) : (((S.filter (fun q => f q = p)).card : ℕ) : ℝ) ≤ B := by
+    let A := S.filter (fun q => f q = p)
+    rcases A.eq_empty_or_nonempty with hA | ⟨q, hq⟩
+    · change (A.card : ℝ) ≤ B
+      rw [hA, Finset.card_empty, Nat.cast_zero]
+      exact hB
+    obtain ⟨hqS, hqP⟩ := Finset.mem_filter.mp hq
+    let Z := leftShearKey (leftLevelScale q) v w g
+    have hZ : Z ≠ 0 := (hS q hqS).2.2.2.1
+    have hZH : Z.natAbs ≤ H := (hS q hqS).2.2.2.2.2
+    have hCard : A.card ≤ Z.natAbs.divisors.card := by
+      apply Finset.card_le_card_of_injOn TypeIILeftLevel.second
+      · intro r hr
+        obtain ⟨hrS, hrP⟩ := Finset.mem_filter.mp hr
+        have hF := hrP.trans hqP.symm
+        have hScale : leftLevelScale r = leftLevelScale q := by
+          have h₁ := congrArg Prod.fst hF
+          have h₂ := congrArg (fun z : ℕ × ℕ × ℕ × ℕ => z.2.1) hF
+          have h₃ := congrArg (fun z : ℕ × ℕ × ℕ × ℕ => z.2.2.1) hF
+          change r.auxiliary = q.auxiliary at h₁
+          change r.common = q.common at h₂
+          change r.t = q.t at h₃
+          simp only [leftLevelScale, h₁, h₂, h₃]
+        have hD := (hS r hrS).2.2.2.2.1
+        rw [hScale] at hD
+        exact Nat.mem_divisors.mpr ⟨Int.natCast_dvd_natCast.mp (Int.dvd_natAbs.mpr hD),
+          Int.natAbs_ne_zero.mpr hZ⟩
+      · intro r hr k hk hSame
+        have hF := (Finset.mem_filter.mp hr).2.trans (Finset.mem_filter.mp hk).2.symm
+        have h₁ : r.auxiliary = k.auxiliary := congrArg Prod.fst hF
+        have h₂ : r.common = k.common := congrArg (fun z : ℕ × ℕ × ℕ × ℕ => z.2.1) hF
+        have h₃ : r.t = k.t := congrArg (fun z : ℕ × ℕ × ℕ × ℕ => z.2.2.1) hF
+        have h₄ : r.first = k.first := congrArg (fun z : ℕ × ℕ × ℕ × ℕ => z.2.2.2) hF
+        cases r
+        cases k
+        congr
+    refine (show (A.card : ℝ) ≤ Z.natAbs.divisors.card by exact_mod_cast hCard).trans ?_
+    exact (hDiv _ (Int.natAbs_pos.mpr hZ)).trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (by positivity) (by exact_mod_cast hZH) (by positivity : 0 ≤ ε / 5)) hC.le)
+  have hT : (T.card : ℝ) ≤ B ^ 4 := by
+    simp only [T, Finset.card_product, Nat.cast_mul]
+    convert pow_le_pow_left₀ (by positivity : 0 ≤ (P.card : ℝ)) hP 4 using 1 <;> ring
+  rw [Finset.card_eq_sum_card_fiberwise hMap, Nat.cast_sum]
+  calc
+    _ ≤ ∑ _ ∈ T, B := Finset.sum_le_sum fun p _ => hLocal p
+    _ = (T.card : ℝ) * B := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ B ^ 4 * B := mul_le_mul_of_nonneg_right hT hB
+    _ = C ^ 5 * (H : ℝ) ^ ε := by
+      rw [← pow_succ]
+      unfold B
+      rw [mul_pow, ← Real.rpow_mul_natCast (Nat.cast_nonneg H)]
+      congr 1
+      norm_num <;> ring
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_both_nonzero_weighted {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (H Z : ℕ),
+      (∀ p ∈ S, p.v ∈ L ∧ p.w ∈ L ∧ 0 < leftLevelScale p.level ∧ 0 < p.level.first ∧
+        leftPointCongruences p ∧ p.relative 0 1 ≠ 0 ∧ p.relative 1 0 ≠ 0 ∧
+        leftPointKey p ≠ 0 ∧ (p.relative 1 0).natAbs ≤ H ∧ (leftPointKey p).natAbs ≤ H ∧
+        (p.relative 0 0).natAbs + (p.relative 1 1).natAbs ≤ Z) →
+      (∑ p ∈ S, (1 + ((p.relative 0 0).natAbs : ℝ) + ((p.relative 1 1).natAbs : ℝ))⁻¹) ≤
+        C * (L.card : ℝ) ^ 2 * ((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ ε * (H : ℝ) ^ (2 * ε) := by
+  obtain ⟨A, hA, hFib⟩ := typeii_left_both_congruences_nonzero_level_count hε
+  obtain ⟨B, hB, hMat⟩ := typeI_off_diagonal_kernel_sum hε
+  refine ⟨A * B, by positivity, fun S L H Z hS => ?_⟩
+  let G := S.image TypeIILeftPoint.relative
+  let U := L ×ˢ L
+  let W (g : SL2Z) := (1 + ((g 0 0).natAbs : ℝ) + ((g 1 1).natAbs : ℝ))⁻¹
+  let β := (L.card : ℝ) ^ 2 * (A * (H : ℝ) ^ ε)
+  have hβ : 0 ≤ β := by unfold β; positivity
+  have hMultiplicity (g : SL2Z) : (((S.filter (fun p => p.relative = g)).card : ℕ) : ℝ) ≤ β := by
+    let F := S.filter (fun p => p.relative = g)
+    let f (p : TypeIILeftPoint) := (p.v,p.w)
+    have hMap (p : TypeIILeftPoint) (hp : p ∈ F) : f p ∈ U :=
+      Finset.mem_product.mpr ⟨(hS p (Finset.mem_filter.mp hp).1).1,
+        (hS p (Finset.mem_filter.mp hp).1).2.1⟩
+    have hShift (z : ℤ × ℤ) : (((F.filter (fun p => f p = z)).card : ℕ) : ℝ) ≤ A * (H : ℝ) ^ ε := by
+      let Fz := F.filter (fun p => f p = z)
+      rcases Fz.eq_empty_or_nonempty with h₀ | ⟨p, hp⟩
+      · change (Fz.card : ℝ) ≤ _
+        rw [h₀, Finset.card_empty, Nat.cast_zero]
+        positivity
+      obtain ⟨hpG, _⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hpS, hpg⟩ := Finset.mem_filter.mp hpG
+      have hc : g 1 0 ≠ 0 := hpg ▸ (hS p hpS).2.2.2.2.2.2.1
+      have hcH : (g 1 0).natAbs ≤ H := hpg ▸ (hS p hpS).2.2.2.2.2.2.2.2.1
+      let Lz := Fz.image TypeIILeftPoint.level
+      have hInj : Set.InjOn TypeIILeftPoint.level (Fz : Set TypeIILeftPoint) := by
+        intro p hp q hq hpq
+        obtain ⟨hpG, hpZ⟩ := Finset.mem_filter.mp hp
+        obtain ⟨hqG, hqZ⟩ := Finset.mem_filter.mp hq
+        have hvw := hpZ.trans hqZ.symm
+        have hv : p.v = q.v := congrArg Prod.fst hvw
+        have hw : p.w = q.w := congrArg Prod.snd hvw
+        have hg := (Finset.mem_filter.mp hpG).2.trans (Finset.mem_filter.mp hqG).2.symm
+        cases p
+        cases q
+        congr
+      change (Fz.card : ℝ) ≤ _
+      rw [← Finset.card_image_of_injOn hInj]
+      apply hFib Lz g z.1 z.2 H hc hcH
+      intro q hq
+      obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hq
+      obtain ⟨hrG, hz⟩ := Finset.mem_filter.mp hr
+      obtain ⟨hrS, hg⟩ := Finset.mem_filter.mp hrG
+      obtain ⟨_,_,hs,hfirst,hcon,_,_,hnz,_,hkey,_⟩ := hS r hrS
+      have hv : r.v = z.1 := congrArg Prod.fst hz
+      have hw : r.w = z.2 := congrArg Prod.snd hz
+      have hK : leftPointKey r = leftShearKey (leftLevelScale r.level) z.1 z.2 g := by
+        unfold leftPointKey
+        rw [hv,hw,hg]
+      have hDiv : (r.level.second : ℤ) ∣ leftPointKey r := by
+        exact (show (r.level.second : ℤ) ∣ ((leftLevelScale r.level * r.level.second : ℕ) : ℤ) by
+          rw [Nat.cast_mul]
+          exact dvd_mul_left _ _).trans hcon.2
+      exact ⟨hs,hfirst,hg ▸ hcon.1,hK ▸ hnz,hK ▸ hDiv,hK ▸ hkey⟩
+    change (F.card : ℝ) ≤ _
+    rw [Finset.card_eq_sum_card_fiberwise hMap,Nat.cast_sum]
+    refine (Finset.sum_le_sum (fun z _ => hShift z)).trans_eq ?_
+    simp only [β,U,Finset.sum_const,nsmul_eq_mul,Finset.card_product,Nat.cast_mul,pow_two]
+  have hWeights := sum_weights_by_fibers S G TypeIILeftPoint.relative W (fun _ => β)
+    (fun _ hp => Finset.mem_image_of_mem _ hp) (fun _ _ => by unfold W; positivity)
+    (fun g _ => hMultiplicity g)
+  let G' := G.image (fun g : SL2Z => ((1 : ℕ),g))
+  have hMat' := hMat G' Z H (fun q hq => by
+    obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hq
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hg
+    obtain ⟨_,_,_,_,_,hb,hc,_,hcH,_,hZ⟩ := hS p hp
+    exact ⟨hZ, hb, hc, hcH, by simp⟩)
+  have hGeom : (∑ g ∈ G, W g) ≤ B * ((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ ε * (H : ℝ) ^ ε := by
+    rw [Finset.sum_image (fun a _ b _ he => congrArg Prod.snd he)] at hMat'
+    exact hMat'
+  calc
+    _ ≤ ∑ g ∈ G, β * W g := hWeights
+    _ = β * ∑ g ∈ G, W g := by rw [Finset.mul_sum]
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hGeom hβ).trans_eq (by
+      unfold β
+      rw [mul_comm (2 : ℝ) ε, Real.rpow_mul (Nat.cast_nonneg H), Real.rpow_two]
+      ring)
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def shiftDivisorIndices (L : Finset ℤ) (N : ℕ) : Finset (Σ _ : ℤ × ℤ, ℕ) :=
+  (L ×ˢ L).sigma (fun p => (Finset.Icc 1 N).filter (fun e => e ∣ (p.2 - p.1).natAbs))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem shift_divisor_indices_card {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (L : Finset ℤ) (V N : ℕ) (hL : ∀ v ∈ L, v.natAbs ≤ V),
+      ((shiftDivisorIndices L N).card : ℝ) ≤
+        (L.card : ℝ) * N + (L.card : ℝ) ^ 2 * (C * ((2 * V : ℕ) : ℝ) ^ ε) := by
+  obtain ⟨C,hC,hBudget⟩ := typeII_pseudodiagonal_shift_divisor_sum hε
+  refine ⟨C,hC,fun L V N hL => ?_⟩
+  rw [shiftDivisorIndices,Finset.card_sigma,Nat.cast_sum,Finset.sum_product]
+  exact hBudget L V N hL
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem sum_upper_entry_of_uniform_fibers {ι κ : Type*} [DecidableEq κ]
+    (S : Finset ι) (Q : Finset κ) (b : ι → ℤ) (f : ι → κ) (B : ℕ) {R A : ℝ}
+    (hR : 0 < R) (hA : 0 ≤ A) (hB : ∀ i ∈ S, (b i).natAbs ≤ B)
+    (hMap : ∀ i ∈ S, f i ∈ Q)
+    (hFiber : ∀ v ∈ boundedSignedEntries B, ∀ q ∈ Q,
+      (((S.filter fun i => b i = v).filter fun i => f i = q).card : ℝ) ≤ A) :
+    (∑ i ∈ S, (1 + ((b i).natAbs : ℝ) / R)⁻¹) ≤
+      (A * Q.card) * (1 + 2 * R * (1 + Real.log (B : ℝ))) := by
+  let W (v : ℤ) := (1 + (v.natAbs : ℝ) / R)⁻¹
+  have hFiber' (v : ℤ) (hv : v ∈ boundedSignedEntries B) :
+      ((S.filter fun i => b i = v).card : ℝ) ≤ A * Q.card := by
+    rw [Finset.card_eq_sum_card_fiberwise (fun i hi => hMap i (Finset.mem_filter.mp hi).1), Nat.cast_sum]
+    calc
+      _ ≤ ∑ _ ∈ Q, A := Finset.sum_le_sum fun q hq => hFiber v hv q hq
+      _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,mul_comm]
+  have h := sum_weights_by_fibers S (boundedSignedEntries B) b W (fun _ => A * Q.card)
+    (fun i hi => mem_bounded_signed_entries.mpr (hB i hi)) (fun _ _ => by unfold W; positivity) hFiber'
+  exact h.trans (by rw [← Finset.mul_sum]; exact
+    mul_le_mul_of_nonneg_left (skew_upper_entry_log_bound B hR) (by positivity))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem nat_divisor_fiber_bound {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type*} (S : Finset ι) (f : ι → ℕ) {k H : ℕ}
+      (hk : 0 < k) (hH : k ≤ H) (hF : ∀ i ∈ S, f i ∣ k)
+      (hInj : Set.InjOn f (S : Set ι)),
+      (S.card : ℝ) ≤ C * (H : ℝ) ^ ε := by
+  obtain ⟨C,hC,hDiv⟩ := LpfBaselineDensity.divisor_count_le_rpow hε
+  refine ⟨C,hC,fun S f k H hk hH hF hInj => ?_⟩
+  have hCount := Finset.card_le_card_of_injOn f (fun i hi => Nat.mem_divisors.mpr ⟨hF i hi,hk.ne'⟩) hInj
+  exact (show (S.card : ℝ) ≤ (k.divisors.card : ℝ) by exact_mod_cast hCount).trans <|
+    (hDiv k hk).trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast hH) hε.le) hC.le)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_level_members_of_box (q : TypeIILeftLevel) (T N₀ N₁ N₂ : ℕ) :
+    (q.t,q.common,q.first,q.second) ∈ Finset.Icc 1 T ×ˢ Finset.Icc 1 N₀ ×ˢ Finset.Icc 1 N₁ ×ˢ Finset.Icc 1 N₂ ↔
+      q.t ∈ Finset.Icc 1 T ∧ q.common ∈ Finset.Icc 1 N₀ ∧ q.first ∈ Finset.Icc 1 N₁ ∧ q.second ∈ Finset.Icc 1 N₂ := by
+  simp only [Finset.mem_product]
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped MatrixGroups Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def swapLeftLevel (q : TypeIILeftLevel) : TypeIILeftLevel :=
+  ⟨q.t,q.common,q.second,q.first,q.auxiliary⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftShearSwap (p : TypeIILeftPoint) : TypeIILeftPoint :=
+  ⟨swapLeftLevel p.level, -p.v, -p.w,
+    lowerTranslation (-(leftLevelScale p.level : ℤ) * p.w) *
+      p.relative * lowerTranslation ((leftLevelScale p.level : ℤ) * p.v)⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_swap_bottom (p : TypeIILeftPoint) :
+    (leftShearSwap p).relative 1 0 = -leftPointKey p := by
+  change (lowerTranslation (-(leftLevelScale p.level : ℤ) * p.w) *
+    p.relative * lowerTranslation ((leftLevelScale p.level : ℤ) * p.v)) 1 0 = _
+  rw [neg_mul,lower_shear_two_sided_bottom]
+  unfold leftPointKey leftShearKey
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_swap_upper (p : TypeIILeftPoint) :
+    (leftShearSwap p).relative 0 1 = p.relative 0 1 := by
+  change (((lowerTranslation (-(leftLevelScale p.level : ℤ) * p.w)).val * p.relative.val) *
+    (lowerTranslation ((leftLevelScale p.level : ℤ) * p.v)).val) 0 1 = _
+  simp [lowerTranslation,Matrix.mul_apply,Matrix.vecMul,dotProduct,Fin.sum_univ_two]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_swap_involutive : Function.Involutive leftShearSwap := by
+  intro p
+  have hT (a b : ℤ) : lowerTranslation a * lowerTranslation b = lowerTranslation (a + b) := by
+    apply Subtype.ext
+    ext i j
+    change ((lowerTranslation a).val * (lowerTranslation b).val) i j = (lowerTranslation (a + b)).val i j
+    fin_cases i <;> fin_cases j <;> simp [lowerTranslation, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  have h0 : lowerTranslation 0 = (1 : SL2Z) := by
+    apply Subtype.ext
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [lowerTranslation]
+  have hM : (leftShearSwap (leftShearSwap p)).relative = p.relative := by
+    let s := (leftLevelScale p.level : ℤ)
+    change lowerTranslation (-s * -p.w) *
+      (lowerTranslation (-s * p.w) * p.relative * lowerTranslation (s * p.v)) *
+      lowerTranslation (s * -p.v) = _
+    calc
+      _ = (lowerTranslation (-s * -p.w) * lowerTranslation (-s * p.w)) *
+        p.relative * (lowerTranslation (s * p.v) * lowerTranslation (s * -p.v)) := by simp only [mul_assoc]
+      _ = _ := by rw [hT,hT,show -s * -p.w + -s * p.w = 0 by ring,
+        show s * p.v + s * -p.v = 0 by ring,h0,one_mul,mul_one]
+  have hL : (leftShearSwap (leftShearSwap p)).level = p.level := by
+    cases p
+    rfl
+  have hv : (leftShearSwap (leftShearSwap p)).v = p.v := neg_neg _
+  have hw : (leftShearSwap (leftShearSwap p)).w = p.w := neg_neg _
+  cases p with
+  | mk q v w g =>
+    rcases e : leftShearSwap (leftShearSwap ⟨q,v,w,g⟩) with ⟨q',v',w',g'⟩
+    rw [e] at hL hv hw hM
+    congr
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_swap_key (p : TypeIILeftPoint) :
+    leftPointKey (leftShearSwap p) = -p.relative 1 0 := by
+  have he := left_shear_swap_bottom (leftShearSwap p)
+  rw [left_shear_swap_involutive p] at he
+  linarith only [he]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_swap_congruences (p : TypeIILeftPoint) :
+    leftPointCongruences (leftShearSwap p) ↔ leftPointCongruences p := by
+  unfold leftPointCongruences
+  rw [left_shear_swap_bottom,left_shear_swap_key,dvd_neg,dvd_neg]
+  change _ ∧ _ ↔ _ ∧ _
+  exact and_comm
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private abbrev UpperPseudoKey := (ℕ × ℕ × ℕ × ℤ) × (Σ _ : ℤ × ℤ, ℕ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def upperPseudoKey (p : TypeIILeftPoint) : UpperPseudoKey :=
+  ((p.level.t,p.level.common,p.level.first,p.relative 0 0),
+    ⟨(p.v,p.w), p.level.auxiliary.gcd p.level.second⟩)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_upper_pseudo_gcd_data (p : TypeIILeftPoint)
+    (hN : 0 < p.level.second) (hAux : leftAuxiliaryDivides p.level)
+    (hS : 0 < leftLevelScale p.level) (hC : leftPointCongruences p)
+    (hc : p.relative 1 0 = 0) (hKey : leftPointKey p ≠ 0) :
+    let e := p.level.auxiliary.gcd p.level.second
+    let d := p.level.auxiliary / e
+    let n := p.level.second / e
+    0 < e ∧ 0 < d ∧ 0 < n ∧ d ∣ p.level.common * p.level.first ∧
+    p.level.auxiliary = d * e ∧ p.level.second = n * e ∧
+    e ∣ (p.w - p.v).natAbs ∧ n ∣ (leftPointKey p).natAbs := by
+  intro e d n
+  obtain ⟨he,hd,hn,hde,hne,hdiv⟩ := typeII_pseudodiagonal_gcd_split hN hAux.1 hAux.2
+  have hES : (e : ℤ) ∣ (leftLevelScale p.level : ℤ) := by
+    apply Int.natCast_dvd_natCast.mpr
+    rw [leftLevelScale]
+    exact (Nat.gcd_dvd_left _ _).trans ((dvd_mul_right _ _).trans (dvd_mul_right _ _))
+  have hs : (leftLevelScale p.level : ℤ) ≠ 0 := by exact_mod_cast hS.ne'
+  have hnD : (p.level.second : ℤ) ∣ leftPointKey p / (leftLevelScale p.level : ℤ) := by
+    obtain ⟨k,hk⟩ := hC.2
+    rw [Nat.cast_mul] at hk
+    rw [hk, mul_assoc, mul_comm (leftLevelScale p.level : ℤ),Int.mul_ediv_cancel _ hs]
+    exact dvd_mul_right _ _
+  have heD : (e : ℤ) ∣ leftPointKey p / (leftLevelScale p.level : ℤ) :=
+    (Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)).trans hnD
+  have heShift : e ∣ (p.w - p.v).natAbs := lower_shear_key_reduced_upper hs hES heD hc
+  have hnNat : p.level.second ∣ (leftPointKey p).natAbs :=
+    Int.natCast_dvd_natCast.mp (Int.dvd_natAbs.mpr ((dvd_mul_left _ _).trans
+      (by simpa only [Nat.cast_mul] using hC.2)))
+  refine ⟨he,hd,hn,hdiv,hde,hne,heShift,?_⟩
+  exact (dvd_mul_right n e).trans (hne ▸ hnNat)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_upper_pseudodiagonal_weighted {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (T N₀ N₁ N₂ V H B : ℕ) {R : ℝ},
+      0 < R → (∀ v ∈ L, v.natAbs ≤ V) →
+      (∀ p ∈ S, p.v ∈ L ∧ p.w ∈ L ∧
+        p.level.t ∈ Finset.Icc 1 T ∧ p.level.common ∈ Finset.Icc 1 N₀ ∧
+        p.level.first ∈ Finset.Icc 1 N₁ ∧ p.level.second ∈ Finset.Icc 1 N₂ ∧
+        leftAuxiliaryDivides p.level ∧ leftPointCongruences p ∧ p.relative 1 0 = 0 ∧
+        leftPointKey p ≠ 0 ∧ (leftPointKey p).natAbs ≤ H ∧ p.level.common * p.level.first ≤ H ∧
+        (p.relative 0 1).natAbs ≤ B) →
+      (∑ p ∈ S, (1 + ((p.relative 0 1).natAbs : ℝ) / R)⁻¹) ≤
+      C * (H : ℝ) ^ (2 * ε) * (T * N₀ * N₁ : ℝ) *
+        ((L.card : ℝ) * N₂ + (L.card : ℝ) ^ 2 * (C * ((2 * V : ℕ) : ℝ) ^ ε)) *
+        (1 + 2 * R * (1 + Real.log (B : ℝ))) := by
+  obtain ⟨A,hA,hDiv⟩ := nat_divisor_fiber_bound hε
+  obtain ⟨K,hK,hShift⟩ := shift_divisor_indices_card hε
+  let C := max (2 * A ^ 2) K
+  refine ⟨C,hK.trans_le (le_max_right _ _),fun S L T N₀ N₁ N₂ V H B R hR hL hS => ?_⟩
+  let signs : Finset ℤ := {1,-1}
+  let Q := (Finset.Icc 1 T ×ˢ Finset.Icc 1 N₀ ×ˢ Finset.Icc 1 N₁ ×ˢ signs) ×ˢ shiftDivisorIndices L N₂
+  let b (p : TypeIILeftPoint) := p.relative 0 1
+  let d (p : TypeIILeftPoint) := p.level.auxiliary / p.level.auxiliary.gcd p.level.second
+  let n (p : TypeIILeftPoint) := p.level.second / p.level.auxiliary.gcd p.level.second
+  have hData (p : TypeIILeftPoint) (hp : p ∈ S) :
+      let e := p.level.auxiliary.gcd p.level.second
+      0 < e ∧ 0 < d p ∧ 0 < n p ∧ d p ∣ p.level.common * p.level.first ∧
+        p.level.auxiliary = d p * e ∧ p.level.second = n p * e ∧
+        e ∣ (p.w - p.v).natAbs ∧ n p ∣ (leftPointKey p).natAbs := by
+    obtain ⟨_,_,ht,h₀,_,h₂,hAux,hcon,hc,hK,_,_,_⟩ := hS p hp
+    have ht' : 0 < p.level.t := Nat.pos_of_ne_zero (by have := (Finset.mem_Icc.mp ht).1; omega)
+    have h₀' : 0 < p.level.common := Nat.pos_of_ne_zero (by have := (Finset.mem_Icc.mp h₀).1; omega)
+    have h₂' : 0 < p.level.second := Nat.pos_of_ne_zero (by have := (Finset.mem_Icc.mp h₂).1; omega)
+    exact left_upper_pseudo_gcd_data p h₂' hAux (by unfold leftLevelScale; have := hAux.1; positivity) hcon hc hK
+  have hMap (p : TypeIILeftPoint) (hp : p ∈ S) : upperPseudoKey p ∈ Q := by
+    obtain ⟨hv,hw,ht,h₀,h₁,h₂,_,_,hc,_,_,_,_⟩ := hS p hp
+    obtain ⟨he,_,_,_,_,_,heShift,_⟩ := hData p hp
+    have hsign := (sl2_diagonal_entries_of_triangular p.relative (Or.inr hc)).1
+    refine Finset.mem_product.mpr ⟨Finset.mem_product.mpr ⟨ht,
+      Finset.mem_product.mpr ⟨h₀, Finset.mem_product.mpr ⟨h₁,?_⟩⟩⟩, ?_⟩
+    · simpa only [upperPseudoKey,signs,Finset.mem_insert,Finset.mem_singleton] using hsign
+    · apply Finset.mem_sigma.mpr
+      refine ⟨Finset.mem_product.mpr ⟨hv,hw⟩, Finset.mem_filter.mpr ⟨?_,heShift⟩⟩
+      exact Finset.mem_Icc.mpr ⟨he, (Nat.gcd_le_right _ (Nat.pos_of_ne_zero (by
+        have := (Finset.mem_Icc.mp h₂).1
+        omega))).trans (Finset.mem_Icc.mp h₂).2⟩
+  have hFib (j : ℤ) (_ : j ∈ boundedSignedEntries B) (k : UpperPseudoKey) (_ : k ∈ Q) :
+      ((((S.filter fun p => b p = j).filter fun p => upperPseudoKey p = k).card : ℕ) : ℝ) ≤
+        (A * (H : ℝ) ^ ε) ^ 2 := by
+    let F := (S.filter fun p => b p = j).filter fun p => upperPseudoKey p = k
+    let U := (k.1.2.1 * k.1.2.2.1).divisors
+    let K₀ := A * (H : ℝ) ^ ε
+    have hK₀ : 0 ≤ K₀ := by unfold K₀; positivity
+    have hCore (p : TypeIILeftPoint) (hp : p ∈ F) :
+        p.level.t = k.1.1 ∧ p.level.common = k.1.2.1 ∧ p.level.first = k.1.2.2.1 ∧
+          p.relative 0 0 = k.1.2.2.2 ∧ p.v = k.2.1.1 ∧ p.w = k.2.1.2 ∧
+          p.level.auxiliary.gcd p.level.second = k.2.2 := by
+      have h := (Finset.mem_filter.mp hp).2
+      exact ⟨congrArg (fun u : UpperPseudoKey => u.1.1) h,
+        congrArg (fun u : UpperPseudoKey => u.1.2.1) h, congrArg (fun u : UpperPseudoKey => u.1.2.2.1) h,
+        congrArg (fun u : UpperPseudoKey => u.1.2.2.2) h, congrArg (fun u : UpperPseudoKey => u.2.1.1) h,
+        congrArg (fun u : UpperPseudoKey => u.2.1.2) h, congrArg (fun u : UpperPseudoKey => u.2.2) h⟩
+    have hF (p : TypeIILeftPoint) (hp : p ∈ F) : p ∈ S ∧ b p = j :=
+      Finset.mem_filter.mp (Finset.mem_filter.mp hp).1
+    have hNonzero (p : TypeIILeftPoint) (hp : p ∈ F) : 0 < k.1.2.1 * k.1.2.2.1 := by
+      obtain ⟨_,h₀,h₁,_,_,_,_⟩ := hCore p hp
+      obtain ⟨_,_,_,hN₀,hN₁,_,_,_,_,_,_,_,_⟩ := hS p (hF p hp).1
+      rw [← h₀,← h₁]
+      exact Nat.mul_pos (Finset.mem_Icc.mp hN₀).1 (Finset.mem_Icc.mp hN₁).1
+    have hMap' (p : TypeIILeftPoint) (hp : p ∈ F) : d p ∈ U := by
+      obtain ⟨_,h₀,h₁,_,_,_,_⟩ := hCore p hp
+      have hd := (hData p (hF p hp).1).2.2.2.1
+      rw [h₀,h₁] at hd
+      exact Nat.mem_divisors.mpr ⟨hd,(hNonzero p hp).ne'⟩
+    have hU : F.Nonempty → (U.card : ℝ) ≤ K₀ := by
+      rintro ⟨p,hp⟩
+      obtain ⟨_,h₀,h₁,_,_,_,_⟩ := hCore p hp
+      have hH := (hS p (hF p hp).1).2.2.2.2.2.2.2.2.2.2.2.1
+      rw [h₀,h₁] at hH
+      exact hDiv U id (hNonzero p hp) hH (fun _ hu => (Nat.mem_divisors.mp hu).1) (fun _ _ _ _ h => h)
+    have hSub (d₀ : ℕ) : ((F.filter fun p => d p = d₀).card : ℝ) ≤ K₀ := by
+      let G := F.filter (fun p => d p = d₀)
+      rcases G.eq_empty_or_nonempty with hG | ⟨p,hp⟩
+      · change (G.card : ℝ) ≤ _
+        rw [hG,Finset.card_empty,Nat.cast_zero]
+        exact hK₀
+      have hEq (r : TypeIILeftPoint) (hr : r ∈ G) :
+          leftLevelScale r.level = d₀ * k.2.2 * k.1.2.1 * k.1.1 ^ 2 ∧
+            r.relative = p.relative ∧ r.v = p.v ∧ r.w = p.w := by
+        obtain ⟨hrF,hrD⟩ := Finset.mem_filter.mp hr
+        obtain ⟨ht,h₀,_,ha,hv,hw,he⟩ := hCore r hrF
+        obtain ⟨hpF,_⟩ := Finset.mem_filter.mp hp
+        obtain ⟨_,_,_,hpa,hpv,hpw,_⟩ := hCore p hpF
+        have hrd := (hData r (hF r hrF).1).2.2.2.2.1
+        rw [hrD,he] at hrd
+        refine ⟨by rw [leftLevelScale,hrd,h₀,ht],?_,hv.trans hpv.symm,hw.trans hpw.symm⟩
+        have hrc := (hS r (hF r hrF).1).2.2.2.2.2.2.2.2.1
+        have hpc := (hS p (hF p hpF).1).2.2.2.2.2.2.2.2.1
+        have htop := ha.trans hpa.symm
+        have hbottom := (sl2_diagonal_entries_of_triangular r.relative (Or.inr hrc)).2.trans
+          (htop.trans (sl2_diagonal_entries_of_triangular p.relative (Or.inr hpc)).2.symm)
+        apply Subtype.ext
+        ext i l
+        fin_cases i <;> fin_cases l
+        · exact htop
+        · exact (hF r hrF).2.trans (hF p hpF).2.symm
+        · exact hrc.trans hpc.symm
+        · exact hbottom
+      have hKey (r : TypeIILeftPoint) (hr : r ∈ G) : leftPointKey r = leftPointKey p := by
+        obtain ⟨hScale,hg,hv,hw⟩ := hEq r hr
+        unfold leftPointKey
+        rw [hScale,hg,hv,hw,← (hEq p hp).1]
+      have hpS := (hF p (Finset.mem_filter.mp hp).1).1
+      have hNz := (hS p hpS).2.2.2.2.2.2.2.2.2.1
+      have hH := (hS p hpS).2.2.2.2.2.2.2.2.2.2.1
+      apply hDiv G n (Int.natAbs_pos.mpr hNz) hH
+      · intro r hr
+        obtain ⟨hrF,_⟩ := Finset.mem_filter.mp hr
+        rw [← hKey r hr]
+        exact (hData r (hF r hrF).1).2.2.2.2.2.2.2
+      · intro r hr u hu hNU
+        obtain ⟨hrF,hrD⟩ := Finset.mem_filter.mp hr
+        obtain ⟨huF,huD⟩ := Finset.mem_filter.mp hu
+        obtain ⟨hrt,hr₀,hr₁,_,_,_,hrE⟩ := hCore r hrF
+        obtain ⟨hut,hu₀,hu₁,_,_,_,huE⟩ := hCore u huF
+        obtain ⟨_,_,_,_,hrAux,hr₂,_,_⟩ := hData r (hF r hrF).1
+        obtain ⟨_,_,_,_,huAux,hu₂,_,_⟩ := hData u (hF u huF).1
+        have hAux := hrAux.trans (by rw [hrD,hrE,← huE,← huD,← huAux])
+        have hSecond := hr₂.trans (by rw [hNU,hrE,← huE,← hu₂])
+        have hT := hrt.trans hut.symm
+        have h₀ := hr₀.trans hu₀.symm
+        have h₁ := hr₁.trans hu₁.symm
+        have hLevel : r.level = u.level := by
+          cases hR : r.level with
+          | mk rt r₀ r₁ r₂ rd =>
+            cases hU : u.level with
+            | mk ut u₀ u₁ u₂ ud =>
+              rw [hR,hU] at hAux hSecond hT h₀ h₁
+              congr
+        obtain ⟨_,hrM,hrV,hrW⟩ := hEq r hr
+        obtain ⟨_,huM,huV,huW⟩ := hEq u hu
+        have hg := hrM.trans huM.symm
+        have hv := hrV.trans huV.symm
+        have hw := hrW.trans huW.symm
+        cases r
+        cases u
+        congr
+    change (F.card : ℝ) ≤ K₀ ^ 2
+    rcases F.eq_empty_or_nonempty with hF₀ | hFN
+    · rw [hF₀,Finset.card_empty,Nat.cast_zero]
+      positivity
+    rw [Finset.card_eq_sum_card_fiberwise hMap',Nat.cast_sum]
+    calc
+      _ ≤ ∑ _ ∈ U, K₀ := Finset.sum_le_sum fun d _ => hSub d
+      _ = (U.card : ℝ) * K₀ := by rw [Finset.sum_const,nsmul_eq_mul]
+      _ ≤ K₀ ^ 2 := by rw [pow_two]; exact mul_le_mul_of_nonneg_right (hU hFN) hK₀
+  have hIn := sum_upper_entry_of_uniform_fibers S Q b upperPseudoKey B hR (sq_nonneg (A * (H : ℝ) ^ ε))
+    (fun p hp => (hS p hp).2.2.2.2.2.2.2.2.2.2.2.2) hMap hFib
+  have hQ : (Q.card : ℝ) =
+      (2 * (T * N₀ * N₁ : ℝ)) * (shiftDivisorIndices L N₂).card := by
+    simp only [Q,Finset.card_product,Nat.card_Icc,Nat.add_sub_cancel,
+      show signs.card = 2 by decide,Nat.cast_mul,Nat.cast_ofNat]
+    ring
+  have hShift' :
+      ((shiftDivisorIndices L N₂).card : ℝ) ≤
+        (L.card : ℝ) * N₂ + (L.card : ℝ) ^ 2 * (C * ((2 * V : ℕ) : ℝ) ^ ε) := by
+    apply (hShift L V N₂ hL).trans
+    gcongr
+    exact le_max_right _ _
+  rw [hQ] at hIn
+  have hCoeff : 2 * (A * (H : ℝ) ^ ε) ^ 2 ≤ C * (H : ℝ) ^ (2 * ε) := by
+    rw [mul_pow,mul_comm (2 : ℝ) ε,Real.rpow_mul (Nat.cast_nonneg H),Real.rpow_two,← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
+  refine hIn.trans ?_
+  have hLog : 0 ≤ 1 + 2 * R * (1 + Real.log (B : ℝ)) := by
+    rcases Nat.eq_zero_or_pos B with rfl | hB
+    · simpa only [Nat.cast_zero,Real.log_zero,add_zero,mul_one] using
+        (show 0 ≤ 1 + 2 * R by positivity)
+    · exact add_nonneg zero_le_one (mul_nonneg (by positivity)
+        (add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast hB))))
+  rw [show (A * (H : ℝ) ^ ε) ^ 2 * (2 * (T * N₀ * N₁ : ℝ) * (shiftDivisorIndices L N₂).card) =
+    (2 * (A * (H : ℝ) ^ ε) ^ 2) * (T * N₀ * N₁ : ℝ) * (shiftDivisorIndices L N₂).card by ring]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_right hCoeff (by positivity))
+    hShift' (Nat.cast_nonneg _) (by positivity)) hLog
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private abbrev DoubleDiagonalKey := (ℕ × ℕ × ℕ × ℕ) × ℤ × ℤ
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def doubleDiagonalKey (p : TypeIILeftPoint) : DoubleDiagonalKey :=
+  ((p.level.t,p.level.common,p.level.first,p.level.second),p.v,p.relative 0 0)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_double_diagonal_weighted {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (T N₀ N₁ N₂ H B : ℕ) {R : ℝ},
+      0 < R →
+      (∀ p ∈ S, p.v ∈ L ∧ p.level.t ∈ Finset.Icc 1 T ∧ p.level.common ∈ Finset.Icc 1 N₀ ∧
+        p.level.first ∈ Finset.Icc 1 N₁ ∧ p.level.second ∈ Finset.Icc 1 N₂ ∧
+        leftAuxiliaryDivides p.level ∧ p.relative 1 0 = 0 ∧ leftPointKey p = 0 ∧
+        p.level.common * p.level.first * p.level.second ≤ H ∧ (p.relative 0 1).natAbs ≤ B) →
+      (∑ p ∈ S, (1 + ((p.relative 0 1).natAbs : ℝ) / R)⁻¹) ≤
+        C * (H : ℝ) ^ ε * (T * N₀ * N₁ * N₂ : ℝ) * (L.card : ℝ) *
+          (1 + 2 * R * (1 + Real.log (B : ℝ))) := by
+  obtain ⟨A,hA,hDiv⟩ := nat_divisor_fiber_bound hε
+  refine ⟨2 * A, by positivity, fun S L T N₀ N₁ N₂ H B R hR hS => ?_⟩
+  let signs : Finset ℤ := {1,-1}
+  let Q := (Finset.Icc 1 T ×ˢ Finset.Icc 1 N₀ ×ˢ Finset.Icc 1 N₁ ×ˢ Finset.Icc 1 N₂) ×ˢ L ×ˢ signs
+  let b (p : TypeIILeftPoint) := p.relative 0 1
+  have hMap (p : TypeIILeftPoint) (hp : p ∈ S) : doubleDiagonalKey p ∈ Q := by
+    obtain ⟨hv,ht,h₀,h₁,h₂,_,hc,_,_,_⟩ := hS p hp
+    have hDiag := (sl2_diagonal_entries_of_triangular p.relative (Or.inr hc)).1
+    exact Finset.mem_product.mpr ⟨(left_level_members_of_box p.level T N₀ N₁ N₂).2 ⟨ht,h₀,h₁,h₂⟩,
+      Finset.mem_product.mpr ⟨hv, by simpa only [doubleDiagonalKey,signs,Finset.mem_insert,Finset.mem_singleton] using hDiag⟩⟩
+  have hFiber (j : ℤ) (_ : j ∈ boundedSignedEntries B) (k : DoubleDiagonalKey) (_ : k ∈ Q) :
+      ((((S.filter fun p => b p = j).filter fun p => doubleDiagonalKey p = k).card : ℕ) : ℝ) ≤
+        A * (H : ℝ) ^ ε := by
+    let F := (S.filter fun p => b p = j).filter fun p => doubleDiagonalKey p = k
+    let P := k.1.2.1 * k.1.2.2.1 * k.1.2.2.2
+    rcases F.eq_empty_or_nonempty with hF₀ | ⟨p,hp⟩
+    · change (F.card : ℝ) ≤ _
+      rw [hF₀,Finset.card_empty,Nat.cast_zero]
+      positivity
+    have hMain (p : TypeIILeftPoint) (hp : p ∈ F) :
+        p ∈ S ∧ p.relative 0 1 = j ∧ p.level.t = k.1.1 ∧ p.level.common = k.1.2.1 ∧
+          p.level.first = k.1.2.2.1 ∧ p.level.second = k.1.2.2.2 ∧ p.v = k.2.1 ∧ p.relative 0 0 = k.2.2 := by
+      obtain ⟨hpS,hK⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hp,bp⟩ := Finset.mem_filter.mp hpS
+      exact ⟨hp,bp,congrArg (fun z : DoubleDiagonalKey => z.1.1) hK,
+        congrArg (fun z : DoubleDiagonalKey => z.1.2.1) hK,
+        congrArg (fun z : DoubleDiagonalKey => z.1.2.2.1) hK,
+        congrArg (fun z : DoubleDiagonalKey => z.1.2.2.2) hK,
+        congrArg (fun z : DoubleDiagonalKey => z.2.1) hK,congrArg (fun z : DoubleDiagonalKey => z.2.2) hK⟩
+    obtain ⟨hpS,_,_,h₀,h₁,h₂,_,_⟩ := hMain p hp
+    obtain ⟨_,_,hP₀,hP₁,hP₂,_,_,_,hPoly,_⟩ := hS p hpS
+    have hP : 0 < P := by
+      unfold P
+      rw [← h₀,← h₁,← h₂]
+      exact Nat.mul_pos (Nat.mul_pos (Finset.mem_Icc.mp hP₀).1 (Finset.mem_Icc.mp hP₁).1)
+        (Finset.mem_Icc.mp hP₂).1
+    have hPH : P ≤ H := by simpa only [P,← h₀,← h₁,← h₂] using hPoly
+    apply hDiv F (fun p => p.level.auxiliary) hP hPH
+    · intro r hr
+      obtain ⟨hrS,_,_,hr₀,hr₁,hr₂,_,_⟩ := hMain r hr
+      simpa only [P,← hr₀,← hr₁,← hr₂] using (hS r hrS).2.2.2.2.2.1.2
+    · intro r hr u hu hAux
+      change r.level.auxiliary = u.level.auxiliary at hAux
+      obtain ⟨hrS,hrb,hrt,hr₀,hr₁,hr₂,hrv,hra⟩ := hMain r hr
+      obtain ⟨huS,hub,hut,hu₀,hu₁,hu₂,huv,hua⟩ := hMain u hu
+      have hT := hrt.trans hut.symm
+      have h₀ := hr₀.trans hu₀.symm
+      have h₁ := hr₁.trans hu₁.symm
+      have h₂ := hr₂.trans hu₂.symm
+      have hLevel : r.level = u.level := by
+        cases hR : r.level
+        cases hU : u.level
+        rw [hR,hU] at hAux hT h₀ h₁ h₂
+        congr
+      have hv : r.v = u.v := hrv.trans huv.symm
+      obtain ⟨_,ht,h₀,_,_,hD,hrc,hrk,_,_⟩ := hS r hrS
+      obtain ⟨_,_,_,_,_,_,huc,huk,_,_⟩ := hS u huS
+      have hSPos : 0 < leftLevelScale r.level := by
+        unfold leftLevelScale
+        have := (Finset.mem_Icc.mp ht).1
+        have := (Finset.mem_Icc.mp h₀).1
+        have := hD.1
+        positivity
+      have hS' : (leftLevelScale r.level : ℤ) ≠ 0 := by exact_mod_cast hSPos.ne'
+      rw [leftPointKey, ← hLevel, ← hv] at huk
+      obtain ⟨hw,hg⟩ := lower_shear_key_vanishing_unique hS' hrk huk hrc huc (hrb.trans hub.symm) (hra.trans hua.symm)
+      cases r
+      cases u
+      congr
+  have h := sum_upper_entry_of_uniform_fibers S Q b doubleDiagonalKey B hR
+    (by positivity : 0 ≤ A * (H : ℝ) ^ ε) (fun p hp => (hS p hp).2.2.2.2.2.2.2.2.2)
+    hMap hFiber
+  convert h using 1
+  simp only [Q,Finset.card_product,Nat.card_Icc,Nat.add_sub_cancel,
+    show signs.card = 2 by decide,Nat.cast_mul,Nat.cast_ofNat]
+  ring
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def reducedLowerEntry (p : TypeIILeftPoint) : ℤ := p.relative 1 0 / p.level.auxiliary
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def levelWithoutAuxiliary (q : TypeIILeftLevel) : ℕ := q.common * q.t ^ 2
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_lower_triangular_reduced_factors (p : TypeIILeftPoint)
+    (hA : leftAuxiliaryDivides p.level) (hC : leftPointCongruences p)
+    (hb : p.relative 0 1 = 0) (hc : p.relative 1 0 ≠ 0) (hKey : leftPointKey p ≠ 0) :
+    let k := reducedLowerEntry p
+    let E := (levelWithoutAuxiliary p.level : ℤ) * p.relative 0 0 * (p.w - p.v) - k
+    p.relative 1 0 = (p.level.auxiliary : ℤ) * k ∧ k ≠ 0 ∧
+      p.level.t ^ 2 * p.level.common * p.level.first ∣ k.natAbs ∧
+      leftPointKey p = (p.level.auxiliary : ℤ) * E ∧ E ≠ 0 ∧ p.level.second ∣ E.natAbs := by
+  intro k E
+  have hA' : (p.level.auxiliary : ℤ) ≠ 0 := by exact_mod_cast hA.1.ne'
+  have hs : leftLevelScale p.level = p.level.auxiliary * levelWithoutAuxiliary p.level := by
+    unfold leftLevelScale levelWithoutAuxiliary
+    ring
+  have hDiv : (p.level.auxiliary : ℤ) ∣ p.relative 1 0 := by
+    have h := hC.1
+    rw [hs, Nat.cast_mul, Nat.cast_mul] at h
+    exact (dvd_mul_right _ _).trans ((dvd_mul_right _ _).trans h)
+  have hEntry := (Int.ediv_mul_cancel hDiv).symm
+  rw [mul_comm] at hEntry
+  change p.relative 1 0 = (p.level.auxiliary : ℤ) * k at hEntry
+  have hk : k ≠ 0 := by
+    intro h
+    exact hc (by simp [hEntry,h])
+  have hLower := hC.1
+  rw [hs, Nat.cast_mul,Nat.cast_mul,mul_assoc,hEntry,mul_dvd_mul_iff_left hA'] at hLower
+  have hNat : levelWithoutAuxiliary p.level * p.level.first ∣ k.natAbs := by
+    apply Int.natCast_dvd_natCast.mp
+    rw [Nat.cast_mul]
+    exact Int.dvd_natAbs.mpr hLower
+  have hE : leftPointKey p = (p.level.auxiliary : ℤ) * E := by
+    unfold leftPointKey leftShearKey
+    rw [hs, Nat.cast_mul, hb, mul_zero, add_zero, hEntry,
+      (sl2_diagonal_entries_of_triangular p.relative (Or.inl hb)).2]
+    dsimp only [E]
+    ring
+  have hEnz : E ≠ 0 := by
+    intro h
+    exact hKey (by simp [hE,h])
+  have hUpper := hC.2
+  rw [hE, hs, Nat.cast_mul,Nat.cast_mul,mul_assoc,mul_dvd_mul_iff_left hA'] at hUpper
+  refine ⟨hEntry,hk,by simpa only [levelWithoutAuxiliary,mul_comm p.level.common] using hNat,
+    hE,hEnz,?_⟩
+  exact Int.natCast_dvd_natCast.mp (Int.dvd_natAbs.mpr ((dvd_mul_left _ _).trans hUpper))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_lower_triangular_reduced_entry_bound (p : TypeIILeftPoint)
+    {D R : ℝ} (hD : 0 < D) (hR : 0 < R) (hAux : D ≤ (p.level.auxiliary : ℝ))
+    (hEntry : p.relative 1 0 = (p.level.auxiliary : ℤ) * reducedLowerEntry p)
+    (hk : reducedLowerEntry p ≠ 0) :
+    (1 + R * ((p.relative 1 0).natAbs : ℝ))⁻¹ ≤
+      (D * R)⁻¹ * ((reducedLowerEntry p).natAbs : ℝ)⁻¹ := by
+  let k : ℝ := (reducedLowerEntry p).natAbs
+  have hk' : 0 < k := by
+    dsimp only [k]
+    exact_mod_cast Int.natAbs_pos.mpr hk
+  have hcd : ((p.relative 1 0).natAbs : ℝ) = (p.level.auxiliary : ℝ) * k := by
+    rw [hEntry,Int.natAbs_mul,Int.natAbs_natCast,Nat.cast_mul]
+  rw [hcd,← mul_inv]
+  apply (inv_le_inv₀ (by positivity) (by positivity)).mpr
+  have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAux hR.le) hk'.le
+  nlinarith only [h]
+
+end
+
+noncomputable section
+
+open Finset
+
+open LpfBaselineDensity
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def lowerFactorTuple (p : TypeIILeftPoint) : SkewLowerFactors :=
+  ((p.level.t,p.level.common,p.level.first),p.level.second,p.level.auxiliary)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_lower_triangular_weighted {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (H : ℕ) {D R : ℝ},
+      0 < D → 0 < R →
+      (∀ p ∈ S, p.v ∈ L ∧ p.w ∈ L ∧ leftAuxiliaryDivides p.level ∧ leftPointCongruences p ∧
+        p.relative 0 1 = 0 ∧ p.relative 1 0 ≠ 0 ∧ leftPointKey p ≠ 0 ∧
+        D ≤ (p.level.auxiliary : ℝ) ∧ (reducedLowerEntry p).natAbs ≤ H ∧
+        ((levelWithoutAuxiliary p.level : ℤ) * p.relative 0 0 * (p.w - p.v) - reducedLowerEntry p).natAbs ≤ H ∧
+        0 < p.level.common * p.level.first * p.level.second ∧ p.level.common * p.level.first * p.level.second ≤ H) →
+      (∑ p ∈ S, (1 + R * ((p.relative 1 0).natAbs : ℝ))⁻¹) ≤
+        C * (L.card : ℝ) ^ 2 * (D * R)⁻¹ * (H : ℝ) ^ ε * (1 + Real.log (H : ℝ)) := by
+  let e := ε / 5
+  have he : 0 < e := div_pos hε (by norm_num)
+  obtain ⟨A,hA,hCount⟩ := typeII_lower_entry_level_fibers he
+  obtain ⟨B,hB,hDiv⟩ := divisor_count_le_rpow he
+  refine ⟨4 * A ^ 2 * B ^ 3, by positivity,fun S L H D R hD hR hS => ?_⟩
+  let T := (boundedSignedEntries H).filter (· ≠ 0)
+  let signs : Finset ℤ := {1,-1}
+  let U := L ×ˢ L ×ˢ signs
+  let f (p : TypeIILeftPoint) := (p.v,p.w,p.relative 0 0)
+  let K := A ^ 2 * B ^ 3 * (H : ℝ) ^ ε
+  let W (k : ℤ) := (D * R)⁻¹ * (k.natAbs : ℝ)⁻¹
+  have hK : 0 ≤ K := by unfold K; positivity
+  have hData (p : TypeIILeftPoint) (hp : p ∈ S) := by
+    obtain ⟨_,_,hAux,hcon,hb,hc,hKey,_,_,_,_,_⟩ := hS p hp
+    exact left_lower_triangular_reduced_factors p hAux hcon hb hc hKey
+  have hMap (p : TypeIILeftPoint) (hp : p ∈ S) : reducedLowerEntry p ∈ T :=
+    Finset.mem_filter.mpr ⟨mem_bounded_signed_entries.mpr (hS p hp).2.2.2.2.2.2.2.2.1,(hData p hp).2.1⟩
+  have hLocal (k : ℤ) (hk : k ∈ T) :
+      (((S.filter (fun p => reducedLowerEntry p = k)).card : ℕ) : ℝ) ≤ 2 * (L.card : ℝ) ^ 2 * K := by
+    let F := S.filter (fun p => reducedLowerEntry p = k)
+    have hk₀ := Int.natAbs_pos.mpr (Finset.mem_filter.mp hk).2
+    have hkH := mem_bounded_signed_entries.mp (Finset.mem_filter.mp hk).1
+    have hMap' (p : TypeIILeftPoint) (hp : p ∈ F) : f p ∈ U := by
+      obtain ⟨hv,hw,_,_,hb,_,_,_,_,_,_,_⟩ := hS p (Finset.mem_filter.mp hp).1
+      have hsgn := (sl2_diagonal_entries_of_triangular p.relative (Or.inl hb)).1
+      exact Finset.mem_product.mpr ⟨hv,Finset.mem_product.mpr ⟨hw,by
+        simpa only [f,signs,Finset.mem_insert,Finset.mem_singleton] using hsgn⟩⟩
+    have hSub (z : ℤ × ℤ × ℤ) :
+        (((F.filter (fun p => f p = z)).card : ℕ) : ℝ) ≤ K := by
+      let G := F.filter (fun p => f p = z)
+      let Q := G.image lowerFactorTuple
+      have hCore (p : TypeIILeftPoint) (hp : p ∈ G) :
+          p ∈ S ∧ reducedLowerEntry p = k ∧ p.v = z.1 ∧ p.w = z.2.1 ∧ p.relative 0 0 = z.2.2 := by
+        obtain ⟨hp,hZ⟩ := Finset.mem_filter.mp hp
+        obtain ⟨hp,hk⟩ := Finset.mem_filter.mp hp
+        exact ⟨hp,hk,congrArg Prod.fst hZ,congrArg (fun t : ℤ × ℤ × ℤ => t.2.1) hZ,
+          congrArg (fun t : ℤ × ℤ × ℤ => t.2.2) hZ⟩
+      have hInj : Set.InjOn lowerFactorTuple (G : Set TypeIILeftPoint) := by
+        intro p hp r hr hpq
+        obtain ⟨hp,hpK,hpv,hpw,hpa⟩ := hCore p hp
+        obtain ⟨hr,hrK,hrv,hrw,hra⟩ := hCore r hr
+        have hAux : p.level.auxiliary = r.level.auxiliary := congrArg (fun q : SkewLowerFactors => q.2.2) hpq
+        have hEntry := (hData p hp).1
+        have hEntry' := (hData r hr).1
+        rw [hpK,hAux,← hrK,← hEntry'] at hEntry
+        have h₁ : p.level.t = r.level.t := congrArg (fun q : SkewLowerFactors => q.1.1) hpq
+        have h₂ : p.level.common = r.level.common := congrArg (fun q : SkewLowerFactors => q.1.2.1) hpq
+        have h₃ : p.level.first = r.level.first := congrArg (fun q : SkewLowerFactors => q.1.2.2) hpq
+        have h₄ : p.level.second = r.level.second := congrArg (fun q : SkewLowerFactors => q.2.1) hpq
+        have hLevel : p.level = r.level := by
+          cases hP : p.level
+          cases hR : r.level
+          rw [hP,hR] at h₁ h₂ h₃ h₄ hAux
+          congr
+        have hUpper₀ : p.relative 0 1 = 0 := (hS p hp).2.2.2.2.1
+        have hUpper₁ : r.relative 0 1 = 0 := (hS r hr).2.2.2.2.1
+        have ha : p.relative 0 0 = r.relative 0 0 := hpa.trans hra.symm
+        have hg : p.relative = r.relative := by
+          apply Subtype.ext
+          ext a b
+          fin_cases a <;> fin_cases b
+          · exact ha
+          · exact hUpper₀.trans hUpper₁.symm
+          · exact hEntry
+          · exact (sl2_diagonal_entries_of_triangular p.relative (Or.inl hUpper₀)).2.trans <|
+              ha.trans (sl2_diagonal_entries_of_triangular r.relative (Or.inl hUpper₁)).2.symm
+        have hv := hpv.trans hrv.symm
+        have hw := hpw.trans hrw.symm
+        cases p
+        cases r
+        congr
+      let E (q : ℕ × ℕ × ℕ) := ((q.2.1 * q.1 ^ 2 : ℕ) : ℤ) * z.2.2 * (z.2.1 - z.1) - k
+      have hQ (q : SkewLowerFactors) (hq : q ∈ Q) :
+          skewLowerLevelBase q.1 ∣ k.natAbs ∧ E q.1 ≠ 0 ∧
+          q.2.1 ∣ (E q.1).natAbs ∧ (E q.1).natAbs ≤ H ∧
+          q.2.2 ∣ q.1.2.1 * q.1.2.2 * q.2.1 ∧ 0 < q.1.2.1 * q.1.2.2 * q.2.1 ∧
+          q.1.2.1 * q.1.2.2 * q.2.1 ≤ H := by
+        obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hq
+        obtain ⟨hp,hPk,hv,hw,ha⟩ := hCore p hp
+        obtain ⟨_,_,hAux,_,_,_,_,_,_,hE,hN₀,hN⟩ := hS p hp
+        obtain ⟨_,_,hLow,_,hEnz,hHigh⟩ := hData p hp
+        rw [hPk] at hLow
+        have hID : E (lowerFactorTuple p).1 =
+            (levelWithoutAuxiliary p.level : ℤ) * p.relative 0 0 * (p.w - p.v) - reducedLowerEntry p := by
+          simp only [E,lowerFactorTuple,levelWithoutAuxiliary,hPk,hv,hw,ha]
+        exact ⟨hLow,hID.symm ▸ hEnz,hID.symm ▸ hHigh,hID.symm ▸ hE,hAux.2,hN₀,hN⟩
+      have h := hCount Q hk₀ H H E hQ
+      have hD' : (k.natAbs.divisors.card : ℝ) ≤ B * (H : ℝ) ^ e :=
+        (hDiv _ hk₀).trans (mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow (by positivity) (by exact_mod_cast hkH) he.le) hB.le)
+      change (G.card : ℝ) ≤ K
+      rw [← Finset.card_image_of_injOn hInj]
+      refine h.trans ?_
+      calc
+        _ ≤ (B * (H : ℝ) ^ e) ^ 3 * (A * (H : ℝ) ^ e) * (A * (H : ℝ) ^ e) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ (by positivity) hD' _) (by positivity)) (by positivity)
+        _ = K := by
+          have hr : ((H : ℝ) ^ e) ^ 5 = (H : ℝ) ^ ε := by
+            rw [← Real.rpow_mul_natCast (Nat.cast_nonneg H)]
+            congr 1
+            unfold e
+            push_cast
+            ring
+          unfold K
+          rw [← hr]
+          ring
+    change (F.card : ℝ) ≤ _
+    rw [Finset.card_eq_sum_card_fiberwise hMap',Nat.cast_sum]
+    refine (Finset.sum_le_sum (fun u _ => hSub u)).trans_eq ?_
+    simp only [U,Finset.sum_const,nsmul_eq_mul,Finset.card_product,show signs.card = 2 by decide,
+      Nat.cast_mul,Nat.cast_ofNat]
+    ring
+  have hC (p : TypeIILeftPoint) (hp : p ∈ S) :
+    (1 + R * ((p.relative 1 0).natAbs : ℝ))⁻¹ ≤ W (reducedLowerEntry p) :=
+    left_lower_triangular_reduced_entry_bound p hD hR (hS p hp).2.2.2.2.2.2.2.1
+      (hData p hp).1 (hData p hp).2.1
+  calc
+    _ ≤ ∑ p ∈ S, W (reducedLowerEntry p) := Finset.sum_le_sum hC
+    _ ≤ ∑ k ∈ T, (2 * (L.card : ℝ) ^ 2 * K) * W k :=
+      sum_weights_by_fibers S T reducedLowerEntry W (fun _ => 2 * (L.card : ℝ) ^ 2 * K)
+        hMap (fun k _ => by unfold W; positivity) hLocal
+    _ = (2 * (L.card : ℝ) ^ 2 * K * (D * R)⁻¹) * ∑ k ∈ T, (k.natAbs : ℝ)⁻¹ := by
+      unfold W
+      simp only [Finset.mul_sum,mul_assoc]
+    _ ≤ _ := (mul_le_mul_of_nonneg_left (signed_nonzero_harmonic_le H) (by positivity)).trans_eq
+      (by unfold K; ring)
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_lower_pseudodiagonal_weighted {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (T N₀ N₁ N₂ V H B : ℕ) {R : ℝ},
+      0 < R → (∀ v ∈ L, v.natAbs ≤ V) →
+      (∀ p ∈ S, p.v ∈ L ∧ p.w ∈ L ∧
+        p.level.t ∈ Finset.Icc 1 T ∧ p.level.common ∈ Finset.Icc 1 N₀ ∧
+        p.level.first ∈ Finset.Icc 1 N₁ ∧ p.level.second ∈ Finset.Icc 1 N₂ ∧
+        leftAuxiliaryDivides p.level ∧ leftPointCongruences p ∧ leftPointKey p = 0 ∧
+        p.relative 1 0 ≠ 0 ∧ (p.relative 1 0).natAbs ≤ H ∧ p.level.common * p.level.second ≤ H ∧
+        (p.relative 0 1).natAbs ≤ B) →
+      (∑ p ∈ S, (1 + ((p.relative 0 1).natAbs : ℝ) / R)⁻¹) ≤
+      C * (H : ℝ) ^ (2 * ε) * (T * N₀ * N₂ : ℝ) *
+        ((L.card : ℝ) * N₁ + (L.card : ℝ) ^ 2 * (C * ((2 * V : ℕ) : ℝ) ^ ε)) *
+        (1 + 2 * R * (1 + Real.log (B : ℝ))) := by
+  obtain ⟨C,hC,hCount⟩ := typeii_left_upper_pseudodiagonal_weighted hε
+  refine ⟨C,hC,fun S L T N₀ N₁ N₂ V H B R hR hL hS => ?_⟩
+  let S' := S.image leftShearSwap
+  let L' := L.image Neg.neg
+  have hCard : L'.card = L.card := Finset.card_image_of_injective _ (neg_injective)
+  have hL' : ∀ v ∈ L', Int.natAbs v ≤ V := by
+    intro v hv
+    obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hv
+    simpa only [Int.natAbs_neg] using hL z hz
+  have hData (p : TypeIILeftPoint) (hp : p ∈ S') : p.v ∈ L' ∧ p.w ∈ L' ∧
+      p.level.t ∈ Finset.Icc 1 T ∧ p.level.common ∈ Finset.Icc 1 N₀ ∧
+      p.level.first ∈ Finset.Icc 1 N₂ ∧ p.level.second ∈ Finset.Icc 1 N₁ ∧
+      leftAuxiliaryDivides p.level ∧ leftPointCongruences p ∧ p.relative 1 0 = 0 ∧
+      leftPointKey p ≠ 0 ∧ (leftPointKey p).natAbs ≤ H ∧ p.level.common * p.level.first ≤ H ∧
+      (p.relative 0 1).natAbs ≤ B := by
+    obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨hv,hw,ht,h₀,h₁,h₂,hAux,hCon,hKey,hc,hcH,hProd,hb⟩ := hS q hq
+    have hAux' : leftAuxiliaryDivides (swapLeftLevel q.level) := by
+      simpa only [leftAuxiliaryDivides,swapLeftLevel,mul_right_comm q.level.common] using hAux
+    rw [left_shear_swap_bottom,left_shear_swap_key,left_shear_swap_upper,neg_eq_zero,neg_ne_zero,
+      Int.natAbs_neg,left_shear_swap_congruences]
+    exact ⟨Finset.mem_image_of_mem _ hv,Finset.mem_image_of_mem _ hw,ht,h₀,h₂,h₁,
+      hAux',hCon,hKey,hc,hcH,hProd,hb⟩
+  have h := hCount S' L' T N₀ N₂ N₁ V H B hR hL' hData
+  unfold S' at h
+  rw [Finset.sum_image (left_shear_swap_involutive.injective.injOn)] at h
+  simpa only [left_shear_swap_upper,hCard] using h
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_box_reduced_keys {L : Finset ℤ} {T N₀ N₁ N₂ Z B H : ℕ} {D : ℝ}
+    {p : TypeIILeftPoint} (h : TypeIILeftBox L T N₀ N₁ N₂ Z B H D p)
+    (hb : p.relative 0 1 = 0) (hc : p.relative 1 0 ≠ 0) (hk : leftPointKey p ≠ 0) :
+    (reducedLowerEntry p).natAbs ≤ H ∧
+    ((levelWithoutAuxiliary p.level : ℤ) * p.relative 0 0 * (p.w - p.v) - reducedLowerEntry p).natAbs ≤ H := by
+  obtain ⟨hEntry,_,_,hKey,_,_⟩ := left_lower_triangular_reduced_factors p h.auxiliary_divides h.congruences hb hc hk
+  have hD : 1 ≤ p.level.auxiliary := h.auxiliary_divides.1
+  have hLower := h.lower_bounded
+  have hUpper := h.key_bounded
+  rw [hEntry,Int.natAbs_mul,Int.natAbs_natCast] at hLower
+  rw [hKey,Int.natAbs_mul,Int.natAbs_natCast] at hUpper
+  exact ⟨(Nat.le_mul_of_pos_left _ hD).trans hLower,(Nat.le_mul_of_pos_left _ hD).trans hUpper⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_weighted_box_count {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (T N₀ N₁ N₂ V Z B H : ℕ)
+      {D R : ℝ}, 1 ≤ H → 1 ≤ B → 0 < D → 0 < R → (∀ v ∈ L, v.natAbs ≤ V) →
+      (∀ p ∈ S, TypeIILeftBox L T N₀ N₁ N₂ Z B H D p) →
+      (∑ p ∈ S, (Real.sqrt (1 + skewedMatrixHeight R p.relative))⁻¹) ≤
+        C * (((H : ℝ) ^ (2 * ε)) * (T * N₀ * (L.card : ℝ)) *
+          ((N₁ : ℝ) * N₂ + (N₁ + (N₂ : ℝ)) * (L.card : ℝ) * (C * ((2 * V : ℕ) : ℝ) ^ ε)) *
+          (1 + 2 * R * (1 + Real.log (B : ℝ))) +
+          (L.card : ℝ) ^ 2 * ((D * R)⁻¹ * (H : ℝ) ^ ε * (1 + Real.log (H : ℝ)) +
+            ((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ ε * (H : ℝ) ^ (2 * ε))) := by
+  obtain ⟨A,hA,hTri⟩ := typeii_left_lower_triangular_weighted hε
+  obtain ⟨B₀,hB₀,hOff⟩ := typeii_left_both_nonzero_weighted hε
+  obtain ⟨C₁,hC₁,hUp⟩ := typeii_left_upper_pseudodiagonal_weighted hε
+  obtain ⟨C₂,hC₂,hLow⟩ := typeii_left_lower_pseudodiagonal_weighted hε
+  obtain ⟨C₀,hC₀,hDiag⟩ := typeii_left_double_diagonal_weighted hε
+  let K := 1 + A + B₀ + C₁ + C₂ + C₀
+  let C' := 5 * K
+  let C := 3 * C'
+  have hK : 1 ≤ K := by unfold K; linarith only [hA,hB₀,hC₁,hC₂,hC₀]
+  have hC : K ≤ C := by unfold C C'; linarith only [hK]
+  refine ⟨C,le_trans hK hC,fun S L T N₀ N₁ N₂ V Z B H D R hH hB hD hR hL hS => ?_⟩
+  let W (p : TypeIILeftPoint) := (Real.sqrt (1 + skewedMatrixHeight R p.relative))⁻¹
+  let U (p : TypeIILeftPoint) := (1 + ((p.relative 0 1).natAbs : ℝ) / R)⁻¹
+  let V₀ (p : TypeIILeftPoint) := (1 + R * ((p.relative 1 0).natAbs : ℝ))⁻¹
+  let J (p : TypeIILeftPoint) := (1 + ((p.relative 0 0).natAbs : ℝ) + ((p.relative 1 1).natAbs : ℝ))⁻¹
+  let P := S.filter fun p => p.relative 1 0 = 0
+  let Q := S.filter fun p => p.relative 1 0 ≠ 0
+  let P₀ := P.filter fun p => leftPointKey p = 0
+  let P₁ := P.filter fun p => leftPointKey p ≠ 0
+  let Q₀ := Q.filter fun p => leftPointKey p = 0
+  let Q₁ := Q.filter fun p => leftPointKey p ≠ 0
+  let Q₂ := Q₁.filter fun p => p.relative 0 1 = 0
+  let Q₃ := Q₁.filter fun p => p.relative 0 1 ≠ 0
+  let G := 1 + 2 * R * (1 + Real.log (B : ℝ))
+  let F := (H : ℝ) ^ (2 * ε)
+  let K₀ := F * (T * N₀ * (L.card : ℝ)) * ((N₁ : ℝ) * N₂) * G
+  let K₁ := F * (T * N₀ * (L.card : ℝ)) * ((L.card : ℝ) * N₁ * (C * ((2 * V : ℕ) : ℝ) ^ ε)) * G
+  let K₂ := F * (T * N₀ * (L.card : ℝ)) * ((L.card : ℝ) * N₂ * (C * ((2 * V : ℕ) : ℝ) ^ ε)) * G
+  let K₃ := (L.card : ℝ) ^ 2 * ((D * R)⁻¹ * (H : ℝ) ^ ε * (1 + Real.log (H : ℝ)))
+  let K₄ := (L.card : ℝ) ^ 2 * (((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ ε * (H : ℝ) ^ (2 * ε))
+  have hG : 0 ≤ G := by
+    have hLog := Real.log_nonneg (show (1 : ℝ) ≤ B by exact_mod_cast hB)
+    unfold G
+    positivity
+  have hF : (H : ℝ) ^ ε ≤ F := by
+    unfold F
+    apply Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hH)
+    linarith only [hε]
+  have hCn (a : ℝ) (haK : a ≤ K) {v w : ℝ} (hv : 0 ≤ v) (hvw : v ≤ w) :
+      5 * (a * v) ≤ C' * w := by
+    unfold C'
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul haK hvw hv (zero_le_one.trans hK)) (by norm_num)
+  have hBox (p : TypeIILeftPoint) (hp : p ∈ S) : 0 < leftLevelScale p.level ∧ 0 < p.level.first ∧
+      0 < p.level.common * p.level.first * p.level.second ∧
+      p.level.common * p.level.first ≤ H ∧ p.level.common * p.level.second ≤ H := by
+    have h := hS p hp
+    have ht : 0 < p.level.t := (Finset.mem_Icc.mp h.time_mem).1
+    have hn₀ : 0 < p.level.common := (Finset.mem_Icc.mp h.common_mem).1
+    have hn₁ : 0 < p.level.first := (Finset.mem_Icc.mp h.first_mem).1
+    have hn₂ : 0 < p.level.second := (Finset.mem_Icc.mp h.second_mem).1
+    have hAux := h.auxiliary_divides.1
+    refine ⟨by unfold leftLevelScale; positivity,hn₁,by positivity,
+      (Nat.le_mul_of_pos_right _ hn₂).trans h.level_bounded,?_⟩
+    exact (Nat.le_mul_of_pos_right (p.level.common * p.level.second) hn₁).trans
+      (by simpa only [mul_right_comm p.level.common] using h.level_bounded)
+  have h₀ := hDiag P₀ L T N₀ N₁ N₂ H B hR (fun p hp => by
+    obtain ⟨hp,hKey⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hc⟩ := Finset.mem_filter.mp hp
+    have h := hS p hp
+    exact ⟨h.left_mem,h.time_mem,h.common_mem,h.first_mem,h.second_mem,h.auxiliary_divides,
+      hc,hKey,h.level_bounded,h.upper_bounded⟩)
+  have h₁ := hUp P₁ L T N₀ N₁ N₂ V H B hR hL (fun p hp => by
+    obtain ⟨hp,hKey⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hc⟩ := Finset.mem_filter.mp hp
+    have h := hS p hp
+    exact ⟨h.left_mem,h.right_mem,h.time_mem,h.common_mem,h.first_mem,h.second_mem,
+      h.auxiliary_divides,h.congruences,hc,hKey,h.key_bounded,(hBox p hp).2.2.2.1,h.upper_bounded⟩)
+  have h₂ := hLow Q₀ L T N₀ N₁ N₂ V H B hR hL (fun p hp => by
+    obtain ⟨hp,hKey⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hc⟩ := Finset.mem_filter.mp hp
+    have h := hS p hp
+    exact ⟨h.left_mem,h.right_mem,h.time_mem,h.common_mem,h.first_mem,h.second_mem,
+      h.auxiliary_divides,h.congruences,hKey,hc,h.lower_bounded,(hBox p hp).2.2.2.2,h.upper_bounded⟩)
+  have h₃ := hTri Q₂ L H hD hR (fun p hp => by
+    obtain ⟨hp,hb⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hKey⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hc⟩ := Finset.mem_filter.mp hp
+    have h := hS p hp
+    have hKeys := left_box_reduced_keys h hb hc hKey
+    exact ⟨h.left_mem,h.right_mem,h.auxiliary_divides,h.congruences,hb,hc,hKey,h.auxiliary_lower,
+      hKeys.1,hKeys.2,(hBox p hp).2.2.1,h.level_bounded⟩)
+  have h₄ := hOff Q₃ L H Z (fun p hp => by
+    obtain ⟨hp,hb⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hKey⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hp,hc⟩ := Finset.mem_filter.mp hp
+    have h := hS p hp
+    exact ⟨h.left_mem,h.right_mem,(hBox p hp).1,(hBox p hp).2.1,h.congruences,hb,hc,hKey,
+      h.lower_bounded,h.key_bounded,h.diagonal_bounded⟩)
+  have hSum (E : Finset TypeIILeftPoint) (W' : TypeIILeftPoint → ℝ) {a b : ℝ}
+      (hE : ∀ p ∈ E, W p ≤ 5 * W' p)
+      (hE' : (∑ p ∈ E, W' p) ≤ a) (hab : 5 * a ≤ b) :
+      (∑ p ∈ E, W p) ≤ b := calc
+    _ ≤ ∑ p ∈ E, 5 * W' p := Finset.sum_le_sum hE
+    _ = 5 * ∑ p ∈ E, W' p := by rw [Finset.mul_sum]
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hE' (by norm_num)).trans hab
+  have hW₀ (p : TypeIILeftPoint) : W p ≤ 5 * U p := (skew_matrix_envelope_branch hR p.relative).1
+  have hW₁ (p : TypeIILeftPoint) : W p ≤ 5 * V₀ p := (skew_matrix_envelope_branch hR p.relative).2.1
+  have hW₂ (p : TypeIILeftPoint) : W p ≤ 5 * J p := (skew_matrix_envelope_branch hR p.relative).2.2
+  have hC₀K : C₀ ≤ K := by unfold K; linarith only [hA,hB₀,hC₁,hC₂,hC₀]
+  have hC₁K : C₁ ≤ K := by unfold K; linarith only [hA,hB₀,hC₁,hC₂,hC₀]
+  have hC₂K : C₂ ≤ K := by unfold K; linarith only [hA,hB₀,hC₁,hC₂,hC₀]
+  have h₀' : (∑ p ∈ P₀, W p) ≤ C' * K₀ := by
+    refine hSum P₀ U (fun p _ => hW₀ p) h₀ ?_
+    have hNon : 0 ≤ (T * N₀ * (L.card : ℝ)) * ((N₁ : ℝ) * N₂) * G := by positivity
+    have h := hCn C₀ hC₀K
+      (mul_nonneg (show 0 ≤ (H : ℝ) ^ ε by positivity) hNon)
+      (mul_le_mul_of_nonneg_right hF hNon)
+    unfold K₀
+    convert h using 1 <;> unfold G <;> ring
+  have hPseudo (a : ℝ) (ha : 0 < a) (haK : a ≤ K) (n n' : ℕ) :
+      5 * (a * F * (T * N₀ * n : ℝ) *
+          ((L.card : ℝ) * n' + (L.card : ℝ) ^ 2 * (a * ((2 * V : ℕ) : ℝ) ^ ε)) * G) ≤
+      C' * (F * (T * N₀ * (L.card : ℝ)) *
+        ((n : ℝ) * n' + (L.card : ℝ) * n * (C * ((2 * V : ℕ) : ℝ) ^ ε)) * G) := by
+    let X := F * (T * N₀ * n : ℝ)
+    let Y := (L.card : ℝ) * n'
+    let E := (L.card : ℝ) ^ 2 * ((2 * V : ℕ) : ℝ) ^ ε
+    have hE : 0 ≤ E := by unfold E; positivity
+    have hYa : Y + E * a ≤ Y + E * C :=
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left (haK.trans hC) hE))
+    have hNon : 0 ≤ X * (Y + E * a) * G := by unfold X Y E; positivity
+    have hX : 0 ≤ X := by unfold X; positivity
+    have hCmp := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hYa hX) hG
+    have h := hCn a haK hNon hCmp
+    convert h using 1 <;> dsimp only [X,Y,E] <;> push_cast <;> ring
+  have h₁' : (∑ p ∈ P₁, W p) ≤ C' * (K₀ + K₁) := by
+    refine hSum P₁ U (fun p _ => hW₀ p) h₁ ?_
+    exact (hPseudo C₁ hC₁ hC₁K N₁ N₂).trans_eq (by unfold K₀ K₁; ring)
+  have h₂' : (∑ p ∈ Q₀, W p) ≤ C' * (K₀ + K₂) := by
+    refine hSum Q₀ U (fun p _ => hW₀ p) h₂ ?_
+    exact (hPseudo C₂ hC₂ hC₂K N₂ N₁).trans_eq (by unfold K₀ K₂; ring)
+  have h₃' : (∑ p ∈ Q₂, W p) ≤ C' * K₃ := by
+    refine hSum Q₂ V₀ (fun p _ => hW₁ p) h₃ ?_
+    have hLog := Real.log_nonneg (show (1 : ℝ) ≤ H by exact_mod_cast hH)
+    have h := hCn A (show A ≤ K by unfold K; linarith only [hB₀,hC₁,hC₂,hC₀])
+      (show 0 ≤ K₃ by unfold K₃; positivity) (le_refl K₃)
+    convert h using 1 <;> unfold K₃ <;> ring
+  have h₄' : (∑ p ∈ Q₃, W p) ≤ C' * K₄ := by
+    refine hSum Q₃ J (fun p _ => hW₂ p) h₄ ?_
+    have h := hCn B₀ (show B₀ ≤ K by unfold K; linarith only [hA,hC₁,hC₂,hC₀])
+      (show 0 ≤ K₄ by unfold K₄; positivity) (le_refl K₄)
+    convert h using 1 <;> unfold K₄ <;> ring
+  have e₀ := Finset.sum_filter_add_sum_filter_not S (fun p => p.relative 1 0 = 0) W
+  have e₁ := Finset.sum_filter_add_sum_filter_not P (fun p => leftPointKey p = 0) W
+  have e₂ := Finset.sum_filter_add_sum_filter_not Q (fun p => leftPointKey p = 0) W
+  have e₃ := Finset.sum_filter_add_sum_filter_not Q₁ (fun p => p.relative 0 1 = 0) W
+  change (∑ p ∈ P, W p) + (∑ p ∈ Q, W p) = _ at e₀
+  change (∑ p ∈ P₀, W p) + (∑ p ∈ P₁, W p) = _ at e₁
+  change (∑ p ∈ Q₀, W p) + (∑ p ∈ Q₁, W p) = _ at e₂
+  change (∑ p ∈ Q₂, W p) + (∑ p ∈ Q₃, W p) = _ at e₃
+  change (∑ p ∈ S, W p) ≤ _
+  rw [← e₀,← e₁,← e₂,← e₃]
+  refine (add_le_add (add_le_add h₀' h₁') (add_le_add h₂' (add_le_add h₃' h₄'))).trans ?_
+  have hRest : 0 ≤ K₁ + K₂ + K₃ + K₄ := by
+    have hLog := Real.log_nonneg (show (1 : ℝ) ≤ H by exact_mod_cast hH)
+    unfold K₁ K₂ K₃ K₄ F
+    positivity
+  have hC₀' : C' ≤ C := by unfold C C'; linarith only [hK]
+  have h := mul_le_mul_of_nonneg_right hC₀' hRest
+  calc
+    _ = C * K₀ + C' * (K₁ + K₂ + K₃ + K₄) := by unfold C; ring
+    _ ≤ C * (K₀ + K₁ + K₂ + K₃ + K₄) := by linarith only [h]
+    _ = _ := by unfold K₀ K₁ K₂ K₃ K₄ F G; ring
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_skew_height_comparable {r s A : ℝ}
+    (hr : 0 < r) (hs : 0 < s) (hA : 1 ≤ A) (hrs : r ≤ A * s) (hsr : s ≤ A * r)
+    (g : SL2Z) :
+    1 + skewedMatrixHeight r g ≤ A ^ 2 * (1 + skewedMatrixHeight s g) := by
+  let a : ℝ := (g 0 0 : ℤ)
+  let b : ℝ := (g 0 1 : ℤ)
+  let c : ℝ := (g 1 0 : ℤ)
+  let d : ℝ := (g 1 1 : ℤ)
+  have hA₀ := zero_lt_one.trans_le hA
+  have hab : |b / r| ≤ A * |b / s| := by
+    rw [abs_div,abs_div,abs_of_pos hr,abs_of_pos hs]
+    calc
+      |b| / r ≤ |b| * (A / s) := by
+        have h : r⁻¹ ≤ A / s := (le_div_iff₀ hs).mpr (by
+          rw [inv_mul_eq_div]; exact (div_le_iff₀ hr).mpr hsr)
+        simpa only [div_eq_mul_inv] using mul_le_mul_of_nonneg_left h (abs_nonneg b)
+      _ = _ := by ring
+  have hbc : |r * c| ≤ A * |s * c| := by
+    rw [abs_mul,abs_mul,abs_of_pos hr,abs_of_pos hs,← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hrs (abs_nonneg c)
+  have hb := pow_le_pow_left₀ (abs_nonneg _) hab 2
+  have hc := pow_le_pow_left₀ (abs_nonneg _) hbc 2
+  rw [mul_pow,sq_abs,sq_abs] at hb hc
+  have hA₂ := one_le_pow₀ hA (n := 2)
+  have h₀ := mul_le_mul_of_nonneg_right hA₂ (show 0 ≤ a ^ 2 + d ^ 2 + 2 by positivity)
+  change 1 + (a ^ 2 + (b / r) ^ 2 + (r * c) ^ 2 + d ^ 2 - 2) / 4 ≤
+    A ^ 2 * (1 + (a ^ 2 + (b / s) ^ 2 + (s * c) ^ 2 + d ^ 2 - 2) / 4)
+  linarith only [hb,hc,h₀]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_skew_envelope_comparable {r s A : ℝ}
+    (hr : 0 < r) (hs : 0 < s) (hA : 1 ≤ A) (hrs : r ≤ A * s) (hsr : s ≤ A * r)
+    (g : SL2Z) :
+    (Real.sqrt (1 + skewedMatrixHeight s g))⁻¹ ≤ A * (Real.sqrt (1 + skewedMatrixHeight r g))⁻¹ := by
+  have hC := Real.sqrt_le_sqrt (left_skew_height_comparable hr hs hA hrs hsr g)
+  have hA₀ := zero_lt_one.trans_le hA
+  rw [Real.sqrt_mul (sq_nonneg A),Real.sqrt_sq hA₀.le] at hC
+  have hPos (t : ℝ) : 0 < 1 + skewedMatrixHeight t g := by
+    unfold skewedMatrixHeight
+    linarith only [sq_nonneg (((g 0 0 : ℤ) : ℝ)),sq_nonneg (((g 0 1 : ℤ) : ℝ) / t),
+      sq_nonneg (t * ((g 1 0 : ℤ) : ℝ)),sq_nonneg (((g 1 1 : ℤ) : ℝ))]
+  rw [← one_div,← div_eq_mul_inv]
+  exact (div_le_div_iff₀ (Real.sqrt_pos.mpr (hPos s)) (Real.sqrt_pos.mpr (hPos r))).mpr
+    (by simpa only [one_mul] using hC)
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_polynomial_factors {ε A : ℝ} (hε : 0 < ε) (hA : 1 ≤ A) :
+    let e := ε / (8 * A)
+    0 < e ∧ ∀ (x : ℝ), 1 ≤ x → ∀ (H B V Z : ℕ),
+      1 ≤ H → 1 ≤ B → (H : ℝ) ≤ x ^ A → (B : ℝ) ≤ x ^ A → (V : ℝ) ≤ x ^ A → (Z : ℝ) ≤ x ^ A →
+      let K := 2 ^ e * (1 + 4 * A / ε)
+      (H : ℝ) ^ (2 * e) * (1 + Real.log (B : ℝ)) ≤ K * x ^ ε ∧
+      (H : ℝ) ^ (2 * e) * ((2 * V : ℕ) : ℝ) ^ e * (1 + Real.log (B : ℝ)) ≤ K * x ^ ε ∧
+      (H : ℝ) ^ e * (1 + Real.log (H : ℝ)) ≤ K * x ^ ε ∧
+      ((Z : ℝ) ^ 2 + 1) ^ e * (H : ℝ) ^ (2 * e) ≤ K * x ^ ε := by
+  intro e
+  have hA₀ := zero_lt_one.trans_le hA
+  have he : 0 < e := div_pos hε (by positivity)
+  refine ⟨he,?_⟩
+  intro x hx H B V Z hH hB hHx hBx hVx hZx K
+  have hx₀ := zero_lt_one.trans_le hx
+  have hEq : A * e = ε / 8 := by unfold e; field_simp [hA₀.ne']
+  have hHalf : 0 < ε / 4 := by positivity
+  have hLog (n : ℕ) (hn : 1 ≤ n) (hn' : (n : ℝ) ≤ x ^ A) :
+      1 + Real.log (n : ℝ) ≤ (1 + 4 * A / ε) * x ^ (ε / 4) := by
+    have hn₀ : 0 < (n : ℝ) := by exact_mod_cast (zero_lt_one.trans_le hn)
+    have h := Real.log_le_log hn₀ hn'
+    rw [Real.log_rpow hx₀] at h
+    have hxL := Real.log_le_rpow_div hx₀.le hHalf
+    have hxP := Real.one_le_rpow hx hHalf.le
+    have hC := mul_le_mul_of_nonneg_left hxL hA₀.le
+    have hE : A * (x ^ (ε / 4) / (ε / 4)) = (4 * A / ε) * x ^ (ε / 4) := by
+      field_simp [hε.ne'] <;> ring
+    rw [hE] at hC
+    nlinarith only [h,hC,hxP]
+  have hH₁ : (H : ℝ) ^ e ≤ x ^ (ε / 8) := by
+    have h := Real.rpow_le_rpow (Nat.cast_nonneg H) hHx he.le
+    rwa [← Real.rpow_mul hx₀.le,hEq] at h
+  have hH₂ : (H : ℝ) ^ (2 * e) ≤ x ^ (ε / 4) := by
+    have h := Real.rpow_le_rpow (Nat.cast_nonneg H) hHx (by positivity : 0 ≤ 2 * e)
+    rwa [← Real.rpow_mul hx₀.le,show A * (2 * e) = ε / 4 by linarith only [hEq]] at h
+  have hV : ((2 * V : ℕ) : ℝ) ^ e ≤ 2 ^ e * x ^ (ε / 8) := calc
+    _ ≤ (2 * x ^ A) ^ e := by
+      apply Real.rpow_le_rpow (by positivity) _ he.le
+      rw [Nat.cast_mul,Nat.cast_ofNat]
+      exact mul_le_mul_of_nonneg_left hVx (by norm_num)
+    _ = _ := by rw [Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_mul hx₀.le,hEq]
+  have hZ : ((Z : ℝ) ^ 2 + 1) ^ e ≤ 2 ^ e * x ^ (ε / 4) := calc
+    _ ≤ (2 * x ^ (2 * A)) ^ e := by
+      apply Real.rpow_le_rpow (by positivity) _ he.le
+      have h := pow_le_pow_left₀ (Nat.cast_nonneg Z) hZx 2
+      rw [← Real.rpow_mul_natCast hx₀.le,show A * (2 : ℕ) = 2 * A by push_cast; ring] at h
+      have h₁ := Real.one_le_rpow hx (show 0 ≤ 2 * A by positivity)
+      linarith only [h,h₁]
+    _ = _ := by rw [Real.mul_rpow (by norm_num) (by positivity),← Real.rpow_mul hx₀.le,
+      show 2 * A * e = ε / 4 by linarith only [hEq]]
+  have hB₀ : 0 ≤ Real.log (B : ℝ) := Real.log_nonneg (by exact_mod_cast hB)
+  have hH₀ : 0 ≤ Real.log (H : ℝ) := Real.log_nonneg (by exact_mod_cast hH)
+  have hTwo : 1 ≤ (2 : ℝ) ^ e := Real.one_le_rpow (by norm_num) he.le
+  have hK₀ : 1 ≤ 1 + 4 * A / ε := by linarith only [show 0 ≤ 4 * A / ε by positivity]
+  have hFinal {t C : ℝ} (ht : t ≤ ε) (hC₀ : 0 ≤ C) (hC : C ≤ K) : C * x ^ t ≤ K * x ^ ε :=
+    mul_le_mul hC (Real.rpow_le_rpow_of_exponent_le hx ht) (Real.rpow_nonneg hx₀.le _) (hC₀.trans hC)
+  have hKt : 1 + 4 * A / ε ≤ K := by unfold K; exact le_mul_of_one_le_left (by positivity) hTwo
+  have hKu : (2 : ℝ) ^ e ≤ K := by unfold K; exact le_mul_of_one_le_right (by positivity) hK₀
+  refine ⟨?_,?_,?_,?_⟩
+  · calc
+      _ ≤ x ^ (ε / 4) * ((1 + 4 * A / ε) * x ^ (ε / 4)) :=
+        mul_le_mul hH₂ (hLog B hB hBx) (by positivity) (by positivity)
+      _ = (1 + 4 * A / ε) * x ^ (ε / 2) := by
+        rw [show ε / 2 = ε / 4 + ε / 4 by ring,Real.rpow_add hx₀]
+        ring
+      _ ≤ _ := hFinal (by linarith only [hε]) (by positivity) hKt
+  · calc
+      _ ≤ x ^ (ε / 4) * (2 ^ e * x ^ (ε / 8)) * ((1 + 4 * A / ε) * x ^ (ε / 4)) :=
+        mul_le_mul (mul_le_mul hH₂ hV (by positivity) (by positivity)) (hLog B hB hBx)
+          (by positivity) (by positivity)
+      _ = K * x ^ (5 * ε / 8) := by
+        unfold K
+        rw [show 5 * ε / 8 = ε / 4 + ε / 8 + ε / 4 by ring, Real.rpow_add hx₀,Real.rpow_add hx₀]
+        ring
+      _ ≤ _ := hFinal (by linarith only [hε]) (by unfold K; positivity) le_rfl
+  · calc
+      _ ≤ x ^ (ε / 8) * ((1 + 4 * A / ε) * x ^ (ε / 4)) :=
+        mul_le_mul hH₁ (hLog H hH hHx) (by positivity) (by positivity)
+      _ = (1 + 4 * A / ε) * x ^ (3 * ε / 8) := by
+        rw [show 3 * ε / 8 = ε / 8 + ε / 4 by ring, Real.rpow_add hx₀]
+        ring
+      _ ≤ _ := hFinal (by linarith only [hε]) (by positivity) hKt
+  · calc
+      _ ≤ (2 ^ e * x ^ (ε / 4)) * x ^ (ε / 4) := mul_le_mul hZ hH₂ (by positivity) (by positivity)
+      _ = 2 ^ e * x ^ (ε / 2) := by rw [mul_assoc, ← Real.rpow_add hx₀]; congr 1 <;> ring
+      _ ≤ _ := hFinal (by linarith only [hε]) (by positivity) hKu
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_weighted_power_box {ε A : ℝ} (hε : 0 < ε) (hA : 1 ≤ A) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (x : ℝ), 1 ≤ x →
+      ∀ (S : Finset TypeIILeftPoint) (L : Finset ℤ) (T N₀ N₁ N₂ V Z B H : ℕ) {D R : ℝ},
+      1 ≤ H → 1 ≤ B → (H : ℝ) ≤ x ^ A → (B : ℝ) ≤ x ^ A → (V : ℝ) ≤ x ^ A → (Z : ℝ) ≤ x ^ A →
+      0 < D → 0 < R → (∀ v ∈ L, v.natAbs ≤ V) →
+      (∀ p ∈ S, TypeIILeftBox L T N₀ N₁ N₂ Z B H D p) →
+      (∑ p ∈ S, (Real.sqrt (1 + skewedMatrixHeight R p.relative))⁻¹) ≤
+        K * x ^ ε * ((T * N₀ * (L.card : ℝ)) * (1 + R) *
+          ((N₁ : ℝ) * N₂ + (N₁ + (N₂ : ℝ)) * (L.card : ℝ)) +
+          (L.card : ℝ) ^ 2 * ((D * R)⁻¹ + (Z : ℝ) + 1)) := by
+  let e := ε / (8 * A)
+  obtain ⟨he,hPower⟩ := left_reference_polynomial_factors hε hA
+  obtain ⟨C,hC,hCount⟩ := typeii_left_weighted_box_count he
+  let K₀ : ℝ := 2 ^ e * (1 + 4 * A / ε)
+  have hK : 0 < K₀ := by unfold K₀; positivity
+  have hC₀ := zero_lt_one.trans_le hC
+  refine ⟨2 * C ^ 2 * K₀,by positivity,?_⟩
+  intro x hx S L T N₀ N₁ N₂ V Z B H D R hH hB hHx hBx hVx hZx hD hR hL hS
+  have h := hCount S L T N₀ N₁ N₂ V Z B H hH hB hD hR hL hS
+  obtain ⟨hF,hFV,hTail,hRad⟩ := hPower x hx H B V Z hH hB hHx hBx hVx hZx
+  let F := (H : ℝ) ^ (2 * e)
+  let G := 1 + 2 * R * (1 + Real.log (B : ℝ))
+  let J := (L.card : ℝ)
+  let J₀ := T * N₀ * J
+  let P := (N₁ : ℝ) * N₂
+  let Q := (N₁ + (N₂ : ℝ)) * J
+  let X := K₀ * x ^ ε
+  let Y := ((2 * V : ℕ) : ℝ) ^ e
+  have hLog := Real.log_nonneg (show (1 : ℝ) ≤ B by exact_mod_cast hB)
+  have hF₀ : 0 ≤ F := by unfold F; positivity
+  have hG₀ : 0 ≤ G := by unfold G; positivity
+  have hY : 0 ≤ Y := by unfold Y; positivity
+  have hJ : 0 ≤ J₀ := by unfold J₀ J; positivity
+  have hP : 0 ≤ P := by unfold P; positivity
+  have hQ : 0 ≤ Q := by unfold Q J; positivity
+  have hX : 0 ≤ X := by unfold X; positivity
+  have hG : G ≤ 2 * (1 + R) * (1 + Real.log (B : ℝ)) := by unfold G; linarith only [hLog]
+  have hB₁ : F * G ≤ 2 * (1 + R) * X := calc
+    _ ≤ F * (2 * (1 + R) * (1 + Real.log (B : ℝ))) := mul_le_mul_of_nonneg_left hG hF₀
+    _ = 2 * (1 + R) * (F * (1 + Real.log (B : ℝ))) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hF (by positivity)
+  have hB₂ : F * Y * G ≤ 2 * (1 + R) * X := calc
+    _ ≤ F * Y * (2 * (1 + R) * (1 + Real.log (B : ℝ))) := mul_le_mul_of_nonneg_left hG (by positivity)
+    _ = 2 * (1 + R) * (F * Y * (1 + Real.log (B : ℝ))) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hFV (by positivity)
+  have hMain : F * J₀ * (P + Q * (C * Y)) * G ≤ 2 * C * X * (J₀ * (1 + R) * (P + Q)) := by
+    have hPX : F * G ≤ 2 * C * (1 + R) * X := hB₁.trans (by
+      have hG' := mul_le_mul_of_nonneg_right hC (show 0 ≤ 2 * (1 + R) * X by positivity)
+      nlinarith only [hG'])
+    have hP' := mul_le_mul_of_nonneg_right hPX (mul_nonneg hJ hP)
+    have hQ' := mul_le_mul_of_nonneg_right hB₂ (show 0 ≤ J₀ * Q * C by positivity)
+    linarith only [hP',hQ']
+  have hT : (D * R)⁻¹ * (H : ℝ) ^ e * (1 + Real.log (H : ℝ)) +
+      ((Z : ℝ) + 1) * ((Z : ℝ) ^ 2 + 1) ^ e * (H : ℝ) ^ (2 * e) ≤
+      X * ((D * R)⁻¹ + (Z : ℝ) + 1) := by
+    have hD' := mul_le_mul_of_nonneg_left hTail (show 0 ≤ (D * R)⁻¹ by positivity)
+    have hZ' := mul_le_mul_of_nonneg_left hRad (show 0 ≤ (Z : ℝ) + 1 by positivity)
+    linarith only [hD',hZ']
+  have hT' := mul_le_mul_of_nonneg_left hT (sq_nonneg J)
+  have hX' : X ≤ 2 * C * X := by
+    have := mul_le_mul_of_nonneg_right hC hX
+    linarith only [this,hX]
+  have hZT := mul_le_mul_of_nonneg_right hX' (show 0 ≤ J ^ 2 * ((D * R)⁻¹ + (Z : ℝ) + 1) by positivity)
+  have hT'' : J ^ 2 * (X * ((D * R)⁻¹ + (Z : ℝ) + 1)) ≤
+      2 * C * X * (J ^ 2 * ((D * R)⁻¹ + (Z : ℝ) + 1)) :=
+    (le_of_eq (by ring)).trans hZT
+  refine h.trans ?_
+  have h' := mul_le_mul_of_nonneg_left
+    (add_le_add hMain (hT'.trans hT'')) hC₀.le
+  convert h' using 1 <;> dsimp only [X,F,J₀,J,P,Q,G,Y] <;> ring
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open Filter Function MeasureTheory MeasureTheory.Measure Matrix Set
+
+open scoped ENNReal Pointwise Topology MatrixGroups
+
+open Set
+
+open scoped Topology
+
+noncomputable section
+
+open Filter MeasureTheory Set
+
+open scoped MatrixGroups Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_point_relative_matrix {M R : ℝ} (hM : 0 < M) (hR : 0 < R)
+    {q : ℕ} (γ : CongruenceSubgroup.Gamma0 q) (u v : ℤ) :
+    (typeIIFourierLeftFrame M R hM hR u)⁻¹ * gamma0RealMatrix q γ * typeIIFourierLeftFrame M R hM hR v =
+      (diagonalSkewFrame (M / R) (div_pos hM hR))⁻¹ *
+        realHeegnerMatrix (lowerTranslation u * γ.val * (lowerTranslation v)⁻¹) *
+          diagonalSkewFrame (M / R) (div_pos hM hR) := by
+  simp only [typeIIFourierLeftFrame,lpf_inverse_mul, inv_inv, gamma0RealMatrix,
+    MonoidHom.comp_apply, Subgroup.subtype_apply,realHeegnerMatrix,map_mul,map_inv]
+  group
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_relative_congruence_support {s n₁ n₂ : ℕ} (hs : 0 < s)
+    (hcop : IsCoprime (n₁ : ℤ) (n₂ : ℤ)) (r v w : ℤ) (hr : (n₂ : ℤ) ∣ (n₁ : ℤ) * r - 1)
+    (γ : CongruenceSubgroup.Gamma0 (s * n₁ * n₂)) :
+    let u (z : ℤ) := (s : ℤ) * n₁ * z * r
+    let g := lowerTranslation (u w) * γ.val * (lowerTranslation (u v))⁻¹
+    ((s * n₁ : ℕ) : ℤ) ∣ g 1 0 ∧ ((s * n₂ : ℕ) : ℤ) ∣ leftShearKey s v w g := by
+  intro u g
+  have hT (x y : ℤ) : lowerTranslation x * lowerTranslation y = lowerTranslation (x + y) := by
+    apply Subtype.ext
+    ext i j
+    change ((lowerTranslation x).val * (lowerTranslation y).val) i j = (lowerTranslation (x + y)).val i j
+    fin_cases i <;> fin_cases j <;> simp [lowerTranslation,Matrix.mul_apply,Fin.sum_univ_two] <;> ring
+  have h0 : lowerTranslation 0 = (1 : SL2Z) := by
+    apply Subtype.ext
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [lowerTranslation]
+  have hA : lowerTranslation (-(u w)) * g * lowerTranslation (u v) = γ.val := by
+    unfold g
+    rw [show lowerTranslation (-(u w)) * (lowerTranslation (u w) * γ.val * (lowerTranslation (u v))⁻¹) *
+      lowerTranslation (u v) = (lowerTranslation (-(u w)) * lowerTranslation (u w)) *
+        γ.val * ((lowerTranslation (u v))⁻¹ * lowerTranslation (u v)) by simp only [mul_assoc]]
+    rw [hT,neg_add_cancel,h0,inv_mul_cancel,one_mul,mul_one]
+  have hΓ : lowerTranslation (-(u w)) * g * lowerTranslation (u v) ∈ CongruenceSubgroup.Gamma0 (s * n₁ * n₂) :=
+    hA.symm ▸ γ.property
+  obtain ⟨c,hc,h₁,h₂⟩ := (typeII_lower_shear_level_iff hs hcop r v w hr g).mp hΓ
+  have h₀ : (s : ℤ) ∣ g 1 0 := ⟨c,hc⟩
+  have hs' : (s : ℤ) ≠ 0 := by exact_mod_cast hs.ne'
+  refine ⟨?_,lower_shear_key_divisor hs h₀ ?_⟩
+  · rw [Nat.cast_mul,hc]
+    exact mul_dvd_mul_left _ h₁
+  · rw [hc,mul_comm (s : ℤ),Int.mul_ediv_cancel _ hs']
+    exact h₂
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_relative_matrix_injective (q : ℕ) (u v : ℤ) :
+    Function.Injective (fun γ : CongruenceSubgroup.Gamma0 q =>
+      lowerTranslation u * γ.val * (lowerTranslation v)⁻¹) := by
+  intro γ δ h
+  exact Subtype.ext (mul_left_cancel (mul_right_cancel h))
+
+end
+
+noncomputable section
+
+open Finset Set
+
+open scoped Classical MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceLevel (q : TypeIILeftLevel) : ℕ :=
+  leftLevelScale q * q.first * q.second
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceShift (q : TypeIILeftLevel) (inverse v : ℤ) : ℤ :=
+  (leftLevelScale q : ℤ) * q.first * v * inverse
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceRelative (q : TypeIILeftLevel) (inverse : ℤ) (vw : ℤ × ℤ)
+    (γ : CongruenceSubgroup.Gamma0 (leftReferenceLevel q)) : SL2Z :=
+  lowerTranslation (leftReferenceShift q inverse vw.2) * γ.val *
+    (lowerTranslation (leftReferenceShift q inverse vw.1))⁻¹
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_relative_injective (q : TypeIILeftLevel) (inverse : ℤ) (vw : ℤ × ℤ) :
+    Function.Injective (leftReferenceRelative q inverse vw) :=
+  left_relative_matrix_injective _ _ _
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_support_finite (q : TypeIILeftLevel) (u : ℤ)
+    (vw : ℤ × ℤ) {R : ℝ} (hR : 0 < R) {D : ℕ} (hD : 1 ≤ D) :
+    {γ : CongruenceSubgroup.Gamma0 (leftReferenceLevel q) |
+      skewedMatrixHeight R (leftReferenceRelative q u vw γ) ≤ (D : ℝ) ^ 2}.Finite := by
+  have hFinite := (signed_sl2_coordinate_box_finite (6 * D) ⌊3 * R * (D : ℝ)⌋₊ ⌊3 * (D : ℝ) / R⌋₊).preimage
+    (left_reference_relative_injective q u vw).injOn
+  exact hFinite.subset (fun γ hγ => mem_signed_sl2_coordinate_box_of_radius hD hR hγ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceLongScale (M : ℝ) (q : TypeIILeftLevel) : ℝ :=
+  M / (max 1 (q.auxiliary * q.t) : ℕ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_long_scale_pos {M : ℝ} (hM : 0 < M) (q : TypeIILeftLevel) :
+    0 < leftReferenceLongScale M q := by
+  have h : 0 < max 1 (q.auxiliary * q.t) := zero_lt_one.trans_le (le_max_left _ _)
+  unfold leftReferenceLongScale
+  positivity
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_long_scale_eq (M : ℝ) (q : TypeIILeftLevel)
+    (ht : 0 < q.t) (hd : 0 < q.auxiliary) :
+    leftReferenceLongScale M q = M / ((q.auxiliary : ℝ) * q.t) := by
+  have h : 1 ≤ q.auxiliary * q.t := Nat.mul_pos hd ht
+  rw [leftReferenceLongScale, max_eq_right h, Nat.cast_mul]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceRadius (M U : ℝ) (q : TypeIILeftLevel) : ℝ :=
+  leftReferenceLongScale M q / U
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_radius_pos {M U : ℝ} (hM : 0 < M) (hU : 0 < U) (q : TypeIILeftLevel) :
+    0 < leftReferenceRadius M U q :=
+  div_pos (left_reference_long_scale_pos hM q) hU
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_energies_finite {M U Z : ℝ} (hM : 0 < M) (hU : 1 ≤ U) (hZ : 1 ≤ Z)
+    (A : Finset TypeIILeftLevel) (L : TypeIILeftLevel → Finset ℤ) (u : TypeIILeftLevel → ℤ)
+    (hS : ∀ q ∈ A, 0 < leftLevelScale q ∧ IsCoprime (q.first : ℤ) (q.second : ℤ) ∧
+      (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1) :
+    let W (p : TypeIILeftPoint) :=
+      let r := leftReferenceRadius M U p.level
+      let D := diagonalSkewFrame r (left_reference_radius_pos hM (zero_lt_one.trans_le hU) p.level)
+      dyadicReferenceSmoothEnvelope Z (D⁻¹ * realHeegnerMatrix p.relative * D)
+    ∃ S : Finset TypeIILeftPoint,
+      (∀ p ∈ S, p.level ∈ A ∧ p.v ∈ L p.level ∧ p.w ∈ L p.level ∧ leftPointCongruences p ∧
+        skewedMatrixHeight (leftReferenceRadius M U p.level) p.relative ≤ (⌊40 * Z⌋₊ : ℝ) ^ 2) ∧
+      (∑ q ∈ A, finitePointReferenceEnergy (leftReferenceLevel q) Z (L q)
+        (fun v => typeIIFourierLeftFrame (leftReferenceLongScale M q) U
+          (left_reference_long_scale_pos hM q) (zero_lt_one.trans_le hU)
+          (leftReferenceShift q (u q) v)) (fun _ => 1)) = ∑ p ∈ S, W p := by
+  intro W
+  let E := ⌊40 * Z⌋₊
+  have hE₀ : 1 ≤ E := Nat.le_floor (by change (1 : ℝ) ≤ 40 * Z; linarith only [hZ])
+  have hE₁ : 39 * Z ≤ (E : ℝ) := by
+    have h := Nat.lt_floor_add_one (40 * Z)
+    change 40 * Z < (E : ℝ) + 1 at h
+    linarith only [h,hZ]
+  have hE₂ : 1440 * Z ^ 2 ≤ (E : ℝ) ^ 2 := by
+    have h := pow_le_pow_left₀ (show 0 ≤ 39 * Z by positivity) hE₁ 2
+    nlinarith only [h,sq_nonneg Z]
+  let R (q : TypeIILeftLevel) := leftReferenceRadius M U q
+  have hR (q : TypeIILeftLevel) : 0 < R q :=
+    left_reference_radius_pos hM (zero_lt_one.trans_le hU) q
+  let C (q : TypeIILeftLevel) (vw : ℤ × ℤ) :
+      Finset (CongruenceSubgroup.Gamma0 (leftReferenceLevel q)) :=
+    (left_reference_support_finite q (u q) vw (hR q) hE₀).toFinset
+  let F := A.sigma fun q => (L q ×ˢ L q).sigma fun vw => C q vw
+  let p (t : (Σ q : TypeIILeftLevel, Σ vw : ℤ × ℤ, CongruenceSubgroup.Gamma0 (leftReferenceLevel q))) :
+      TypeIILeftPoint :=
+    ⟨t.1, t.2.1.1, t.2.1.2, leftReferenceRelative t.1 (u t.1) t.2.1 t.2.2⟩
+  let S := F.image p
+  have hInj : Function.Injective p := by
+    rintro ⟨q,vw,γ⟩ ⟨q',vw',γ'⟩ h
+    have hq : q = q' := congrArg TypeIILeftPoint.level h
+    subst q'
+    have hShift : vw = vw' := Prod.ext (congrArg TypeIILeftPoint.v h) (congrArg TypeIILeftPoint.w h)
+    subst vw'
+    have hγ : γ = γ' := left_reference_relative_injective q (u q) vw (congrArg TypeIILeftPoint.relative h)
+    subst γ'
+    rfl
+  refine ⟨S,?_,?_⟩
+  · intro a ha
+    obtain ⟨⟨q,vw,γ⟩,ht,rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨hq,ht₁⟩ := Finset.mem_sigma.mp ht
+    obtain ⟨hvw,hγ⟩ := Finset.mem_sigma.mp ht₁
+    obtain ⟨hv,hw⟩ := Finset.mem_product.mp hvw
+    have hRad := (left_reference_support_finite q (u q) vw (hR q) hE₀).mem_toFinset.mp hγ
+    obtain ⟨h₀, h₁, h₂⟩ := hS q hq
+    exact ⟨hq,hv,hw,left_relative_congruence_support h₀ h₁ (u q) vw.1 vw.2 h₂ γ,hRad⟩
+  · unfold S
+    rw [Finset.sum_image hInj.injOn]
+    simp only [F,Finset.sum_sigma,Finset.sum_product]
+    apply Finset.sum_congr rfl
+    intro q hq
+    unfold finitePointReferenceEnergy
+    simp only [norm_one,one_mul,periodized_reference_envelope_eq_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro v hv
+    apply Finset.sum_congr rfl
+    intro w hw
+    let G (γ : CongruenceSubgroup.Gamma0 (leftReferenceLevel q)) := W (p ⟨q,⟨(v,w),γ⟩⟩)
+    have hG (γ : CongruenceSubgroup.Gamma0 (leftReferenceLevel q)) (hγ : γ ∉ C q (v,w)) : G γ = 0 := by
+      dsimp only [G,W,p]
+      apply dyadic_smooth_envelope_zero_of_large hZ
+      rw [frame_radial_real_skew]
+      have h : ¬ skewedMatrixHeight (R q) (leftReferenceRelative q (u q) (v,w) γ) ≤ (E : ℝ) ^ 2 :=
+        fun h => hγ ((left_reference_support_finite q (u q) (v,w) (hR q) hE₀).mem_toFinset.mpr h)
+      exact hE₂.trans (lt_of_not_ge h).le
+    have hF : (∑' γ, G γ) = ∑ γ ∈ C q (v,w), G γ :=
+      tsum_eq_sum (L := SummationFilter.unconditional _) hG
+    rw [← hF]
+    apply tsum_congr
+    intro γ
+    dsimp only [G,W,p]
+    rw [typeii_left_point_relative_matrix] <;> rfl
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_shear_key_nat_abs_bound {s Z B C V : ℕ} {v w : ℤ} {g : SL2Z}
+    (hDiag : (g 0 0).natAbs + (g 1 1).natAbs ≤ Z) (hUpper : (g 0 1).natAbs ≤ B)
+    (hLower : (g 1 0).natAbs ≤ C) (hv : v.natAbs ≤ V) (hw : w.natAbs ≤ V) :
+    (leftShearKey s v w g).natAbs ≤ s * V * Z + C + s ^ 2 * V ^ 2 * B := by
+  have hS₁ := Nat.mul_le_mul_right (g 0 0).natAbs (Nat.mul_le_mul_left s hw)
+  have hS₂ := Nat.mul_le_mul_right (g 1 1).natAbs (Nat.mul_le_mul_left s hv)
+  have hDiag' := Nat.mul_le_mul_left (s * V) hDiag
+  have hU := Nat.mul_le_mul (Nat.mul_le_mul_left (s ^ 2) (Nat.mul_le_mul hv hw)) hUpper
+  calc
+    _ ≤ (((s : ℤ) * w * g 0 0 - (s : ℤ) * v * g 1 1 - g 1 0).natAbs) +
+        (((s : ℤ) ^ 2 * v * w * g 0 1).natAbs) := Int.natAbs_add_le _ _
+    _ ≤ (((s : ℤ) * w * g 0 0 - (s : ℤ) * v * g 1 1).natAbs) + (g 1 0).natAbs +
+        (((s : ℤ) ^ 2 * v * w * g 0 1).natAbs) :=
+      Nat.add_le_add_right (Int.natAbs_sub_le _ _) _
+    _ ≤ (s * w.natAbs * (g 0 0).natAbs + s * v.natAbs * (g 1 1).natAbs) + (g 1 0).natAbs +
+        s ^ 2 * (v.natAbs * w.natAbs) * (g 0 1).natAbs := by
+      simp only [Int.natAbs_mul,Int.natAbs_natCast,Int.natAbs_pow]
+      have h := Int.natAbs_sub_le ((s : ℤ) * w * g 0 0) ((s : ℤ) * v * g 1 1)
+      simp only [Int.natAbs_mul,Int.natAbs_natCast] at h
+      have h' := Nat.add_le_add_right (Nat.add_le_add_right h (g 1 0).natAbs)
+        (s ^ 2 * v.natAbs * w.natAbs * (g 0 1).natAbs)
+      simpa only [mul_assoc] using h'
+    _ ≤ _ := by
+      rw [pow_two V]
+      have hS := Nat.add_le_add hS₁ hS₂
+      rw [← Nat.mul_add] at hS
+      exact Nat.add_le_add (Nat.add_le_add (hS.trans hDiag') hLower) hU
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_dyadic_skew {M U D T : ℝ} (hM : 0 < M) (hU : 0 < U)
+    (hD : 1 ≤ D) (hT : 1 ≤ T) (q : TypeIILeftLevel)
+    (hDv : (q.auxiliary : ℝ) ∈ Set.Icc D (2 * D))
+    (hTv : (q.t : ℝ) ∈ Set.Icc T (2 * T)) :
+    let R := M / (D * T * U)
+    0 < R ∧ leftReferenceRadius M U q ≤ R ∧ R ≤ 4 * leftReferenceRadius M U q := by
+  intro R
+  have hD₀ := zero_lt_one.trans_le hD
+  have hT₀ := zero_lt_one.trans_le hT
+  have hd := hD₀.trans_le hDv.1
+  have ht := hT₀.trans_le hTv.1
+  have hd' : 0 < q.auxiliary := by exact_mod_cast hd
+  have ht' : 0 < q.t := by exact_mod_cast ht
+  have hPos : 0 < R := by unfold R; positivity
+  unfold leftReferenceRadius
+  rw [left_reference_long_scale_eq M q ht' hd',div_div]
+  refine ⟨hPos,?_,?_⟩
+  · exact div_le_div_of_nonneg_left hM.le (by positivity : 0 < D * T * U)
+      (mul_le_mul_of_nonneg_right (mul_le_mul hDv.1 hTv.1 hT₀.le hd.le) hU.le)
+  · have h₀ : 0 < (q.auxiliary : ℝ) * q.t * U := by positivity
+    have h₁ : 0 < D * T * U := by positivity
+    change M / (D * T * U) ≤ 4 * (M / ((q.auxiliary : ℝ) * q.t * U))
+    rw [← mul_div_assoc]
+    apply (div_le_div_iff₀ h₁ h₀).mpr
+    have h := mul_le_mul_of_nonneg_right
+      (mul_le_mul hDv.2 hTv.2 ht.le (by positivity : 0 ≤ 2 * D)) hU.le
+    exact (mul_le_mul_of_nonneg_left h hM.le).trans_eq (by ring)
+
+end
+
+noncomputable section
+
+open Set Finset
+
+open scoped MatrixGroups Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftReferenceDyadicCut (Z₁ : ℝ) : ℕ := ⌈161 * Z₁⌉₊
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_reference_radius_into_common_box {r s Z₁ : ℝ} (hr : 0 < r) (hs : 0 < s)
+    (hZ : 1 ≤ Z₁) (hrs : r ≤ 4 * s) (hsr : s ≤ r) (g : SL2Z)
+    (h : skewedMatrixHeight s g ≤ (⌊40 * Z₁⌋₊ : ℝ) ^ 2) :
+    skewedMatrixHeight r g ≤ (leftReferenceDyadicCut Z₁ : ℝ) ^ 2 := by
+  have h0 := left_skew_height_comparable hr hs (by norm_num : (1 : ℝ) ≤ 4) hrs
+    (hsr.trans (le_mul_of_one_le_left hr.le (by norm_num))) g
+  have hLower : 161 * Z₁ ≤ leftReferenceDyadicCut Z₁ := Nat.le_ceil _
+  have hUpper : (⌊40 * Z₁⌋₊ : ℝ) ≤ 40 * Z₁ := Nat.floor_le (by positivity)
+  have h0' := pow_le_pow_left₀ (Nat.cast_nonneg _) hUpper 2
+  have h1 := pow_le_pow_left₀ (by positivity : 0 ≤ 161 * Z₁) hLower 2
+  have h2 := one_le_pow₀ hZ (n := 2)
+  norm_num at h0 h0' h1
+  linarith only [h,h0,h0',h1,h2]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_reference_box_power {ε A₀ : ℝ} (hε : 0 < ε) (hA₀ : 1 ≤ A₀) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (x : ℝ), 1 ≤ x → ∀ (A : Finset TypeIILeftLevel) (L : Finset ℤ)
+      (V Tlim N₀ N₁ N₂ Smax H : ℕ) {M U Z₁ T D : ℝ},
+      (hM : 0 < M) → (hU : 1 ≤ U) → 1 ≤ Z₁ → 1 ≤ T → 1 ≤ D →
+      ∀ (Lq : TypeIILeftLevel → Finset ℤ) (u : TypeIILeftLevel → ℤ),
+      (∀ v ∈ L, v.natAbs ≤ V) → (∀ q ∈ A, Lq q ⊆ L) →
+      (∀ q ∈ A, (q.t : ℝ) ∈ Icc T (2 * T) ∧ (q.auxiliary : ℝ) ∈ Icc D (2 * D) ∧
+        q.t ∈ Finset.Icc 1 Tlim ∧ q.common ∈ Finset.Icc 1 N₀ ∧
+        q.first ∈ Finset.Icc 1 N₁ ∧ q.second ∈ Finset.Icc 1 N₂ ∧
+        leftAuxiliaryDivides q ∧ leftLevelScale q ≤ Smax ∧ q.common * q.first * q.second ≤ H ∧
+        IsCoprime (q.first : ℤ) (q.second : ℤ) ∧ (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1) →
+      let R := M / (D * T * U)
+      let E := leftReferenceDyadicCut Z₁
+      let B := max 1 ⌊3 * R * (E : ℝ)⌋₊
+      let C := ⌊3 * (E : ℝ) / R⌋₊
+      1 ≤ H → Smax * V * (6 * E) + C + Smax ^ 2 * V ^ 2 * B ≤ H →
+      (H : ℝ) ≤ x ^ A₀ → (B : ℝ) ≤ x ^ A₀ → (V : ℝ) ≤ x ^ A₀ → ((6 * E : ℕ) : ℝ) ≤ x ^ A₀ →
+      (∑ q ∈ A, finitePointReferenceEnergy (leftReferenceLevel q) Z₁ (Lq q)
+        (fun v => typeIIFourierLeftFrame (leftReferenceLongScale M q) U
+          (left_reference_long_scale_pos hM q) (zero_lt_one.trans_le hU) (leftReferenceShift q (u q) v))
+        (fun _ => 1)) ≤
+        K * x ^ ε * ((Tlim * N₀ * (L.card : ℝ)) * (1 + R) *
+          ((N₁ : ℝ) * N₂ + (N₁ + (N₂ : ℝ)) * (L.card : ℝ)) +
+          (L.card : ℝ) ^ 2 * ((D * R)⁻¹ + (6 * (E : ℝ)) + 1)) := by
+  obtain ⟨K,hK,hCount⟩ := typeii_left_weighted_power_box hε hA₀
+  refine ⟨4 * dyadicEnvelopeCoefficient * K,by have := dyadic_envelope_coefficient_pos; positivity,?_⟩
+  intro x hx A L V Tlim N₀ N₁ N₂ Smax H M U Z₁ T D hM hU hZ hT hD Lq u hL hLq hA R E B C
+    hH hBound hHx hBx hVx hZx
+  have hU₀ := zero_lt_one.trans_le hU
+  have hR : 0 < R := div_pos hM (by positivity)
+  have hHelp (q : TypeIILeftLevel) (hq : q ∈ A) :
+      0 < leftLevelScale q ∧ IsCoprime (q.first : ℤ) (q.second : ℤ) ∧ (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1 := by
+    obtain ⟨_,_,ht,hn₀,_,_,hd,_,_,hcop,hU⟩ := hA q hq
+    have ht₀ : 0 < q.t := (Finset.mem_Icc.mp ht).1
+    have hn₀' : 0 < q.common := (Finset.mem_Icc.mp hn₀).1
+    have hd₀ := hd.1
+    exact ⟨by unfold leftLevelScale; positivity,hcop,hU⟩
+  obtain ⟨S,hS,hEq⟩ := left_reference_energies_finite hM hU hZ A Lq u hHelp
+  have hE : 1 ≤ E := by
+    have h₀ : (1 : ℝ) ≤ 161 * Z₁ := by linarith only [hZ]
+    exact_mod_cast h₀.trans (Nat.le_ceil (161 * Z₁))
+  have hS' (p : TypeIILeftPoint) (hp : p ∈ S) : TypeIILeftBox L Tlim N₀ N₁ N₂ (6 * E) B H D p := by
+    obtain ⟨hpA,hv,hw,hCon,hHeight⟩ := hS p hp
+    obtain ⟨ht,hd,ht',hn₀,hn₁,hn₂,hAux,hScale,hLevel,hCoprime,hInv⟩ := hA p.level hpA
+    have hR' := left_reference_radius_pos hM hU₀ p.level
+    obtain ⟨_,hLow,hHigh⟩ := left_reference_dyadic_skew hM hU₀ hD hT p.level hd ht
+    have hRad := left_reference_radius_into_common_box hR hR' hZ hHigh hLow p.relative hHeight
+    obtain ⟨hDiag,hUpp,hLow'⟩ := typeI_radius_support_entries hR hE p.relative hRad
+    have hUpp' : (p.relative 0 1).natAbs ≤ B := hUpp.trans (le_max_right _ _)
+    have hCL : C ≤ H := by have := hBound; omega
+    have hv' := hLq p.level hpA hv
+    have hw' := hLq p.level hpA hw
+    have hNat := left_shear_key_nat_abs_bound hDiag hUpp' hLow' (hL _ hv') (hL _ hw')
+      (s := leftLevelScale p.level)
+    have hK' : (leftPointKey p).natAbs ≤ H := by
+      refine hNat.trans (?_ : leftLevelScale p.level * V * (6 * E) + C +
+        leftLevelScale p.level ^ 2 * V ^ 2 * B ≤ H)
+      exact (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_right (6 * E) (Nat.mul_le_mul_right V hScale)) C)
+        (Nat.mul_le_mul_right B (Nat.mul_le_mul_right (V ^ 2) (Nat.pow_le_pow_left hScale 2)))).trans hBound
+    exact ⟨hv',hw',ht',hn₀,hn₁,hn₂,hAux,hd.1,hCon,hDiag,hUpp',hLow'.trans hCL,hK',hLevel⟩
+  rw [hEq]
+  have hEnvelope (p : TypeIILeftPoint) (hp : p ∈ S) :
+      dyadicReferenceSmoothEnvelope Z₁
+        ((diagonalSkewFrame (leftReferenceRadius M U p.level) (left_reference_radius_pos hM hU₀ p.level))⁻¹ *
+          realHeegnerMatrix p.relative *
+          diagonalSkewFrame (leftReferenceRadius M U p.level) (left_reference_radius_pos hM hU₀ p.level)) ≤
+        (4 * dyadicEnvelopeCoefficient) * (Real.sqrt (1 + skewedMatrixHeight R p.relative))⁻¹ := by
+    let r := leftReferenceRadius M U p.level
+    have hr := left_reference_radius_pos hM hU₀ p.level
+    let D₀ := diagonalSkewFrame r hr
+    have hBase := dyadic_envelope_div_coefficient_le (R := Z₁) (D₀⁻¹ * realHeegnerMatrix p.relative * D₀)
+    rw [frame_radial_real_skew hr] at hBase
+    have hBase' := (div_le_iff₀ dyadic_envelope_coefficient_pos).mp hBase
+    obtain ⟨_,hLow,hHigh⟩ := left_reference_dyadic_skew hM hU₀ hD hT p.level
+      (hA p.level (hS p hp).1).2.1 (hA p.level (hS p hp).1).1
+    have hEnv := left_skew_envelope_comparable hR hr (by norm_num : (1 : ℝ) ≤ 4) hHigh
+      (hLow.trans (le_mul_of_one_le_left hR.le (by norm_num))) p.relative
+    calc
+      _ ≤ (Real.sqrt (1 + skewedMatrixHeight r p.relative))⁻¹ * dyadicEnvelopeCoefficient := hBase'
+      _ ≤ (4 * (Real.sqrt (1 + skewedMatrixHeight R p.relative))⁻¹) * dyadicEnvelopeCoefficient :=
+        mul_le_mul_of_nonneg_right hEnv dyadic_envelope_coefficient_pos.le
+      _ = _ := by ring
+  refine (Finset.sum_le_sum hEnvelope).trans ?_
+  rw [← Finset.mul_sum]
+  have h := hCount x hx S L Tlim N₀ N₁ N₂ V (6 * E) B H hH (le_max_left _ _) hHx hBx hVx hZx
+    (zero_lt_one.trans_le hD) hR hL hS'
+  refine (mul_le_mul_of_nonneg_left h (by have := dyadic_envelope_coefficient_pos; positivity)).trans_eq ?_
+  push_cast
+  ring
+
+end
+
+noncomputable section
+
+open Set
+
+end
+
+noncomputable section
+
+open Finset Set
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def nonzeroSignedEntries (B : ℕ) : Finset ℤ := (boundedSignedEntries B).filter (· ≠ 0)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem card_nonzero_signed_entries (B : ℕ) : (nonzeroSignedEntries B).card = 2 * B := by
+  have he : nonzeroSignedEntries B = (boundedSignedEntries B).erase 0 := by
+    ext u
+    simp only [nonzeroSignedEntries,Finset.mem_filter,Finset.mem_erase, and_comm]
+  have hZ : (0 : ℤ) ∈ boundedSignedEntries B := mem_bounded_signed_entries.mpr (by simp)
+  rw [he, Finset.card_erase_of_mem hZ, boundedSignedEntries, Int.card_Icc]
+  omega
+
+end
+
+noncomputable section
+
+open Filter Finset Set
+
+open scoped Classical Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def leftLevelDyadicCell (q : TypeIILeftLevel) : ℕ × ℕ × ℕ :=
+  (Nat.log 2 q.t, Nat.log 2 q.common, Nat.log 2 q.auxiliary)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem natural_log_dyadic_cell {n : ℕ} (hn : 0 < n) :
+    (n : ℝ) ∈ Icc ((2 ^ Nat.log 2 n : ℕ) : ℝ) (2 * ((2 ^ Nat.log 2 n : ℕ) : ℝ)) := by
+  refine ⟨by exact_mod_cast Nat.pow_log_le_self 2 hn.ne',?_⟩
+  have h := (Nat.lt_pow_succ_log_self (b := 2) (by decide) n).le
+  rw [pow_succ'] at h
+  exact_mod_cast h
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem left_level_energy_sum_dyadic {S : Finset TypeIILeftLevel} (F : TypeIILeftLevel → ℝ) (X : ℕ)
+    (hN : ∀ q ∈ S, q.t ≤ X ∧ q.common ≤ X ∧ q.auxiliary ≤ X) {E : ℝ}
+    (hCell : ∀ c : ℕ × ℕ × ℕ, (∑ q ∈ S.filter (fun q => leftLevelDyadicCell q = c), F q) ≤ E) :
+    (∑ q ∈ S, F q) ≤ ((Nat.log 2 X + 1 : ℕ) : ℝ) ^ 3 * E := by
+  let H := Finset.range (Nat.log 2 X + 1)
+  let I := H ×ˢ (H ×ˢ H)
+  have hMaps : (S : Set TypeIILeftLevel).MapsTo leftLevelDyadicCell I := by
+    intro q hq
+    obtain ⟨hT,hC,hD⟩ := hN q hq
+    change leftLevelDyadicCell q ∈ I
+    have h (n : ℕ) (hn : n ≤ X) : Nat.log 2 n ∈ H :=
+      Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right hn))
+    exact Finset.mem_product.mpr ⟨h _ hT,Finset.mem_product.mpr ⟨h _ hC,h _ hD⟩⟩
+  rw [← Finset.sum_fiberwise_of_maps_to hMaps]
+  calc
+    _ ≤ ∑ i ∈ I, E := Finset.sum_le_sum fun i _ => hCell i
+    _ = _ := by
+      simp only [Finset.sum_const,nsmul_eq_mul,I,Finset.card_product,H,Finset.card_range,Nat.cast_mul]
+      ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem dyadic_left_energy_cell_count_absorption {A ε : ℝ} (hA : 0 < A) (hε : 0 < ε) :
+    ∀ᶠ x : ℝ in atTop, ∀ X : ℕ, (X : ℝ) ≤ x ^ A →
+      ((Nat.log 2 X + 1 : ℕ) : ℝ) ^ 3 ≤ x ^ ε := by
+  let b := ε / 4
+  have hb : 0 < b := div_pos hε (by norm_num)
+  let C := 1 + A / (Real.log 2 * b)
+  have hC : 0 ≤ C := by unfold C; positivity
+  filter_upwards [eventually_gt_atTop (1 : ℝ), (tendsto_rpow_atTop hb).eventually_ge_atTop (C ^ 3)] with x hx hPow
+  intro X hX
+  have hx₀ := zero_lt_one.trans hx
+  have h₂ : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
+  have h := LpfBaselineDensity.dyadic_nat_log_le_logarithm hx hA.le hX
+  have hL := Real.log_le_rpow_div hx₀.le hb
+  have hOne := Real.one_le_rpow hx.le hb.le
+  have hA₂ : 0 ≤ A / Real.log 2 := div_nonneg hA.le h₂.le
+  have hLog : ((Nat.log 2 X + 1 : ℕ) : ℝ) ≤ C * x ^ b := by
+    have h' := mul_le_mul_of_nonneg_left hL hA₂
+    refine h.trans ((add_le_add hOne h').trans_eq ?_)
+    dsimp only [C]
+    rw [add_mul, one_mul]
+    ring
+  calc
+    _ ≤ (C * x ^ b) ^ 3 := pow_le_pow_left₀ (Nat.cast_nonneg _) hLog _
+    _ = C ^ 3 * x ^ (b * 3) := by
+      rw [mul_pow, show (x ^ b) ^ 3 = x ^ (b * 3) by
+        simpa only [Nat.cast_ofNat] using (Real.rpow_mul_natCast hx₀.le b 3).symm]
+    _ ≤ x ^ b * x ^ (b * 3) := mul_le_mul_of_nonneg_right hPow (by positivity)
+    _ = _ := by rw [← Real.rpow_add hx₀, show b + b * 3 = ε by unfold b; ring]
+
+end
+
+noncomputable section
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mixed_left_dyadic_budget
+    {M N U V K T N₀ T' N₀' N₁ N₂ D R L Z B : ℝ}
+    (hM : 0 < M) (hN : 1 ≤ N) (hMU : M ≤ U) (hUV : U ≤ V)
+    (hK : 1 ≤ K) (hV : V ≤ K * M * N) (hVN : V ≤ M * N ^ 2)
+    (hT : 1 ≤ T) (hN₀ : 1 ≤ N₀) (hT' : 0 ≤ T') (hN₀' : 0 ≤ N₀')
+    (hN₁ : 0 ≤ N₁) (hN₂ : 0 ≤ N₂) (hL : 0 ≤ L) (hZ : 0 ≤ Z)
+    (hD : 1 ≤ D) (hR : 0 < R) (hR₁ : R ≤ 1) (hB : 1 ≤ B)
+    (hTmax : T' ≤ B * T) (hN₀max : N₀' ≤ B * N₀)
+    (hN₁max : N₁ ≤ 2 * N / (T * N₀)) (hN₂max : N₂ ≤ 2 * N / (T * N₀))
+    (hLmax : L ≤ B * (10 * (V / M) / (T * N₀)))
+    (hZmax : Z ≤ B * (1 + M * N ^ 2 / V))
+    (hSkew : M / (2 * T * U) ≤ D * R) :
+    T' * N₀' * L * (1 + R) * (N₁ * N₂ + (N₁ + N₂) * L) + L ^ 2 * ((D * R)⁻¹ + Z) ≤
+      3200 * B ^ 4 * K ^ 2 * (V / M * N ^ 2) := by
+  have hB₀ := zero_lt_one.trans_le hB
+  let L₀ := L / B
+  let Z₀ := Z / B
+  have hL₀ : 0 ≤ L₀ := div_nonneg hL hB₀.le
+  have hZ₀ : 0 ≤ Z₀ := div_nonneg hZ hB₀.le
+  have hLID : L = B * L₀ := by unfold L₀; field_simp [hB₀.ne']
+  have hZID : Z = B * Z₀ := by unfold Z₀; field_simp [hB₀.ne']
+  have hS := typeII_mixed_lower_energy_scales hM hN hMU hUV hK hV hVN hT hN₀ hN₁ hN₂ hL₀ hZ₀ hD hR hR₁
+    hN₁max hN₂max ((div_le_iff₀ hB₀).mpr (by simpa only [mul_comm B] using hLmax))
+    ((div_le_iff₀ hB₀).mpr (by simpa only [mul_comm B] using hZmax)) hSkew
+  let E₁ := T * N₀ * L₀ * (1 + R) * (N₁ * N₂ + (N₁ + N₂) * L₀)
+  let E₂ := L₀ ^ 2 * ((D * R)⁻¹ + Z₀)
+  have hD₀ := zero_lt_one.trans_le hD
+  have hQ : 0 ≤ (D * R)⁻¹ := by positivity
+  have hBracket : N₁ * N₂ + (N₁ + N₂) * L ≤ B * (N₁ * N₂ + (N₁ + N₂) * L₀) := by
+    rw [hLID,mul_add]
+    have h := mul_le_mul_of_nonneg_right hB (mul_nonneg hN₁ hN₂)
+    linarith only [h]
+  have hTime : T' * N₀' ≤ (B * T) * (B * N₀) := mul_le_mul hTmax hN₀max hN₀' (by positivity)
+  have hE₁ : T' * N₀' * L * (1 + R) * (N₁ * N₂ + (N₁ + N₂) * L) ≤ B ^ 4 * E₁ := calc
+    _ ≤ (B * T) * (B * N₀) * L * (1 + R) * (B * (N₁ * N₂ + (N₁ + N₂) * L₀)) :=
+      mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hTime hL) (by positivity))
+        hBracket (by positivity) (by positivity)
+    _ = _ := by
+      conv_lhs => rw [hLID]
+      unfold E₁
+      ring
+  have hE₂ : L ^ 2 * ((D * R)⁻¹ + Z) ≤ B ^ 4 * E₂ := by
+    have hZ' : (D * R)⁻¹ + Z ≤ B * ((D * R)⁻¹ + Z₀) := by
+      conv_lhs => rw [hZID]
+      rw [mul_add]
+      have h := mul_le_mul_of_nonneg_right hB hQ
+      linarith only [h]
+    calc
+      _ ≤ L ^ 2 * (B * ((D * R)⁻¹ + Z₀)) := mul_le_mul_of_nonneg_left hZ' (sq_nonneg _)
+      _ = B ^ 3 * E₂ := by
+        conv_lhs => rw [hLID]
+        unfold E₂
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB (by norm_num)) (by unfold E₂; positivity)
+  have hE : E₁ + E₂ ≤ 3200 * K ^ 2 * (V / M * N ^ 2) := by
+    unfold E₁ E₂
+    convert hS using 1
+    ring
+  exact (add_le_add hE₁ hE₂).trans (by
+    rw [← mul_add]
+    exact (mul_le_mul_of_nonneg_left hE (by positivity : 0 ≤ B ^ 4)).trans_eq (by ring))
+
+end
+
+noncomputable section
+
+open Finset Real
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mixed_auxiliary_scales {x M N U V : ℝ} (hx : 2 ≤ x) (hM : 0 < M) (hN : 1 ≤ N)
+    (hMU : M ≤ U) (hUV : U ≤ V) (hV : V ≤ x ^ (3 : ℕ)) (hNx : N ≤ x) :
+    let Z₀ := 1 + U * V / (M * N ^ 2 * (1 + N ^ 2))
+    let Z₁ := 1 + M * N ^ 2 / V
+    let Z₂ := 1 + N ^ 2
+    1 ≤ Z₀ ∧ 1 ≤ Z₁ ∧ 1 ≤ Z₂ ∧ U ≤ Z₀ * Z₁ * Z₂ ∧ Z₁ * Z₂ ≤ x ^ (8 : ℕ) := by
+  intro Z₀ Z₁ Z₂
+  have hN₀ := zero_lt_one.trans_le hN
+  have hU := hM.trans_le hMU
+  have hV₀ := hU.trans_le hUV
+  have hQ : 0 < M * N ^ 2 * Z₂ := by unfold Z₂; positivity
+  have hZ₀ : 1 ≤ Z₀ := le_add_of_nonneg_right (by positivity)
+  have hZ₁ : 1 ≤ Z₁ := le_add_of_nonneg_right (by positivity)
+  have hZ₂ : 1 ≤ Z₂ := le_add_of_nonneg_right (sq_nonneg N)
+  have hProd : U * V / (M * N ^ 2 * Z₂) * (M * N ^ 2 / V) * Z₂ = U := by
+    field_simp [hM.ne',hN₀.ne',hV₀.ne',(zero_lt_one.trans_le hZ₂).ne'] <;> ring
+  have hWin : U ≤ Z₀ * Z₁ * Z₂ := by
+    calc
+      U = U * V / (M * N ^ 2 * Z₂) * (M * N ^ 2 / V) * Z₂ := hProd.symm
+      _ ≤ Z₀ * Z₁ * Z₂ := mul_le_mul_of_nonneg_right
+        (mul_le_mul (le_add_of_nonneg_left zero_le_one) (le_add_of_nonneg_left zero_le_one)
+          (by positivity) (zero_le_one.trans hZ₀)) (zero_le_one.trans hZ₂)
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 2).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hN₂ : N ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ hN₀.le hNx 2
+  have hMN : M * N ^ 2 / V ≤ N ^ 2 := (div_le_iff₀ hV₀).mpr
+    (by rw [mul_comm (N ^ 2) V]; exact mul_le_mul_of_nonneg_right (hMU.trans hUV) (sq_nonneg _))
+  have hZx : Z₂ ≤ x ^ (3 : ℕ) := by
+    have h := mul_le_mul_of_nonneg_right hx (sq_nonneg x)
+    unfold Z₂
+    nlinarith only [h,hN₂,one_le_pow₀ hx₁ (n := 2)]
+  have hZ₁x : Z₁ ≤ x ^ (3 : ℕ) := (add_le_add le_rfl hMN).trans hZx
+  have hPr := mul_le_mul hZ₁x hZx ((zero_le_one.trans hZ₂)) (pow_nonneg hx₀.le _)
+  have h' : x ^ (3 : ℕ) * x ^ (3 : ℕ) ≤ x ^ (8 : ℕ) := by
+    rw [← pow_add]
+    exact pow_le_pow_right₀ hx₁ (by decide)
+  exact ⟨hZ₀,hZ₁,hZ₂,hWin,hPr.trans h'⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mixed_logarithmic_power {x U N M V ν : ℝ} (hx : 2 ≤ x) (hν : 0 < ν)
+    (hU : 1 ≤ U) (hUx : U ≤ x ^ (3 : ℕ)) (hN : 1 ≤ N) (hNx : N ≤ x)
+    (hM : 0 < M) (hMU : M ≤ U) (hUV : U ≤ V) (hVx : V ≤ x ^ (3 : ℕ)) :
+    let ε := ν / 256
+    let R := 16 * x ^ (ν / 16)
+    let Z₁ := 1 + M * N ^ 2 / V
+    let Z₂ := 1 + N ^ 2
+    (1 + Real.log U) * (Z₁ * Z₂) ^ ε * x ^ (2 * ε) * R ≤
+      (16 * (1 + 384 / ν)) * x ^ (ν / 8) := by
+  intro ε R Z₁ Z₂
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 2).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have he : 0 ≤ ε := by unfold ε; positivity
+  have hZ := typeii_mixed_auxiliary_scales hx hM hN hMU hUV hVx hNx
+  have hL := Real.log_le_log (zero_lt_one.trans_le hU) hUx
+  rw [Real.log_pow,Nat.cast_ofNat] at hL
+  have hℓ := Real.log_le_rpow_div hx₀.le (show 0 < ν / 128 by positivity)
+  have hOne := Real.one_le_rpow hx₁ (show (0 : ℝ) ≤ ν / 128 by positivity)
+  have hLog : 1 + Real.log U ≤ (1 + 384 / ν) * x ^ (ν / 128) := by
+    have h := hℓ.trans_eq (show x ^ (ν / 128) / (ν / 128) = 128 / ν * x ^ (ν / 128) by
+      field_simp [hν.ne'] <;> ring)
+    rw [add_mul, one_mul, show (384 / ν : ℝ) * x ^ (ν / 128) = 3 * (128 / ν * x ^ (ν / 128)) by ring]
+    linarith only [hL,h,hOne]
+  have hZ₁₂ : 0 ≤ Z₁ * Z₂ := mul_nonneg (zero_le_one.trans hZ.2.1) (zero_le_one.trans hZ.2.2.1)
+  have hZP : (Z₁ * Z₂) ^ ε ≤ x ^ (8 * ε) := by
+    have h := Real.rpow_le_rpow hZ₁₂ hZ.2.2.2.2 he
+    rwa [← Real.rpow_natCast, ← Real.rpow_mul hx₀.le, Nat.cast_ofNat] at h
+  have hR : 0 ≤ R := by unfold R; positivity
+  calc
+    _ ≤ (1 + 384 / ν) * x ^ (ν / 128) * x ^ (8 * ε) * x ^ (2 * ε) * R := by
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul hLog hZP (Real.rpow_nonneg hZ₁₂ _) (by positivity)) (by positivity)) hR
+    _ = (16 * (1 + 384 / ν)) * x ^ (ν / 128 + 8 * ε + 2 * ε + ν / 16) := by
+      unfold R
+      simp only [Real.rpow_add hx₀]
+      ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx₁ (by unfold ε; linarith only [hν]))
+      (by positivity)
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_box_polynomial_budget {x M U V T D N₀ Z₁ : ℝ} (hx : 162 ≤ x)
+    (hM : 1 ≤ M) (hMU : M ≤ U) (hUV : U ≤ V) (hVx : V ≤ x ^ (3 : ℕ))
+    (hT : T ∈ Set.Icc (1 : ℝ) (x ^ (3 : ℕ))) (hD : D ∈ Set.Icc (1 : ℝ) (x ^ (3 : ℕ)))
+    (hN₀ : 1 ≤ N₀) (hZ₁ : Z₁ ∈ Set.Icc (1 : ℝ) (x ^ (3 : ℕ)))
+    (Smax : ℕ) (hSmax : (Smax : ℝ) ≤ x ^ (8 : ℕ)) :
+    let R := M / (D * T * U)
+    let E := leftReferenceDyadicCut Z₁
+    let B := max 1 ⌊3 * R * (E : ℝ)⌋₊
+    let C := ⌊3 * (E : ℝ) / R⌋₊
+    let H := ⌊x ^ (30 : ℕ)⌋₊
+    let V₀ := ⌊4 * V / (M * (T * N₀))⌋₊
+    1 ≤ H ∧ Smax * V₀ * (6 * E) + C + Smax ^ 2 * V₀ ^ 2 * B ≤ H ∧
+      (H : ℝ) ≤ x ^ (30 : ℕ) ∧ (B : ℝ) ≤ x ^ (30 : ℕ) ∧
+      (V₀ : ℝ) ≤ x ^ (30 : ℕ) ∧ ((6 * E : ℕ) : ℝ) ≤ x ^ (30 : ℕ) := by
+  intro R E B C H V₀
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 162).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hM₀ := zero_lt_one.trans_le hM
+  have hT₀ := zero_lt_one.trans_le hT.1
+  have hD₀ := zero_lt_one.trans_le hD.1
+  have hU := hM₀.trans_le hMU
+  have hV := hU.trans_le hUV
+  have hRx : 0 < R := div_pos hM₀ (by positivity)
+  have hR₁ : R ≤ 1 := (div_le_one (by positivity)).2 (by
+    calc
+      M ≤ U := hMU
+      _ ≤ D * T * U := le_mul_of_one_le_left hU.le (one_le_mul_of_one_le_of_one_le hD.1 hT.1))
+  have hE : (E : ℝ) ≤ x ^ (4 : ℕ) := by
+    have hZ₀ : 0 ≤ Z₁ := zero_le_one.trans hZ₁.1
+    have h₁ := Nat.ceil_lt_add_one (mul_nonneg (by norm_num : (0 : ℝ) ≤ 161) hZ₀)
+    have h₂ := mul_le_mul_of_nonneg_right hx (pow_nonneg hx₀.le 3)
+    have h₃ := mul_le_mul_of_nonneg_left hZ₁.2 (show 0 ≤ (161 : ℝ) by norm_num)
+    have h₄ := one_le_pow₀ hx₁ (n := 3)
+    change (E : ℝ) < 161 * Z₁ + 1 at h₁
+    nlinarith only [h₁,h₂,h₃,h₄]
+  have h6 : ((6 * E : ℕ) : ℝ) ≤ x ^ (5 : ℕ) := by
+    rw [Nat.cast_mul,Nat.cast_ofNat]
+    calc
+      _ ≤ x * x ^ (4 : ℕ) := mul_le_mul ((by norm_num : (6 : ℝ) ≤ 162).trans hx) hE
+        (Nat.cast_nonneg _) hx₀.le
+      _ = _ := by ring
+  have hV₀ : (V₀ : ℝ) ≤ x ^ (4 : ℕ) := by
+    have hDen : 1 ≤ M * (T * N₀) := one_le_mul_of_one_le_of_one_le hM
+      (one_le_mul_of_one_le_of_one_le hT.1 hN₀)
+    have hNum : 0 ≤ 4 * V := by positivity
+    have hF : (V₀ : ℝ) ≤ 4 * V / (M * (T * N₀)) := Nat.floor_le (by positivity)
+    calc
+      _ ≤ 4 * V := hF.trans (div_le_self hNum hDen)
+      _ ≤ x * x ^ (3 : ℕ) := mul_le_mul ((by norm_num : (4 : ℝ) ≤ 162).trans hx) hVx hV.le hx₀.le
+      _ = _ := by ring
+  have hB : (B : ℝ) ≤ x ^ (5 : ℕ) := by
+    dsimp only [B]
+    rw [Nat.cast_max,Nat.cast_one]
+    apply max_le (one_le_pow₀ hx₁)
+    refine (Nat.floor_le (show 0 ≤ 3 * R * (E : ℝ) by positivity)).trans ?_
+    calc
+      _ ≤ 3 * (1 : ℝ) * x ^ (4 : ℕ) := mul_le_mul
+        (mul_le_mul_of_nonneg_left hR₁ (by norm_num)) hE (Nat.cast_nonneg _) (by norm_num)
+      _ ≤ x * x ^ (4 : ℕ) := by
+        rw [mul_one]
+        exact mul_le_mul_of_nonneg_right ((by norm_num : (3 : ℝ) ≤ 162).trans hx) (pow_nonneg hx₀.le _)
+      _ = _ := by ring
+  have hInv : R⁻¹ ≤ x ^ (9 : ℕ) := by
+    dsimp only [R]
+    rw [inv_div]
+    calc
+      _ ≤ D * T * U := div_le_self (by positivity) hM
+      _ ≤ x ^ (3 : ℕ) * x ^ (3 : ℕ) * x ^ (3 : ℕ) :=
+        mul_le_mul (mul_le_mul hD.2 hT.2 hT₀.le (pow_nonneg hx₀.le _))
+          (hUV.trans hVx) hU.le (by positivity)
+      _ = _ := by ring
+  have hC : (C : ℝ) ≤ x ^ (14 : ℕ) := by
+    refine (Nat.floor_le (show 0 ≤ 3 * (E : ℝ) / R by positivity)).trans ?_
+    rw [div_eq_mul_inv]
+    calc
+      _ ≤ (3 * x ^ (4 : ℕ)) * x ^ (9 : ℕ) := mul_le_mul (mul_le_mul_of_nonneg_left hE (by norm_num))
+        hInv (inv_nonneg.mpr hRx.le) (by positivity)
+      _ ≤ (x * x ^ (4 : ℕ)) * x ^ (9 : ℕ) := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right ((by norm_num : (3 : ℝ) ≤ 162).trans hx) (pow_nonneg hx₀.le _))
+        (pow_nonneg hx₀.le _)
+      _ = _ := by ring
+  have hFirst : ((Smax * V₀ * (6 * E) : ℕ) : ℝ) ≤ x ^ (17 : ℕ) := by
+    push_cast
+    have hm := mul_le_mul hSmax hV₀ (Nat.cast_nonneg _) (pow_nonneg hx₀.le _)
+    have h := mul_le_mul hm h6 (Nat.cast_nonneg _) (mul_nonneg (pow_nonneg hx₀.le 8) (pow_nonneg hx₀.le 4))
+    push_cast at h
+    convert h using 1 <;> ring
+  have hLast : ((Smax ^ 2 * V₀ ^ 2 * B : ℕ) : ℝ) ≤ x ^ (29 : ℕ) := by
+    push_cast
+    have hm := mul_le_mul (pow_le_pow_left₀ (Nat.cast_nonneg _) hSmax 2)
+      (pow_le_pow_left₀ (Nat.cast_nonneg _) hV₀ 2) (sq_nonneg _) (sq_nonneg _)
+    have h := mul_le_mul hm hB (Nat.cast_nonneg _) (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+    convert h using 1 <;> ring
+  have hPow (n : ℕ) (hn : n ≤ 30) : x ^ n ≤ x ^ (30 : ℕ) := pow_le_pow_right₀ hx₁ hn
+  refine ⟨Nat.le_floor (by simpa only [Nat.cast_one] using one_le_pow₀ hx₁ (n := 30)), Nat.le_floor ?_,
+    Nat.floor_le (pow_nonneg hx₀.le _),hB.trans (hPow 5 (by decide)),hV₀.trans (hPow 4 (by decide)),
+    h6.trans (hPow 5 (by decide))⟩
+  push_cast
+  calc
+    _ ≤ x ^ (17 : ℕ) + x ^ (14 : ℕ) + x ^ (29 : ℕ) := by
+      have h := add_le_add (add_le_add hFirst hC) hLast
+      push_cast at h
+      exact h
+    _ ≤ x ^ (29 : ℕ) + x ^ (29 : ℕ) + x ^ (29 : ℕ) :=
+      (add_le_add (add_le_add (pow_le_pow_right₀ hx₁ (by decide)) (pow_le_pow_right₀ hx₁ (by decide))) le_rfl)
+    _ = 3 * x ^ (29 : ℕ) := by ring
+    _ ≤ x * x ^ (29 : ℕ) :=
+      mul_le_mul_of_nonneg_right ((by norm_num : (3 : ℝ) ≤ 162).trans hx) (pow_nonneg hx₀.le 29)
+    _ = x ^ (30 : ℕ) := (pow_succ' x 29).symm
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeII_square_root_shift_dvd_iff (q l t : ℤ) :
+    q ∣ (l + q * t) ^ 2 + 1 ↔ q ∣ l ^ 2 + 1 := by
+  have hD : q ∣ (l + q * t) ^ 2 - l ^ 2 := by
+    use t * (2 * l + q * t)
+    ring
+  have hEq : (l + q * t) ^ 2 + 1 = (l ^ 2 + 1) + ((l + q * t) ^ 2 - l ^ 2) := by ring
+  rw [hEq]
+  constructor
+  · intro h
+    convert dvd_sub h hD using 1 <;> ring
+  · intro h
+    exact dvd_add h hD
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_unreduced_shift_root_condition {m b c : ℕ}
+    (hbc : b.Coprime c) (r v z : ℤ) (hr : (c : ℤ) ∣ (b : ℤ) * r - 1) :
+    let l₁ := z + (m : ℤ) * b * r * v
+    let l₂ := l₁ - (m : ℤ) * v
+    (((m * b : ℕ) : ℤ) ∣ l₁ ^ 2 + 1 ∧ ((m * c : ℕ) : ℤ) ∣ l₂ ^ 2 + 1) ↔
+      (((m * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1) := by
+  intro l₁ l₂
+  obtain ⟨u, hu⟩ := hr
+  have he₁ : l₁ = z + ((m * b : ℕ) : ℤ) * (r * v) := by dsimp only [l₁]; push_cast; ring
+  have he₂ : l₂ = z + ((m * c : ℕ) : ℤ) * (u * v) := by
+    dsimp only [l₂,l₁]
+    push_cast
+    linear_combination ((m : ℤ) * v) * hu
+  rw [he₁, he₂, typeII_square_root_shift_dvd_iff, typeII_square_root_shift_dvd_iff]
+  have hc : (m * b).lcm (m * c) = m * b * c := by
+    rw [Nat.lcm_mul_left, hbc.lcm_eq_mul, mul_assoc]
+  rw [← Int.coe_lcm_dvd_iff, Int.lcm_natCast_natCast, hc]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPairedIntegerRoots (m b c : ℕ) (P Q : Finset ℤ) : Finset (ℤ × ℤ) :=
+  (P ×ˢ Q).filter fun z => (m : ℤ) ∣ z.1 - z.2 ∧
+    (((m * b : ℕ) : ℤ) ∣ z.1 ^ 2 + 1) ∧ (((m * c : ℕ) : ℤ) ∣ z.2 ^ 2 + 1)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIUnreducedShiftPairs (m b c : ℕ) (r : ℤ) (P Q V : Finset ℤ) : Finset (ℤ × ℤ) :=
+  (V.sigma fun v => (P.image fun l => l - (m : ℤ) * b * r * v).filter fun z =>
+    z + (m : ℤ) * b * r * v - (m : ℤ) * v ∈ Q ∧ (((m * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1)).image
+      fun p => (p.1,p.2)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_unreduced_shift_mem {m b c : ℕ} {r : ℤ} {P Q V : Finset ℤ} {v z : ℤ} :
+    (v,z) ∈ typeIIUnreducedShiftPairs m b c r P Q V ↔
+      v ∈ V ∧ z + (m : ℤ) * b * r * v ∈ P ∧ z + (m : ℤ) * b * r * v - (m : ℤ) * v ∈ Q ∧
+        (((m * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1) := by
+  change _ ↔ _
+  simp only [typeIIUnreducedShiftPairs, Finset.mem_image, Finset.mem_sigma, Finset.mem_filter, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨v',z'⟩, ⟨hv,⟨⟨l,hl,he⟩,hZ⟩⟩,hV,hz⟩
+    dsimp only at hv hZ he hV hz
+    subst v'; subst z
+    obtain rfl : l = z' + (m : ℤ) * b * r * v := by linarith only [he]
+    exact ⟨hv,hl,hZ⟩
+  · rintro ⟨hv,h₁,h₂,hZ⟩
+    refine ⟨⟨v,z⟩,⟨hv,⟨⟨z + (m : ℤ) * b * r * v,h₁,?_⟩,h₂,hZ⟩⟩,rfl,rfl⟩
+    ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_shift_root_pair_reindex {m b c : ℕ} (hm : 0 < m) (hbc : b.Coprime c) {r : ℤ}
+    (hr : (c : ℤ) ∣ (b : ℤ) * r - 1) (P Q V : Finset ℤ) (F : ℤ → ℤ → ℂ)
+    (hV : ∀ l ∈ typeIIPairedIntegerRoots m b c P Q, F l.1 l.2 ≠ 0 → (l.1 - l.2) / (m : ℤ) ∈ V) :
+    (∑ l ∈ typeIIPairedIntegerRoots m b c P Q, F l.1 l.2) =
+      ∑ i ∈ typeIIUnreducedShiftPairs m b c r P Q V,
+        F (i.2 + (m : ℤ) * b * r * i.1) (i.2 + (m : ℤ) * b * r * i.1 - (m : ℤ) * i.1) := by
+  let S := typeIIPairedIntegerRoots m b c P Q
+  let T := typeIIUnreducedShiftPairs m b c r P Q V
+  let T' := S.filter fun l : ℤ × ℤ => (l.1 - l.2) / (m : ℤ) ∈ V
+  let g (i : ℤ × ℤ) : ℤ × ℤ := (i.2 + (m : ℤ) * b * r * i.1,
+    i.2 + (m : ℤ) * b * r * i.1 - (m : ℤ) * i.1)
+  have hm₀ : (m : ℤ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hgV (i : ℤ × ℤ) : ((g i).1 - (g i).2) / (m : ℤ) = i.1 := by
+    have hDiff : (g i).1 - (g i).2 = i.1 * (m : ℤ) := by dsimp only [g]; ring
+    rw [hDiff, Int.mul_ediv_cancel _ hm₀]
+  have hG (i : ℤ × ℤ) (hi : i ∈ T) : g i ∈ T' := by
+    obtain ⟨hv,hP,hQ,hZ⟩ := typeii_unreduced_shift_mem.mp hi
+    have hD : (m : ℤ) ∣ (g i).1 - (g i).2 := ⟨i.1, by dsimp only [g]; ring⟩
+    have hroot := (typeii_unreduced_shift_root_condition hbc r i.1 i.2 hr).2 hZ
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hP,hQ⟩,hD,hroot⟩,
+      by rwa [hgV]⟩
+  have hInj : Function.Injective g := by
+    intro i j hij
+    have hV : i.1 = j.1 := (hgV i).symm.trans ((congrArg (fun w : ℤ × ℤ => (w.1 - w.2) / (m : ℤ)) hij).trans (hgV j))
+    have hFirst := congrArg Prod.fst hij
+    change i.2 + (m : ℤ) * b * r * i.1 = j.2 + (m : ℤ) * b * r * j.1 at hFirst
+    rw [hV] at hFirst
+    exact Prod.ext hV (add_right_cancel hFirst)
+  have hSurj (l : ℤ × ℤ) (hl : l ∈ T') : ∃ i ∈ T, g i = l := by
+    obtain ⟨hl',hv⟩ := Finset.mem_filter.mp hl
+    obtain ⟨hp,hD,hR₁,hR₂⟩ := Finset.mem_filter.mp hl'
+    let v := (l.1 - l.2) / (m : ℤ)
+    let z := l.1 - (m : ℤ) * b * r * v
+    have hDiff : (m : ℤ) * v = l.1 - l.2 := (mul_comm _ _).trans (Int.ediv_mul_cancel hD)
+    have h₁ : z + (m : ℤ) * b * r * v = l.1 := by dsimp only [z]; ring
+    have h₂ : z + (m : ℤ) * b * r * v - (m : ℤ) * v = l.2 := by rw [h₁,hDiff]; ring
+    have hC := (Finset.mem_product.mp hp)
+    have hRoot := (typeii_unreduced_shift_root_condition hbc r v z hr).1
+      (show (((m * b : ℕ) : ℤ) ∣ (z + (m : ℤ) * b * r * v) ^ 2 + 1) ∧
+        (((m * c : ℕ) : ℤ) ∣ (z + (m : ℤ) * b * r * v - (m : ℤ) * v) ^ 2 + 1) from
+        ⟨h₁.symm ▸ hR₁,h₂.symm ▸ hR₂⟩)
+    exact ⟨(v,z),typeii_unreduced_shift_mem.mpr ⟨hv,h₁.symm ▸ hC.1,h₂.symm ▸ hC.2,hRoot⟩,Prod.ext h₁ h₂⟩
+  have he : (∑ l ∈ S, F l.1 l.2) = ∑ l ∈ T', F l.1 l.2 := by
+    symm
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun l hl hNot => ?_
+    by_contra h
+    exact hNot (Finset.mem_filter.mpr ⟨hl,hV l hl h⟩)
+  exact he.trans (Finset.sum_bij (s := T) (t := T') (fun i _ => g i) hG
+    (fun i _ j _ hij => hInj hij) (fun l hl => by
+      obtain ⟨i,hi,he⟩ := hSurj l hl
+      exact ⟨i,hi,he⟩) (fun i _ => rfl)).symm
+
+end
+
+noncomputable section
+
+open Finset Set
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_unreduced_shift_sum_rows (m b c : ℕ) (r : ℤ) (P Q V : Finset ℤ) (F : ℤ → ℤ → ℂ) :
+    (∑ i ∈ typeIIUnreducedShiftPairs m b c r P Q V, F i.1 i.2) =
+      ∑ v ∈ V, ∑ z ∈ (P.image fun l => l - (m : ℤ) * b * r * v).filter (fun z =>
+        z + (m : ℤ) * b * r * v - (m : ℤ) * v ∈ Q ∧ (((m * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1)), F v z := by
+  unfold typeIIUnreducedShiftPairs
+  rw [Finset.sum_image (fun p _ q _ h => by cases p; cases q; cases h; rfl),Finset.sum_sigma']
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_sum_of_two_finite_supports {A : Type*} [DecidableEq A] (P Q : Finset A) (F : A → ℂ)
+    (hP : ∀ a ∈ Q, a ∉ P → F a = 0) (hQ : ∀ a ∈ P, a ∉ Q → F a = 0) :
+    (∑ a ∈ P, F a) = ∑ a ∈ Q, F a := by
+  have hl : P ∩ Q ⊆ P := Finset.inter_subset_left
+  have hr : P ∩ Q ⊆ Q := Finset.inter_subset_right
+  have h₁ : (∑ a ∈ P ∩ Q, F a) = ∑ a ∈ P, F a := Finset.sum_subset hl fun a ha h =>
+    hQ a ha (fun hq => h (Finset.mem_inter.mpr ⟨ha,hq⟩))
+  have h₂ : (∑ a ∈ P ∩ Q, F a) = ∑ a ∈ Q, F a := Finset.sum_subset hr fun a ha h =>
+    hP a ha (fun hp => h (Finset.mem_inter.mpr ⟨hp,ha⟩))
+  exact h₁.symm.trans h₂
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem cast_integer_outside_window_zero (w : ℝ → ℂ) (hw : Function.support w ⊆ Icc 1 2)
+    {U : ℝ} (hU : 0 < U) (l : ℤ) (hl : l ∉ Finset.Icc 0 ⌊2 * U⌋) : w ((l : ℝ) / U) = 0 := by
+  by_contra h
+  obtain ⟨ha,hb⟩ := hw h
+  exact hl (Finset.mem_Icc.mpr ⟨by exact_mod_cast hU.le.trans ((one_le_div hU).mp ha),
+    Int.le_floor.mpr ((div_le_iff₀ hU).mp hb)⟩)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_integer_pair_row (w₁ w₂ ψ : ℝ → ℂ)
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2) (hψ : Function.support ψ ⊆ Icc 1 2)
+    {M U V : ℝ} (hM : 0 < M) (hU : 0 < U) (hUV : U ≤ V)
+    {m s b c : ℕ} (hm : 0 < m) (hs : 0 < s) (hbc : b.Coprime c) (r : ℤ) (hr : (c : ℤ) ∣ (b : ℤ) * r - 1)
+    (Z : ℤ → Finset ℤ)
+    (hCut : ∀ v z : ℤ, z ∉ Z v → ψ ((m : ℝ) / M) = 0 ∨
+      w₁ (((z + (m : ℤ) * ((s : ℤ) * b * r * v) : ℤ) : ℝ) / U) = 0) :
+    let P := Finset.Icc 0 ⌊2 * U⌋
+    let Q := Finset.Icc 0 ⌊2 * V⌋
+    let J := nonzeroSignedEntries ⌊4 * V / (M * (s : ℝ))⌋₊
+    (∑ l ∈ typeIIPairedIntegerRoots (m * s) b c P Q,
+      if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * ψ ((m : ℝ) / M) * w₂ ((l.2 : ℝ) / V)) =
+      ∑ v ∈ J, ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1),
+        let L := ((z + (m : ℤ) * ((s : ℤ) * b * r * v) : ℤ) : ℝ)
+        w₁ (L / U) * ψ ((m : ℝ) / M) * w₂ ((L - (m : ℝ) * s * (v : ℝ)) / V) := by
+  intro P Q J
+  let F (l₁ l₂ : ℤ) := if l₁ = l₂ then 0 else w₁ ((l₁ : ℝ) / U) * ψ ((m : ℝ) / M) * w₂ ((l₂ : ℝ) / V)
+  have hS : 0 < (s : ℝ) := by exact_mod_cast hs
+  have hmS := Nat.mul_pos hm hs
+  have hmS' : (0 : ℤ) < (m * s : ℕ) := by exact_mod_cast hmS
+  have hSet (l : ℤ × ℤ) (hl : l ∈ typeIIPairedIntegerRoots (m * s) b c P Q) (hF : F l.1 l.2 ≠ 0) :
+      (l.1 - l.2) / (m * s : ℕ) ∈ J := by
+    have hd := (Finset.mem_filter.mp hl).2.1
+    let v := (l.1 - l.2) / (m * s : ℕ)
+    have hv : v * ((m * s : ℕ) : ℤ) = l.1 - l.2 := Int.ediv_mul_cancel hd
+    have hNe : l.1 ≠ l.2 := by intro he; exact hF (if_pos he)
+    have hv₀ : v ≠ 0 := by intro he; rw [he, zero_mul] at hv; exact hNe (sub_eq_zero.mp hv.symm)
+    have hReal : (l.2 : ℝ) = (l.1 : ℝ) + (m : ℝ) * s * ((-v : ℤ) : ℝ) := by
+      have he : ((v * ((m * s : ℕ) : ℤ) : ℤ) : ℝ) = ((l.1 - l.2 : ℤ) : ℝ) := congrArg Int.cast hv
+      push_cast at he ⊢
+      linear_combination he
+    have hNZ : w₁ ((l.1 : ℝ) / U) * ψ ((m : ℝ) / M) *
+        w₂ (((l.1 : ℝ) + (m : ℝ) * s * ((-v : ℤ) : ℝ)) / V) ≠ 0 := by
+      rw [← hReal]
+      simpa only [F,if_neg hNe] using hF
+    have h := typeII_physical_difference_index_le w₁ w₂ ψ h₁ h₂ hψ hM hU hUV hS (-v) hNZ
+    have habs : ((v.natAbs : ℕ) : ℝ) ≤ 4 * V / (M * (s : ℝ)) :=
+      by simpa only [Nat.cast_natAbs,Int.cast_abs,Int.cast_neg,abs_neg] using h
+    exact Finset.mem_filter.mpr ⟨mem_bounded_signed_entries.mpr (Nat.le_floor habs),hv₀⟩
+  rw [typeii_shift_root_pair_reindex hmS hbc hr P Q J F hSet]
+  let K (v z : ℤ) : ℂ := F (z + ((m * s : ℕ) : ℤ) * b * r * v)
+    (z + ((m * s : ℕ) : ℤ) * b * r * v - ((m * s : ℕ) : ℤ) * v)
+  change (∑ i ∈ typeIIUnreducedShiftPairs (m * s) b c r P Q J, K i.1 i.2) = _
+  rw [typeii_unreduced_shift_sum_rows (m * s) b c r P Q J K]
+  refine Finset.sum_congr rfl fun v hv => ?_
+  let u := (s : ℤ) * b * r * v
+  let A (z : ℤ) := z + (m : ℤ) * u
+  let B (z : ℤ) := A z - ((m * s : ℕ) : ℤ) * v
+  let G (z : ℤ) := w₁ ((A z : ℝ) / U) * ψ ((m : ℝ) / M) * w₂ ((B z : ℝ) / V)
+  have hv₀ := (Finset.mem_filter.mp hv).2
+  have hF (z : ℤ) : F (A z) (B z) = G z := by
+    have hNe : A z ≠ B z := by
+      intro h
+      exact mul_ne_zero hmS'.ne' hv₀ (by unfold B at h; linarith only [h])
+    exact if_neg hNe
+  have hA (z : ℤ) : A z = z + ((m * s : ℕ) : ℤ) * b * r * v := by dsimp only [A,u]; push_cast; ring
+  have hB (z : ℤ) : ((B z : ℤ) : ℝ) = (A z : ℝ) - (m : ℝ) * s * (v : ℝ) := by dsimp only [B]; push_cast; ring
+  change _ = ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1),
+    w₁ ((A z : ℝ) / U) * ψ ((m : ℝ) / M) * w₂ (((A z : ℝ) - (m : ℝ) * s * (v : ℝ)) / V)
+  simp_rw [K, ← hA, show ∀ z, A z - ((m * s : ℕ) : ℤ) * v = B z from fun _ => rfl, hF, ← hB]
+  apply typeii_sum_of_two_finite_supports
+  · intro z hz hNot
+    obtain ⟨_,hDiv⟩ := Finset.mem_filter.mp hz
+    by_cases hp : A z ∈ P
+    · have hImg : z ∈ P.image (fun l => l - ((m * s : ℕ) : ℤ) * b * r * v) :=
+        Finset.mem_image.mpr ⟨A z,hp,by rw [hA]; ring⟩
+      have hNotQ : B z ∉ Q := fun hq => hNot (Finset.mem_filter.mpr ⟨hImg,hq,hDiv⟩)
+      unfold G
+      rw [cast_integer_outside_window_zero w₂ h₂ (hU.trans_le hUV) (B z) hNotQ, mul_zero]
+    · unfold G
+      rw [cast_integer_outside_window_zero w₁ h₁ hU (A z) hp,zero_mul,zero_mul]
+  · intro z hz hNot
+    have hDiv := (Finset.mem_filter.mp hz).2.2
+    have hNot' : z ∉ Z v := fun h => hNot (Finset.mem_filter.mpr ⟨h,hDiv⟩)
+    rcases hCut v z hNot' with h | h
+    · simp only [G,h,mul_zero,zero_mul]
+    · change w₁ ((A z : ℝ) / U) = 0 at h
+      simp only [G,h,zero_mul]
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineRootPhases
+
+open scoped Classical SchwartzMap Topology MatrixGroups
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelCofactors (M : ℝ) : Finset ℕ := Finset.Icc 1 ⌊2 * M⌋₊
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelRootBox (M U : ℝ) (u : ℤ) : Finset ℤ :=
+  let A := 2 * U + |(u : ℝ)| * (2 * M)
+  Finset.Icc ⌈-A⌉ ⌊A⌋
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelShifts (M V : ℝ) (q : TypeIILeftLevel) : Finset ℤ :=
+  nonzeroSignedEntries ⌊4 * V / (M * ((q.t : ℝ) * q.common))⌋₊
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelShiftSlope (q : TypeIILeftLevel) (v : ℤ) : ℝ :=
+  -(leftLevelScale q : ℝ) * (v : ℝ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelHaarRow (w₁ w₂ ψ : ℝ → ℂ) (M U V : ℝ)
+    (q : TypeIILeftLevel) (v : ℤ) : ℂ :=
+  ∫ a : ℝ in Icc M (2 * M), (a⁻¹ : ℝ) • ∫ z : ℝ,
+    w₁ (z / U) * ψ (a / M) * w₂ ((z + a * typeIIPhysicalLevelShiftSlope q v) / V)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalLevelRow (w₁ w₂ ψ : ℝ → ℂ) (M U V : ℝ)
+    (q : TypeIILeftLevel) (inverse v : ℤ) : ℂ :=
+  let P := typeIIPhysicalLevelCofactors M
+  let u := leftReferenceShift q inverse v
+  let Z := typeIIPhysicalLevelRootBox M U u
+  ∑ p ∈ typeIIPairRootBox (leftReferenceLevel q) P Z,
+    let z := ((p.2 + u * (p.1 : ℤ) : ℤ) : ℝ)
+    w₁ (z / U) * ψ ((p.1 : ℝ) / M) * w₂ ((z + (p.1 : ℝ) * typeIIPhysicalLevelShiftSlope q v) / V)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalCenteredLevel (w₁ w₂ ψ : ℝ → ℂ) (M U V : ℝ) (q : TypeIILeftLevel) (inverse : ℤ) : ℂ :=
+  let K := leftReferenceLevel q
+  let T := typeIIPhysicalLevelShifts M V q
+  let m := leftReferenceLongScale M q
+  let c := ((quadraticRoots K).card : ℂ) / ((realSL2FrameHaar (gamma0FrameDomain K)).toReal : ℂ)
+  4 * (∑ v ∈ T, typeIIPhysicalLevelRow w₁ w₂ ψ m U V q inverse v) -
+    c * (∑ v ∈ T, typeIIPhysicalLevelHaarRow w₁ w₂ ψ m U V q v)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_level_shifts_mem {M V : ℝ} (hM : 0 < M) (hV : 0 ≤ V) {q : TypeIILeftLevel}
+    (ht : 0 < q.t) (hn : 0 < q.common) {v : ℤ} (hv : v ∈ typeIIPhysicalLevelShifts M V q) :
+    v ≠ 0 ∧ |(v : ℝ)| ≤ 4 * V / (M * ((q.t : ℝ) * q.common)) := by
+  obtain ⟨h,hv₀⟩ := Finset.mem_filter.mp hv
+  refine ⟨hv₀,?_⟩
+  have ht' : 0 < (q.t : ℝ) := by exact_mod_cast ht
+  have hn' : 0 < (q.common : ℝ) := by exact_mod_cast hn
+  have hN := mem_bounded_signed_entries.mp h
+  have hN' : ((v.natAbs : ℕ) : ℝ) ≤ (⌊4 * V / (M * ((q.t : ℝ) * q.common))⌋₊ : ℕ) := by exact_mod_cast hN
+  simpa only [Nat.cast_natAbs,Int.cast_abs] using hN'.trans (Nat.floor_le (by positivity))
+
+end
+
+noncomputable section
+
+open Finset Set
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalOffDiagonalLevel (w₁ w₂ ψ : ℝ → ℂ) (M U V : ℝ)
+    (q : TypeIILeftLevel) : ℂ :=
+  let m₀ := leftReferenceLongScale M q
+  let P : Finset ℤ := Finset.Icc 0 ⌊2 * U⌋
+  let Q : Finset ℤ := Finset.Icc 0 ⌊2 * V⌋
+  ∑ m ∈ typeIIPhysicalLevelCofactors m₀,
+    ∑ l ∈ typeIIPairedIntegerRoots (m * leftLevelScale q) q.first q.second P Q,
+      if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * ψ ((m : ℝ) / m₀) * w₂ ((l.2 : ℝ) / V)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_level_normalized_scale {M : ℝ} (q : TypeIILeftLevel)
+    (ht : 0 < q.t) (hd : 0 < q.auxiliary) :
+    leftReferenceLongScale M q * (leftLevelScale q : ℝ) = M * ((q.t : ℝ) * q.common) := by
+  rw [left_reference_long_scale_eq M q ht hd]
+  unfold leftLevelScale
+  push_cast
+  have ht' : (q.t : ℝ) ≠ 0 := by exact_mod_cast ht.ne'
+  have hd' : (q.auxiliary : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  field_simp [ht',hd']
+  <;> ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_offdiagonal_level_reindex (w₁ w₂ ψ : ℝ → ℂ)
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2)
+    (hψ : Function.support ψ ⊆ Icc 1 2)
+    {M U V : ℝ} (hM : 0 < M) (hU : 0 < U) (hUV : U ≤ V) (q : TypeIILeftLevel)
+    (ht : 0 < q.t) (hn : 0 < q.common) (hd : 0 < q.auxiliary) (hbc : q.first.Coprime q.second)
+    (r : ℤ) (hr : (q.second : ℤ) ∣ (q.first : ℤ) * r - 1) :
+    typeIIPhysicalOffDiagonalLevel w₁ w₂ ψ M U V q =
+      ∑ v ∈ typeIIPhysicalLevelShifts M V q,
+        typeIIPhysicalLevelRow w₁ w₂ ψ (leftReferenceLongScale M q) U V q r v := by
+  let m₀ := leftReferenceLongScale M q
+  let s := leftLevelScale q
+  let b := q.first
+  let c := q.second
+  let Y := typeIIPhysicalLevelCofactors m₀
+  let T := typeIIPhysicalLevelShifts M V q
+  let u v := leftReferenceShift q r v
+  let Z v := typeIIPhysicalLevelRootBox m₀ U (u v)
+  let f (v : ℤ) (m : ℕ) (z : ℤ) : ℂ :=
+    let L := ((z + u v * (m : ℤ) : ℤ) : ℝ)
+    w₁ (L / U) * ψ ((m : ℝ) / m₀) * w₂ ((L + (m : ℝ) * typeIIPhysicalLevelShiftSlope q v) / V)
+  have hm₀ : 0 < m₀ := left_reference_long_scale_pos hM q
+  have hs : 0 < s := by
+    dsimp only [s,leftLevelScale]
+    exact Nat.mul_pos (Nat.mul_pos hd hn) (pow_pos ht _)
+  have hC (v z : ℤ) (m : ℕ) :
+      z + (m : ℤ) * ((s : ℤ) * q.first * r * v) = z + u v * (m : ℤ) := by
+    dsimp only [u,leftReferenceShift,s]
+    ring
+  have hSlope (v : ℤ) (m : ℕ) : (m : ℝ) * typeIIPhysicalLevelShiftSlope q v = -((m : ℝ) * s * (v : ℝ)) := by
+    dsimp only [typeIIPhysicalLevelShiftSlope,s]
+    ring
+  have hRow (m : ℕ) (hm : m ∈ Y) :
+      (∑ l ∈ typeIIPairedIntegerRoots (m * s) b c (Finset.Icc 0 ⌊2 * U⌋) (Finset.Icc 0 ⌊2 * V⌋),
+        if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * ψ ((m : ℝ) / m₀) * w₂ ((l.2 : ℝ) / V)) =
+        ∑ v ∈ T, ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1), f v m z := by
+    have hm' : 0 < m := zero_lt_one.trans_le (Finset.mem_Icc.mp hm).1
+    have hCut (v z : ℤ) (hz : z ∉ Z v) : ψ ((m : ℝ) / m₀) = 0 ∨
+        w₁ (((z + (m : ℤ) * ((s : ℤ) * q.first * r * v) : ℤ) : ℝ) / U) = 0 := by
+      rw [hC]
+      exact (typeII_physical_first_window_box w₁ ψ h₁ hψ hm₀ hU (u v)).2 m hm' z (Or.inr hz)
+    have h := typeii_physical_integer_pair_row w₁ w₂ ψ h₁ h₂ hψ hm₀ hU hUV hm' hs hbc r hr Z hCut
+    dsimp only at h
+    rw [typeii_physical_level_normalized_scale q ht hd] at h
+    refine h.trans ?_
+    refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun z _ => ?_
+    simp only [f,hC,hSlope,sub_eq_add_neg]
+  unfold typeIIPhysicalOffDiagonalLevel
+  change (∑ m ∈ Y, _) = _
+  calc
+    _ = ∑ m ∈ Y, ∑ v ∈ T, ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1),
+          f v m z := Finset.sum_congr rfl hRow
+    _ = ∑ v ∈ T, ∑ m ∈ Y, ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1),
+          f v m z := Finset.sum_comm
+    _ = _ := by
+      refine Finset.sum_congr rfl fun v _ => ?_
+      let H (p : ℕ × ℤ) :=
+        if (p.1 : ℤ) * (leftReferenceLevel q : ℤ) ∣ p.2 ^ 2 + 1 then f v p.1 p.2 else 0
+      change (∑ m ∈ Y, ∑ z ∈ (Z v).filter (fun z => ((m * s * b * c : ℕ) : ℤ) ∣ z ^ 2 + 1), f v m z) =
+        ∑ p ∈ (Y ×ˢ Z v).filter (fun p : ℕ × ℤ =>
+          (p.1 : ℤ) * (leftReferenceLevel q : ℤ) ∣ p.2 ^ 2 + 1), f v p.1 p.2
+      simp only [Finset.sum_filter]
+      change _ = ∑ p ∈ Y ×ˢ Z v, H p
+      rw [Finset.sum_product Y (Z v) H]
+      refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun z _ => ?_
+      have he : ((m * s * b * c : ℕ) : ℤ) = (m : ℤ) * (leftReferenceLevel q : ℤ) := by
+        dsimp only [leftReferenceLevel,s,b,c]
+        push_cast
+        ring
+      change _ = if (m : ℤ) * (leftReferenceLevel q : ℤ) ∣ z ^ 2 + 1 then f v m z else 0
+      rw [he]
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set
+
+open scoped Classical Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalHaarCorrelation (F G ψ : ℝ → ℂ) (M s : ℝ) : ℂ :=
+  ∫ a : ℝ in Icc M (2 * M), (a⁻¹ : ℝ) • ∫ z : ℝ,
+    ∑' v : ℤ, if v = 0 then 0 else F z * ψ (a / M) * G (z - a * s * (v : ℝ))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_physical_row_integrability (F G ψ : ℝ → ℂ) {M C D : ℝ}
+    (hM : 0 < M) (hF : Continuous F) (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc C D) (hψs : Function.support ψ ⊆ Icc 1 2) (u : ℝ) :
+    (∀ a : ℝ, Integrable (fun z : ℝ => F z * ψ (a / M) * G (z + a * u))) ∧
+    IntegrableOn (fun a : ℝ => (a⁻¹ : ℝ) • ∫ z : ℝ, F z * ψ (a / M) * G (z + a * u)) (Icc M (2 * M)) := by
+  have hLocal (a : ℝ) : Integrable (fun z : ℝ => F z * ψ (a / M) * G (z + a * u)) := by
+    have hC : Continuous (fun z : ℝ => F z * ψ (a / M) * G (z + a * u)) :=
+      (hF.mul_const _).mul (hG.comp (continuous_id.add_const _))
+    apply hC.integrable_of_hasCompactSupport
+    apply HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+    intro z hz
+    apply hFs
+    intro he
+    exact hz (by simp only [he,zero_mul])
+  refine ⟨hLocal,?_⟩
+  let H (p : ℝ × ℝ) : ℂ := (max p.1 M)⁻¹ • (F p.2 * ψ (p.1 / M) * G (p.2 + p.1 * u))
+  have hCont : Continuous H :=
+    ((continuous_fst.max continuous_const).inv₀ (fun p => (hM.trans_le (le_max_right _ _)).ne')).smul
+      (((hF.comp continuous_snd).mul (hψ.comp (continuous_fst.div_const M))).mul
+        (hG.comp (continuous_snd.add (continuous_fst.mul_const u))))
+  have hSupp : HasCompactSupport H := by
+    apply HasCompactSupport.of_support_subset_isCompact (isCompact_Icc.prod (isCompact_Icc : IsCompact (Icc C D)))
+    intro p hp
+    have ha : p.1 / M ∈ Icc (1 : ℝ) 2 := hψs (fun hz => hp (by simp only [H,hz,mul_zero,zero_mul,smul_zero]))
+    have hz : p.2 ∈ Icc C D := hFs (fun hz => hp (by simp only [H,hz,zero_mul,smul_zero]))
+    exact ⟨⟨(one_le_div hM).mp ha.1,(div_le_iff₀ hM).mp ha.2⟩,hz⟩
+  have hJ : Integrable H ((volume : Measure ℝ).prod volume) := hCont.integrable_of_hasCompactSupport hSupp
+  refine hJ.integral_prod_left.integrableOn.congr_fun ?_ measurableSet_Icc
+  intro a ha
+  change (∫ z : ℝ, H (a,z)) = (a⁻¹ : ℝ) • ∫ z : ℝ, F z * ψ (a / M) * G (z + a * u)
+  simp only [H,max_eq_left ha.1,integral_smul]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_haar_cross_tsum_eq_finite (w₁ w₂ ψ : ℝ → ℂ)
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2)
+    (hψ : Function.support ψ ⊆ Icc 1 2)
+    {M U V s : ℝ} (hM : 0 < M) (hU : 0 < U) (hUV : U ≤ V) (hs : 0 < s) (a z : ℝ) :
+    (∑' v : ℤ, if v = 0 then 0 else w₁ (z / U) * ψ (a / M) * w₂ ((z - a * s * (v : ℝ)) / V)) =
+      ∑ v ∈ nonzeroSignedEntries ⌊4 * V / (M * s)⌋₊,
+        w₁ (z / U) * ψ (a / M) * w₂ ((z - a * s * (v : ℝ)) / V) := by
+  let T := nonzeroSignedEntries ⌊4 * V / (M * s)⌋₊
+  have hZero (v : ℤ) (hv : v ∉ T) :
+      (if v = 0 then 0 else w₁ (z / U) * ψ (a / M) * w₂ ((z - a * s * (v : ℝ)) / V)) = 0 := by
+    by_cases hv₀ : v = 0
+    · simp only [if_pos hv₀]
+    rw [if_neg hv₀]
+    by_contra h
+    have h' : w₁ (z / U) * ψ (a / M) * w₂ ((z + a * s * ((-v : ℤ) : ℝ)) / V) ≠ 0 := by
+      simpa only [Int.cast_neg,mul_neg,← sub_eq_add_neg] using h
+    have hBound := typeII_physical_difference_index_le w₁ w₂ ψ h₁ h₂ hψ hM hU hUV hs (-v) h'
+    have hv' : ((v.natAbs : ℕ) : ℝ) ≤ 4 * V / (M * s) := by
+      simpa only [Nat.cast_natAbs,Int.cast_abs,Int.cast_neg,abs_neg] using hBound
+    exact hv (Finset.mem_filter.mpr ⟨mem_bounded_signed_entries.mpr (Nat.le_floor hv'),hv₀⟩)
+  rw [tsum_eq_sum (s := T) hZero]
+  exact Finset.sum_congr rfl (fun v hv => if_neg (Finset.mem_filter.mp hv).2)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_physical_haar_rows_identification (w₁ w₂ ψ : ℝ → ℂ)
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2)
+    (hψ : Function.support ψ ⊆ Icc 1 2) (h₁C : Continuous w₁) (h₂C : Continuous w₂) (hψC : Continuous ψ)
+    {M U V : ℝ} (hM : 0 < M) (hU : 0 < U) (hUV : U ≤ V) (q : TypeIILeftLevel)
+    (ht : 0 < q.t) (hn : 0 < q.common) (hd : 0 < q.auxiliary) :
+    (∑ v ∈ typeIIPhysicalLevelShifts M V q,
+      typeIIPhysicalLevelHaarRow w₁ w₂ ψ (leftReferenceLongScale M q) U V q v) =
+      typeIIPhysicalHaarCorrelation (fun z => w₁ (z / U)) (fun z => w₂ (z / V)) ψ
+        (leftReferenceLongScale M q) (leftLevelScale q : ℝ) := by
+  let m := leftReferenceLongScale M q
+  let s := (leftLevelScale q : ℝ)
+  let T := typeIIPhysicalLevelShifts M V q
+  let F (z : ℝ) := w₁ (z / U)
+  let G (z : ℝ) := w₂ (z / V)
+  let f (v : ℤ) (a z : ℝ) := F z * ψ (a / m) * G (z - a * s * (v : ℝ))
+  have hm : 0 < m := left_reference_long_scale_pos hM q
+  have hsN : 0 < leftLevelScale q := Nat.mul_pos (Nat.mul_pos hd hn) (pow_pos ht _)
+  have hs : 0 < s := by change (0 : ℝ) < (leftLevelScale q : ℝ); exact_mod_cast hsN
+  have hF : Function.support F ⊆ Icc U (2 * U) := by
+    intro z hz
+    have h := h₁ hz
+    exact ⟨(one_le_div hU).mp h.1,(div_le_iff₀ hU).mp h.2⟩
+  have hInt (v : ℤ) := typeii_haar_physical_row_integrability F G ψ hm
+    (h₁C.comp (continuous_id.div_const U)) (h₂C.comp (continuous_id.div_const V)) hψC hF hψ (-s * (v : ℝ))
+  have hEq (v : ℤ) : (fun a z : ℝ => F z * ψ (a / m) * G (z + a * (-s * (v : ℝ)))) = f v := by
+    funext a z
+    unfold f
+    rw [show z + a * (-s * (v : ℝ)) = z - a * s * (v : ℝ) by ring]
+  have hInt' (v : ℤ) :
+      (∀ a : ℝ, Integrable (f v a)) ∧
+      IntegrableOn (fun a : ℝ => (a⁻¹ : ℝ) • ∫ z : ℝ, f v a z) (Icc m (2 * m)) := by
+    refine ⟨fun a => ?_, ?_⟩
+    · exact (congrFun (hEq v) a) ▸ (hInt v).1 a
+    · have hFun := congrArg (fun K : ℝ → ℝ → ℂ => fun a => (a⁻¹ : ℝ) • ∫ z : ℝ, K a z) (hEq v)
+      rw [← hFun]
+      exact (hInt v).2
+  have hWindow : T = nonzeroSignedEntries ⌊4 * V / (m * s)⌋₊ := by
+    unfold T typeIIPhysicalLevelShifts m s
+    rw [typeii_physical_level_normalized_scale q ht hd]
+  have hRow (v : ℤ) : typeIIPhysicalLevelHaarRow w₁ w₂ ψ m U V q v =
+      ∫ a : ℝ in Icc m (2 * m), (a⁻¹ : ℝ) • ∫ z : ℝ, f v a z := by
+    exact congrArg (fun K : ℝ → ℝ → ℂ => ∫ a : ℝ in Icc m (2 * m), (a⁻¹ : ℝ) • ∫ z : ℝ, K a z) (hEq v)
+  change (∑ v ∈ T, typeIIPhysicalLevelHaarRow w₁ w₂ ψ m U V q v) = _
+  simp_rw [hRow]
+  rw [← integral_finsetSum T (fun v _ => (hInt' v).2)]
+  refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+  change (∑ v ∈ T, (a⁻¹ : ℝ) • ∫ z : ℝ, f v a z) =
+    (a⁻¹ : ℝ) • ∫ z : ℝ, ∑' v : ℤ, if v = 0 then 0 else f v a z
+  rw [← Finset.smul_sum, ← integral_finsetSum T (fun v _ => (hInt' v).1 a)]
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  change (∑ v ∈ T, f v a z) = ∑' v : ℤ, if v = 0 then 0 else f v a z
+  rw [hWindow]
+  exact (typeii_physical_haar_cross_tsum_eq_finite w₁ w₂ ψ h₁ h₂ hψ hm hU hUV hs a z).symm
+
+end
+
+noncomputable section
+
+open scoped Classical
+
+end
+
+noncomputable section
+
+open Finset
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalOffDiagonalCofactor (w₁ w₂ ψ : ℝ → ℂ) (M U V : ℝ)
+    (t a b c m : ℕ) : ℂ :=
+  let P : Finset ℤ := Finset.Icc 0 ⌊2 * U⌋
+  let Q : Finset ℤ := Finset.Icc 0 ⌊2 * V⌋
+  ∑ l ∈ typeIIPairedIntegerRoots (m * a * t ^ 2) b c P Q,
+    if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * ψ ((m : ℝ) * t / M) * w₂ ((l.2 : ℝ) / V)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mobius_physical_offdiagonal_levels (w₁ w₂ ψ : ℝ → ℂ) {M U V : ℝ} (hM : 0 < M)
+    {t a b c : ℕ} (ht : 0 < t) (h₀ : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    (∑ m ∈ (Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊).filter (fun m => m.Coprime (a * b * c)),
+      typeIIPhysicalOffDiagonalCofactor w₁ w₂ ψ M U V t a b c m) =
+    ∑ d ∈ (a * b * c).divisors, (ArithmeticFunction.moebius d : ℂ) *
+      typeIIPhysicalOffDiagonalLevel w₁ w₂ ψ M U V ⟨t,a,b,c,d⟩ := by
+  let D := a * b * c
+  have hD : 0 < D := Nat.mul_pos (Nat.mul_pos h₀ hb) hc
+  rw [typeII_coprime_left_mobius_reindex hD]
+  refine Finset.sum_congr rfl fun d hd => congrArg (fun z : ℂ => (ArithmeticFunction.moebius d : ℂ) * z) ?_
+  let q : TypeIILeftLevel := ⟨t,a,b,c,d⟩
+  let m₀ := leftReferenceLongScale M q
+  have hd₀ := Nat.pos_of_mem_divisors hd
+  have hRe : m₀ = M / ((d : ℝ) * t) := left_reference_long_scale_eq M q ht hd₀
+  have ht₀ : (0 : ℝ) < t := by exact_mod_cast ht
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd₀
+  have hBound : ⌊2 * M / (t : ℝ)⌋₊ / d = ⌊2 * m₀⌋₊ := by
+    rw [← Nat.floor_div_natCast,div_div,hRe]
+    congr 1
+    field_simp [ht₀.ne',hd'.ne'] <;> ring
+  have hBox : Finset.Ioc 0 (⌊2 * M / (t : ℝ)⌋₊ / d) = typeIIPhysicalLevelCofactors m₀ := by
+    rw [hBound]
+    ext m
+    exact ⟨fun hm => Finset.mem_Icc.mpr ⟨(Finset.mem_Ioc.mp hm).1,(Finset.mem_Ioc.mp hm).2⟩,
+      fun hm => Finset.mem_Ioc.mpr ⟨(Finset.mem_Icc.mp hm).1,(Finset.mem_Icc.mp hm).2⟩⟩
+  rw [hBox]
+  unfold typeIIPhysicalOffDiagonalLevel
+  refine Finset.sum_congr rfl fun m _ => ?_
+  unfold typeIIPhysicalOffDiagonalCofactor
+  have hLevel : d * m * a * t ^ 2 = m * leftLevelScale q := by
+    dsimp only [q,leftLevelScale]
+    ring
+  have hψ : ((d * m : ℕ) : ℝ) * (t : ℝ) / M = (m : ℝ) / m₀ := by
+    rw [hRe]
+    push_cast
+    field_simp [hM.ne',ht₀.ne',hd'.ne'] <;> ring
+  rw [hLevel,hψ]
+
+end
+
+open Matrix
+
+open MeasureTheory
+
+open scoped ENNReal NNReal
+
+open scoped Pointwise
+
+local instance : MeasurableConstSMul effectiveModularGroup UpperHalfPlane where
+  measurable_const_smul g := (measurePreserving_effective_modular_matrix g).measurable
+
+local instance : SMulInvariantMeasure effectiveModularGroup UpperHalfPlane volume where
+  measure_preimage_smul g _ h := (measurePreserving_effective_modular_matrix g).measure_preimage h.nullMeasurableSet
+
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+open scoped SchwartzMap
+
+local instance : Countable SL2Z := by
+  letI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
+    (inferInstance : Countable (Fin 2 → Fin 2 → ℤ))
+  exact Function.Injective.countable (f := fun g : SL2Z => (g : Matrix (Fin 2) (Fin 2) ℤ))
+    Subtype.val_injective
+
+local instance : Countable effectiveModularGroup :=
+  to_effective_modular_matrix_surjective.countable
+
+noncomputable section
+
+open Filter
+
+open scoped Topology Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private abbrev TypeIIReferenceIndex := ℕ × ℕ × ℕ × ℕ × ℕ
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIReferenceBaseLevel (i : TypeIIReferenceIndex) : ℕ :=
+  i.1 ^ 2 * i.2.1 * i.2.2.1 * i.2.2.2.1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIReferenceLevel (i : TypeIIReferenceIndex) : ℕ :=
+  typeIIReferenceBaseLevel i * i.2.2.2.2
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIReferenceIndexBound (N : ℕ) (i : TypeIIReferenceIndex) : Prop :=
+  0 < i.1 ∧ 0 < i.2.1 ∧ 0 < i.2.2.1 ∧ 0 < i.2.2.2.1 ∧ 0 < i.2.2.2.2 ∧
+    i.1 * i.2.1 * i.2.2.1 ≤ 2 * N ∧ i.1 * i.2.1 * i.2.2.2.1 ≤ 2 * N ∧
+    i.2.2.2.2 ∣ i.2.1 * i.2.2.1 * i.2.2.2.1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIReferenceDivisorBox (q : ℕ) : Finset TypeIIReferenceIndex :=
+  q.divisors ×ˢ (q.divisors ×ˢ (q.divisors ×ˢ (q.divisors ×ˢ q.divisors)))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeII_reference_divisor_box_card (q : ℕ) :
+    (typeIIReferenceDivisorBox q).card = q.divisors.card ^ 5 := by
+  simp only [typeIIReferenceDivisorBox, Finset.card_product]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeII_reference_base_level_bound {N : ℕ} {i : TypeIIReferenceIndex}
+    (hi : typeIIReferenceIndexBound N i) :
+    0 < typeIIReferenceBaseLevel i ∧ typeIIReferenceBaseLevel i ≤ (2 * N) ^ 2 ∧
+      0 < typeIIReferenceLevel i ∧ typeIIReferenceLevel i ≤ (2 * N) ^ 4 := by
+  obtain ⟨ht, hn₀, hn₁, hn₂, hd, h₁, h₂, hDiv⟩ := hi
+  have hQ : 0 < typeIIReferenceBaseLevel i := by unfold typeIIReferenceBaseLevel; positivity
+  have hQl : typeIIReferenceBaseLevel i ≤ (2 * N) ^ 2 := by
+    have h₀ : 1 ≤ i.2.1 := Nat.one_le_of_lt hn₀
+    calc
+      _ ≤ i.2.1 * typeIIReferenceBaseLevel i := by
+        simpa only [one_mul] using Nat.mul_le_mul_right (typeIIReferenceBaseLevel i) h₀
+      _ = (i.1 * i.2.1 * i.2.2.1) * (i.1 * i.2.1 * i.2.2.2.1) := by
+        unfold typeIIReferenceBaseLevel
+        ring
+      _ ≤ (2 * N) * (2 * N) := Nat.mul_le_mul h₁ h₂
+      _ = _ := by ring
+  have hD : i.2.2.2.2 ∣ typeIIReferenceBaseLevel i := by
+    have he : typeIIReferenceBaseLevel i = i.1 ^ 2 * (i.2.1 * i.2.2.1 * i.2.2.2.1) := by
+      unfold typeIIReferenceBaseLevel
+      ring
+    rw [he]
+    exact hDiv.trans (dvd_mul_left _ _)
+  refine ⟨hQ, hQl, mul_pos hQ hd, ?_⟩
+  calc
+    _ ≤ typeIIReferenceBaseLevel i * typeIIReferenceBaseLevel i :=
+      Nat.mul_le_mul_left _ (Nat.le_of_dvd hQ hD)
+    _ ≤ (2 * N) ^ 2 * (2 * N) ^ 2 := Nat.mul_le_mul hQl hQl
+    _ = _ := by ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeII_reference_base_level_divisor_box {N : ℕ} {i : TypeIIReferenceIndex}
+    (hi : typeIIReferenceIndexBound N i) :
+    i ∈ typeIIReferenceDivisorBox (typeIIReferenceBaseLevel i) := by
+  have hQ : 0 < typeIIReferenceBaseLevel i := (typeII_reference_base_level_bound hi).1
+  obtain ⟨ht, hn₀, hn₁, hn₂, hd, _, _, hDiv⟩ := hi
+  have hDiv₁ : i.1 ∣ typeIIReferenceBaseLevel i := by
+    unfold typeIIReferenceBaseLevel
+    use i.1 * i.2.1 * i.2.2.1 * i.2.2.2.1
+    ring
+  have hDiv₂ : i.2.1 ∣ typeIIReferenceBaseLevel i := by
+    unfold typeIIReferenceBaseLevel
+    use i.1 ^ 2 * i.2.2.1 * i.2.2.2.1
+    ring
+  have hDiv₃ : i.2.2.1 ∣ typeIIReferenceBaseLevel i := by
+    unfold typeIIReferenceBaseLevel
+    use i.1 ^ 2 * i.2.1 * i.2.2.2.1
+    ring
+  have hDiv₄ : i.2.2.2.1 ∣ typeIIReferenceBaseLevel i := by
+    unfold typeIIReferenceBaseLevel
+    exact dvd_mul_left _ _
+  have hDiv₅ : i.2.2.2.2 ∣ typeIIReferenceBaseLevel i := by
+    have he : typeIIReferenceBaseLevel i = i.1 ^ 2 * (i.2.1 * i.2.2.1 * i.2.2.2.1) := by
+      unfold typeIIReferenceBaseLevel
+      ring
+    rw [he]
+    exact hDiv.trans (dvd_mul_left _ _)
+  simp only [typeIIReferenceDivisorBox, Finset.mem_product, Nat.mem_divisors]
+  exact ⟨⟨hDiv₁, hQ.ne'⟩, ⟨hDiv₂, hQ.ne'⟩, ⟨hDiv₃, hQ.ne'⟩, ⟨hDiv₄, hQ.ne'⟩, ⟨hDiv₅, hQ.ne'⟩⟩
+
+end
+
+noncomputable section
+
+open Filter
+
+open scoped Classical MatrixGroups Topology
+
+end
+
+noncomputable section
+
+open scoped Classical MatrixGroups
+
+end
+
+noncomputable section
+
+open Set
+
+open scoped ContDiff
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIICofactorBump (t : ℝ) : ℝ :=
+  Real.smoothTransition (t - 1) * Real.smoothTransition (2 - t)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_cofactor_bump_properties :
+    ContDiff ℝ ∞ typeIICofactorBump ∧
+      Function.support typeIICofactorBump ⊆ Ioo (1 : ℝ) 2 ∧
+      (∀ t, 0 ≤ typeIICofactorBump t) ∧
+      (∀ t ∈ Ioo (1 : ℝ) 2, 0 < typeIICofactorBump t) := by
+  have h₁ : ContDiff ℝ ∞ (fun t : ℝ => t - 1) := contDiff_id.sub contDiff_const
+  have h₂ : ContDiff ℝ ∞ (fun t : ℝ => 2 - t) := contDiff_const.sub contDiff_id
+  refine ⟨(Real.smoothTransition.contDiff.comp h₁).mul (Real.smoothTransition.contDiff.comp h₂),?_,?_,?_⟩
+  · intro t ht
+    by_contra h
+    apply ht
+    change Real.smoothTransition (t - 1) * Real.smoothTransition (2 - t) = 0
+    rcases not_and_or.mp (show ¬ (1 < t ∧ t < 2) from h) with h₁ | h₂
+    · rw [Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr (le_of_not_gt h₁)),zero_mul]
+    · rw [Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr (le_of_not_gt h₂)),mul_zero]
+  · intro t
+    exact mul_nonneg (Real.smoothTransition.nonneg _) (Real.smoothTransition.nonneg _)
+  · intro t ht
+    exact mul_pos (Real.smoothTransition.pos_of_pos (sub_pos.mpr ht.1))
+      (Real.smoothTransition.pos_of_pos (sub_pos.mpr ht.2))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_cofactor_bump_cover :
+    ∃ A : ℝ, 0 < A ∧ ∀ t ∈ Icc (1 : ℝ) 2,
+      1 ≤ A * (typeIICofactorBump (t / (3 / 4)) + typeIICofactorBump (t / (5 / 4))) := by
+  let f (t : ℝ) := typeIICofactorBump (t / (3 / 4)) + typeIICofactorBump (t / (5 / 4))
+  obtain ⟨hC,_,hN,hP⟩ := typeii_cofactor_bump_properties
+  have hf : Continuous f :=
+    (hC.continuous.comp (continuous_id.div_const _)).add (hC.continuous.comp (continuous_id.div_const _))
+  have hPos (t : ℝ) (ht : t ∈ Icc (1 : ℝ) 2) : 0 < f t := by
+    unfold f
+    by_cases h : t ≤ 11 / 8
+    · exact add_pos_of_pos_of_nonneg (hP _ ⟨by linarith only [ht.1],by linarith only [h]⟩) (hN _)
+    · exact add_pos_of_nonneg_of_pos (hN _) (hP _ ⟨by linarith only [lt_of_not_ge h],by linarith only [ht.2]⟩)
+  obtain ⟨t,ht,hMin⟩ := isCompact_Icc.exists_isMinOn
+    (nonempty_Icc.mpr (by norm_num : (1 : ℝ) ≤ 2)) hf.continuousOn
+  refine ⟨(f t)⁻¹,inv_pos.mpr (hPos t ht),fun s hs => ?_⟩
+  have h := hMin hs
+  change 1 ≤ (f t)⁻¹ * f s
+  rw [inv_mul_eq_div]
+  exact (one_le_div (hPos t ht)).mpr h
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_cofactor_smooth_majorizes_moment :
+    ∃ A : ℝ, 0 < A ∧ ∀ {M : ℝ}, 0 < M → ∀ (S T : Finset ℕ), S ⊆ T →
+      (∀ m ∈ S, (m : ℝ) ∈ Set.Icc M (2 * M)) →
+      ∀ F : ℕ → ℝ, (∀ m ∈ T, 0 ≤ F m) →
+      (∑ m ∈ S, F m) ≤
+        A * ((∑ m ∈ T, typeIICofactorBump ((m : ℝ) / ((3 / 4) * M)) * F m) +
+          ∑ m ∈ T, typeIICofactorBump ((m : ℝ) / ((5 / 4) * M)) * F m) := by
+  obtain ⟨A,hA,hCover⟩ := typeii_cofactor_bump_cover
+  have hB := typeii_cofactor_bump_properties.2.2.1
+  refine ⟨A,hA,?_⟩
+  intro M hM S T hST hS F hF
+  have hPoint (m : ℕ) (hm : m ∈ S) :
+      1 ≤ A * (typeIICofactorBump ((m : ℝ) / ((3 / 4) * M)) +
+        typeIICofactorBump ((m : ℝ) / ((5 / 4) * M))) := by
+    obtain ⟨h₀,h₁⟩ := hS m hm
+    have ht : (m : ℝ) / M ∈ Set.Icc 1 2 := ⟨(le_div_iff₀ hM).mpr (by simpa using h₀),(div_le_iff₀ hM).mpr h₁⟩
+    simpa only [div_div,mul_comm M] using hCover _ ht
+  calc
+    _ ≤ ∑ m ∈ S, (A * (typeIICofactorBump ((m : ℝ) / ((3 / 4) * M)) +
+        typeIICofactorBump ((m : ℝ) / ((5 / 4) * M)))) * F m := by
+      refine Finset.sum_le_sum fun m hm => ?_
+      exact le_mul_of_one_le_left (hF m (hST hm)) (hPoint m hm)
+    _ ≤ ∑ m ∈ T, (A * (typeIICofactorBump ((m : ℝ) / ((3 / 4) * M)) +
+        typeIICofactorBump ((m : ℝ) / ((5 / 4) * M)))) * F m :=
+      Finset.sum_le_sum_of_subset_of_nonneg hST (fun m hm _ =>
+        mul_nonneg (mul_nonneg hA.le (add_nonneg (hB _) (hB _))) (hF m hm))
+    _ = _ := by simp only [mul_assoc,add_mul,Finset.sum_add_distrib,← Finset.mul_sum]
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity
+
+open scoped Classical
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIISmoothPhysicalMoment (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F : ℤ → ℂ) : ℂ :=
+  ∑ t ∈ Finset.Icc 1 B, ∑ m ∈ Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊,
+    (ψ ((m : ℝ) * t / M) : ℂ) * typeIIPhysicalMomentAt T B t m b P F
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_cofactor_padding {M M' : ℝ} (hM' : 0 < M') (hM : M' ≤ M)
+    {t : ℕ} (ht : 0 < t) (ψ : ℝ → ℝ) (hψ : Function.support ψ ⊆ Icc 1 2) (f : ℕ → ℝ) :
+    (∑ m ∈ Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊, ψ ((m : ℝ) * t / M') * f m) =
+      ∑ m ∈ Finset.Ioc 0 ⌊2 * M' / (t : ℝ)⌋₊, ψ ((m : ℝ) * t / M') * f m := by
+  have ht' : 0 < (t : ℝ) := by exact_mod_cast ht
+  have hFloor : ⌊2 * M' / (t : ℝ)⌋₊ ≤ ⌊2 * M / (t : ℝ)⌋₊ :=
+    Nat.floor_mono (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hM (by norm_num)) ht'.le)
+  refine (Finset.sum_subset (Finset.Ioc_subset_Ioc_right hFloor) (fun m hm hNot => ?_)).symm
+  suffices h : ψ ((m : ℝ) * t / M') = 0 by rw [h,zero_mul]
+  by_contra h
+  have hm' : (m : ℝ) ≤ 2 * M' / (t : ℝ) :=
+    (le_div_iff₀ ht').mpr ((div_le_iff₀ hM').mp (hψ h).2)
+  exact hNot (Finset.mem_Ioc.mpr ⟨(Finset.mem_Ioc.mp hm).1,
+    (Nat.le_floor_iff (by positivity)).mpr hm'⟩)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_second_moment_smoothed_cover :
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℝ}, 0 < M → ∀ {S T : Finset ℕ} {B : ℕ},
+      (∀ m ∈ S, (m : ℝ) ∈ Icc M (2 * M)) →
+      (∀ n ∈ T, Squarefree n) → (∀ n ∈ T, n ≤ B) →
+      ∀ (b : ℕ → ℂ) (P : Finset ℤ) (F : ℤ → ℂ),
+      (typeIIPhysicalSecondMoment S T b P F).re ≤ C *
+        ((typeIISmoothPhysicalMoment T B typeIICofactorBump ((3 / 4) * M) b P F).re +
+          (typeIISmoothPhysicalMoment T B typeIICofactorBump ((5 / 4) * M) b P F).re) := by
+  obtain ⟨C,hC,hCover⟩ := typeii_cofactor_smooth_majorizes_moment
+  refine ⟨C,hC,?_⟩
+  intro M hM S T B hS hT hB b P F
+  have hS' (m : ℕ) (hm : m ∈ S) : 0 < m := by
+    exact_mod_cast hM.trans_le (hS m hm).1
+  rw [typeii_physical_second_moment_by_left hS' hT hB]
+  unfold typeIISmoothPhysicalMoment
+  simp only [Complex.re_sum,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  rw [← Finset.sum_add_distrib,Finset.mul_sum]
+  refine Finset.sum_le_sum (fun t ht => ?_)
+  have ht₀ := (Finset.mem_Icc.mp ht).1
+  have ht' : (0 : ℝ) < t := by exact_mod_cast ht₀
+  let L := typeIIGcdLeft (typeIIGcdSplit S T)
+  let S' := typeIILeftCofactors L t
+  let U := (5 / 4 : ℝ) * M
+  let D := (3 / 4 : ℝ) * M
+  let T' := Finset.Ioc 0 ⌊2 * U / (t : ℝ)⌋₊
+  let f (m : ℕ) := (typeIIPhysicalMomentAt T B t m b P F).re
+  have hL (m : ℕ) (hm : m ∈ S') : 0 < m ∧ (m : ℝ) ∈ Icc (M / t) (2 * (M / t)) := by
+    have h := typeii_gcd_left_level hS' hT hB (typeii_mem_left_cofactors.mp hm)
+    obtain ⟨hlo,hhi⟩ := hS (m * t) h.2.2.2
+    push_cast at hlo hhi
+    refine ⟨h.2.2.1,(div_le_iff₀ ht').2 hlo,?_⟩
+    rw [← mul_div_assoc]
+    exact (le_div_iff₀ ht').2 hhi
+  have hST : S' ⊆ T' := by
+    intro m hm
+    refine Finset.mem_Ioc.mpr ⟨(hL m hm).1, (Nat.le_floor_iff (by unfold U; positivity)).mpr ?_⟩
+    refine (hL m hm).2.2.trans ?_
+    rw [← mul_div_assoc]
+    exact div_le_div_of_nonneg_right (by unfold U; linarith only [hM]) ht'.le
+  have hψ := typeii_cofactor_bump_properties.2.1.trans Ioo_subset_Icc_self
+  have h := hCover (div_pos hM ht') S' T' hST (fun m hm => (hL m hm).2) f
+    (fun m hm => typeii_physical_moment_at_nonneg hT ht₀ (Finset.mem_Ioc.mp hm).1 b P F)
+  have hDiv (c : ℝ) (hc : c ≠ 0) (m : ℕ) :
+      (m : ℝ) / (c * (M / t)) = (m : ℝ) * t / (c * M) := by field_simp [hc,hM.ne',ht'.ne']
+  simp only [hDiv (3 / 4) (by norm_num),hDiv (5 / 4) (by norm_num)] at h
+  change _ ≤ C * ((∑ m ∈ T', typeIICofactorBump ((m : ℝ) * t / D) * f m) +
+    ∑ m ∈ T', typeIICofactorBump ((m : ℝ) * t / U) * f m) at h
+  rw [typeii_cofactor_padding (M := U) (M' := D) (by unfold D; positivity)
+    (by unfold U D; linarith only [hM]) ht₀ typeIICofactorBump hψ f] at h
+  exact h
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity
+
+open scoped Classical ComplexConjugate
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIRightPairs (R : Finset ℕ) : Finset TypeIIGcdIndex :=
+  typeIIGcdSplit R R
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_sum_right_factor_pairs (R : Finset ℕ) (F : ℕ → ℕ → ℂ) :
+    (∑ n ∈ R, ∑ n' ∈ R, F n n') =
+      ∑ u ∈ typeIIRightPairs R, F (u.2.1 * u.1) (u.2.2 * u.1) := by
+  unfold typeIIRightPairs typeIIGcdSplit
+  rw [← Finset.sum_product R R (fun p : ℕ × ℕ => F p.1 p.2),
+    Finset.sum_image typeii_gcd_factor_injective.injOn]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  let i := typeIIGcdFactor p
+  have h : (i.2.1 * i.1,i.2.2 * i.1) = p := typeii_gcd_factor_inverse p
+  have h₁ : i.2.1 * i.1 = p.1 := congrArg Prod.fst h
+  have h₂ : i.2.2 * i.1 = p.2 := congrArg Prod.snd h
+  change F p.1 p.2 = F (i.2.1 * i.1) (i.2.2 * i.1)
+  rw [h₁,h₂]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_right_pair_data {R : Finset ℕ} (hR : ∀ n ∈ R, 0 < n)
+    {u : TypeIIGcdIndex} (hu : u ∈ typeIIRightPairs R) :
+    0 < u.1 ∧ 0 < u.2.1 ∧ 0 < u.2.2 ∧ u.2.1 * u.1 ∈ R ∧ u.2.2 * u.1 ∈ R ∧
+      u.2.1.Coprime u.2.2 ∧ (u.2.1 * u.1).gcd (u.2.2 * u.1) = u.1 := by
+  obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hu
+  obtain ⟨hn,hn'⟩ := Finset.mem_product.mp hp
+  let a := p.1.gcd p.2
+  let b := p.1 / a
+  let c := p.2 / a
+  have hb : b * a = p.1 := Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+  have hc : c * a = p.2 := Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)
+  have ha : 0 < a := Nat.gcd_pos_of_pos_left _ (hR _ hn)
+  have hb₀ : 0 < b := Nat.pos_of_dvd_of_pos (hb ▸ dvd_mul_right b a) (hR _ hn)
+  have hc₀ : 0 < c := Nat.pos_of_dvd_of_pos (hc ▸ dvd_mul_right c a) (hR _ hn')
+  refine ⟨ha,hb₀,hc₀,hb.symm ▸ hn,hc.symm ▸ hn',Nat.coprime_div_gcd_div_gcd ha,?_⟩
+  change (b * a).gcd (c * a) = a
+  rw [hb,hc]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_coprime_right_pair_iff (m a b c : ℕ) :
+    (m.Coprime (b * a) ∧ m.Coprime (c * a)) ↔ m.Coprime (a * b * c) := by
+  simp only [Nat.coprime_mul_iff_right]
+  tauto
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_right_pairs_after_coprime (R : Finset ℕ) (m : ℕ) :
+    typeIIRightPairs (R.filter fun n => m.Coprime n) =
+      (typeIIRightPairs R).filter fun u => m.Coprime (u.1 * u.2.1 * u.2.2) := by
+  ext u
+  constructor
+  · intro hu
+    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨h₁,h₂⟩ := Finset.mem_product.mp hp
+    obtain ⟨hp₁,hc₁⟩ := Finset.mem_filter.mp h₁
+    obtain ⟨hp₂,hc₂⟩ := Finset.mem_filter.mp h₂
+    let i := typeIIGcdFactor p
+    have h : (i.2.1 * i.1,i.2.2 * i.1) = p := typeii_gcd_factor_inverse p
+    have h₁ : i.2.1 * i.1 = p.1 := congrArg Prod.fst h
+    have h₂ : i.2.2 * i.1 = p.2 := congrArg Prod.snd h
+    refine Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨p,Finset.mem_product.mpr ⟨hp₁,hp₂⟩,rfl⟩,?_⟩
+    exact (typeii_coprime_right_pair_iff m i.1 i.2.1 i.2.2).mp ⟨h₁.symm ▸ hc₁,h₂.symm ▸ hc₂⟩
+  · intro hu
+    obtain ⟨hu,hc⟩ := Finset.mem_filter.mp hu
+    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨hp₁,hp₂⟩ := Finset.mem_product.mp hp
+    let i := typeIIGcdFactor p
+    have h := typeii_gcd_factor_inverse p
+    obtain ⟨hc₁,hc₂⟩ := (typeii_coprime_right_pair_iff m i.1 i.2.1 i.2.2).mpr hc
+    exact Finset.mem_image.mpr ⟨p,Finset.mem_product.mpr
+      ⟨Finset.mem_filter.mpr ⟨hp₁,congrArg Prod.fst h ▸ hc₁⟩,
+        Finset.mem_filter.mpr ⟨hp₂,congrArg Prod.snd h ▸ hc₂⟩⟩,rfl⟩
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity
+
+open scoped Classical ComplexConjugate
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIRawOffDiagonal (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ)
+    (ψ w₁ w₂ : ℝ → ℂ) (M U V : ℝ) : ℂ :=
+  let P : Finset ℤ := Finset.Icc 0 ⌊2 * U⌋
+  let Q : Finset ℤ := Finset.Icc 0 ⌊2 * V⌋
+  ∑ t ∈ Finset.Icc 1 B, ∑ m ∈ Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊,
+    ∑ n ∈ typeIIAllRightCoprime T B t m, ∑ n' ∈ typeIIAllRightCoprime T B t m,
+      (b (n * t) * conj (b (n' * t)) * (rho (n.gcd n') : ℂ)) *
+        (ψ ((m : ℝ) * t / M) * ∑ l ∈ typeIIPairedIntegerRoots (m * t ^ 2 * n.gcd n')
+          (n / n.gcd n') (n' / n.gcd n') P Q,
+            if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * w₂ ((l.2 : ℝ) / V))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIActualLevelMap (p : Σ _ : ℕ, Σ _ : TypeIIGcdIndex, ℕ) : TypeIILeftLevel :=
+  ⟨p.1,p.2.1.1,p.2.1.2.1,p.2.1.2.2,p.2.2⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIActualLevels (T : Finset ℕ) (B : ℕ) : Finset TypeIILeftLevel :=
+  ((Finset.Icc 1 B).sigma fun t => (typeIIRightPairs (typeIIAllRight T B t)).sigma
+    fun u => (u.1 * u.2.1 * u.2.2).divisors).image typeIIActualLevelMap
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIActualLevelCoeff (b : ℕ → ℂ) (q : TypeIILeftLevel) : ℂ :=
+  b (q.first * q.common * q.t) * conj (b (q.second * q.common * q.t)) *
+    (rho q.common : ℂ) * (ArithmeticFunction.moebius q.auxiliary : ℂ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_level_map_injective : Function.Injective typeIIActualLevelMap := by
+  rintro ⟨t,⟨⟨a,b,c⟩,d⟩⟩ ⟨t',⟨⟨a',b',c'⟩,d'⟩⟩ h
+  change TypeIILeftLevel.mk t a b c d = TypeIILeftLevel.mk t' a' b' c' d' at h
+  cases h
+  rfl
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_offdiag_cofactor_scaled (w₁ w₂ ψ : ℝ → ℂ) {M U V : ℝ}
+    (t m : ℕ) (u : TypeIIGcdIndex) :
+    (ψ ((m : ℝ) * t / M) * ∑ l ∈ typeIIPairedIntegerRoots (m * u.1 * t ^ 2) u.2.1 u.2.2
+      (Finset.Icc 0 ⌊2 * U⌋) (Finset.Icc 0 ⌊2 * V⌋),
+      if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * w₂ ((l.2 : ℝ) / V)) =
+      typeIIPhysicalOffDiagonalCofactor w₁ w₂ ψ M U V t u.1 u.2.1 u.2.2 m := by
+  rw [Finset.mul_sum]
+  unfold typeIIPhysicalOffDiagonalCofactor
+  refine Finset.sum_congr rfl fun l _ => ?_
+  split_ifs <;> ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_raw_offdiag_by_coprime (T : Finset ℕ) (B t m : ℕ)
+    (hT : ∀ n ∈ T, Squarefree n) (b : ℕ → ℂ)
+    (ψ w₁ w₂ : ℝ → ℂ) (M U V : ℝ) :
+    (∑ n ∈ typeIIAllRightCoprime T B t m, ∑ n' ∈ typeIIAllRightCoprime T B t m,
+      (b (n * t) * conj (b (n' * t)) * (rho (n.gcd n') : ℂ)) *
+        (ψ ((m : ℝ) * t / M) * ∑ l ∈ typeIIPairedIntegerRoots (m * t ^ 2 * n.gcd n')
+          (n / n.gcd n') (n' / n.gcd n') (Finset.Icc 0 ⌊2 * U⌋) (Finset.Icc 0 ⌊2 * V⌋),
+            if l.1 = l.2 then 0 else w₁ ((l.1 : ℝ) / U) * w₂ ((l.2 : ℝ) / V))) =
+    ∑ u ∈ (typeIIRightPairs (typeIIAllRight T B t)).filter (fun u => m.Coprime (u.1 * u.2.1 * u.2.2)),
+      (b (u.2.1 * u.1 * t) * conj (b (u.2.2 * u.1 * t)) * (rho u.1 : ℂ)) *
+        typeIIPhysicalOffDiagonalCofactor w₁ w₂ ψ M U V t u.1 u.2.1 u.2.2 m := by
+  rw [typeii_sum_right_factor_pairs]
+  unfold typeIIAllRightCoprime
+  rw [typeii_right_pairs_after_coprime]
+  refine Finset.sum_congr rfl fun u hu => ?_
+  have h := typeii_right_pair_data (fun n hn => (typeii_all_right_data hT hn).1) (Finset.mem_filter.mp hu).1
+  have ha := h.1
+  rw [h.2.2.2.2.2.2, mul_comm u.2.1 u.1, mul_comm u.2.2 u.1,
+    Nat.mul_div_cancel_left _ ha,Nat.mul_div_cancel_left _ ha]
+  rw [← mul_comm u.2.1 u.1, ← mul_comm u.2.2 u.1]
+  rw [show m * t ^ 2 * u.1 = m * u.1 * t ^ 2 by ring]
+  rw [typeii_offdiag_cofactor_scaled]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_raw_offdiag_levels (T : Finset ℕ) (B : ℕ)
+    (hT : ∀ n ∈ T, Squarefree n) (b : ℕ → ℂ) (ψ w₁ w₂ : ℝ → ℂ)
+    {M U V : ℝ} (hM : 0 < M) :
+    typeIIRawOffDiagonal T B b ψ w₁ w₂ M U V =
+      ∑ q ∈ typeIIActualLevels T B, typeIIActualLevelCoeff b q * typeIIPhysicalOffDiagonalLevel w₁ w₂ ψ M U V q := by
+  unfold typeIIRawOffDiagonal typeIIActualLevels
+  dsimp only
+  rw [Finset.sum_image typeii_actual_level_map_injective.injOn,Finset.sum_sigma]
+  refine Finset.sum_congr rfl fun t ht => ?_
+  let Y := Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊
+  let R := typeIIAllRight T B t
+  let I := typeIIRightPairs R
+  let A (u : TypeIIGcdIndex) := b (u.2.1 * u.1 * t) * conj (b (u.2.2 * u.1 * t)) * (rho u.1 : ℂ)
+  let f (u : TypeIIGcdIndex) (m : ℕ) := typeIIPhysicalOffDiagonalCofactor w₁ w₂ ψ M U V t u.1 u.2.1 u.2.2 m
+  let C (u : TypeIIGcdIndex) := u.1 * u.2.1 * u.2.2
+  rw [Finset.sum_sigma]
+  calc
+    _ = ∑ m ∈ Y, ∑ u ∈ I.filter (fun u => m.Coprime (C u)), A u * f u m :=
+      Finset.sum_congr rfl fun m _ => typeii_raw_offdiag_by_coprime T B t m hT b ψ w₁ w₂ M U V
+    _ = ∑ u ∈ I, ∑ m ∈ Y.filter (fun m => m.Coprime (C u)), A u * f u m := by
+      simp only [Finset.sum_filter]
+      exact Finset.sum_comm
+    _ = _ := by
+      refine Finset.sum_congr rfl fun u hu => ?_
+      obtain ⟨ha,hb,hc,_,_,_,_⟩ := typeii_right_pair_data
+        (fun n hn => (typeii_all_right_data hT hn).1) hu
+      rw [← Finset.mul_sum]
+      have h := typeii_mobius_physical_offdiagonal_levels w₁ w₂ ψ (U := U) (V := V)
+        hM (Finset.mem_Icc.mp ht).1 ha hb hc
+      change (∑ m ∈ Y.filter _, f u m) = _ at h
+      rw [h,Finset.mul_sum]
+      exact Finset.sum_congr rfl fun d _ => by
+        dsimp only [typeIIActualLevelCoeff,typeIIActualLevelMap,A]
+        ring
+
+end
+
+noncomputable section
+
+open Filter Set MeasureTheory
+
+open scoped Topology SchwartzMap ENNReal
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineRootPhases
+
+open scoped Classical SchwartzMap Topology ComplexConjugate
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_reference_window_real (w : 𝓢(ℝ, ℂ)) (hw : ∀ t, (w t).im = 0)
+    {X Y : ℝ} (hX : 0 < X) (hY : 0 < Y) (z : ℝ) :
+    star (referencePhysicalWindow w hX hY z) = referencePhysicalWindow w hX hY z := by
+  rw [reference_physical_window_apply]
+  apply Complex.ext
+  · simp
+  · simp only [Complex.star_def,Complex.conj_im,Complex.sub_im,Complex.mul_im,Complex.ofReal_im,hw,mul_zero,
+      zero_mul,add_zero,sub_zero,neg_zero]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_reference_haar_weight_sum (w : 𝓢(ℝ, ℂ)) (hw : ∀ t, (w t).im = 0) (ψ : ℝ → ℂ)
+    {X Y M s : ℝ} (hX : 0 < X) (hY : 0 < Y) :
+    let F := referencePhysicalWindow w hX hY
+    typeIIPhysicalHaarCorrelation F F ψ M s =
+      ∫ a : ℝ in Icc M (2 * M), ((a⁻¹ : ℝ) : ℂ) * ψ (a / M) *
+        ∫ z : ℝ, star (F z) * ∑' v : ℤ, if v = 0 then 0 else F (z + (a * s) * (v : ℝ)) := by
+  intro F
+  have hPoint (a z : ℝ) :
+      (∑' v : ℤ, if v = 0 then 0 else F z * ψ (a / M) * F (z - a * s * (v : ℝ))) =
+      ψ (a / M) * (star (F z) * ∑' v : ℤ, if v = 0 then 0 else F (z + (a * s) * (v : ℝ))) := by
+    let K (v : ℤ) := if v = 0 then 0 else F z * ψ (a / M) * F (z + (a * s) * (v : ℝ))
+    have hRev : (∑' v : ℤ, K (-v)) = ∑' v : ℤ, K v := (Equiv.neg ℤ).tsum_eq K
+    calc
+      _ = ∑' v : ℤ, K (-v) := by
+        refine tsum_congr fun v => ?_
+        simp only [K,neg_eq_zero,Int.cast_neg,mul_neg,sub_eq_add_neg]
+      _ = ∑' v : ℤ, K v := hRev
+      _ = _ := by
+        have hK (v : ℤ) :
+            K v = (ψ (a / M) * star (F z)) * (if v = 0 then 0 else F (z + (a * s) * (v : ℝ))) := by
+          have hF : star (F z) = F z := typeii_reference_window_real w hw hX hY z
+          unfold K
+          rw [hF]
+          split_ifs <;> ring
+        simp only [hK,tsum_mul_left,mul_assoc]
+  unfold typeIIPhysicalHaarCorrelation
+  refine setIntegral_congr_fun measurableSet_Icc fun a _ => ?_
+  simp only [Algebra.smul_def]
+  change ((a⁻¹ : ℝ) : ℂ) * (∫ z : ℝ, ∑' v : ℤ,
+      if v = 0 then 0 else F z * ψ (a / M) * F (z - a * s * (v : ℝ))) = _
+  have hInner : (∫ z : ℝ, ∑' v : ℤ,
+      if v = 0 then 0 else F z * ψ (a / M) * F (z - a * s * (v : ℝ))) =
+        ∫ z : ℝ, ψ (a / M) * (star (F z) * ∑' v : ℤ, if v = 0 then 0 else F (z + a * s * (v : ℝ))) :=
+    integral_congr_ae (Filter.Eventually.of_forall (hPoint a))
+  rw [hInner, integral_const_mul]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_reference_haar_correlation_le (w : 𝓢(ℝ, ℂ)) (hw : ∀ t, (w t).im = 0) (ψ : ℝ → ℂ)
+    {X Y M s A : ℝ} (hX : 0 < X) (hY : X ≤ Y) (hM : 0 < M) (hs : 0 < s) (hA : 0 ≤ A)
+    (hψ : ∀ t ∈ Icc (1 : ℝ) 2, ‖ψ t‖ ≤ A) :
+    let F := referencePhysicalWindow w hX (hX.trans_le hY)
+    ‖typeIIPhysicalHaarCorrelation F F ψ M s‖ ≤
+      A * ((4 * schwartzFourierInverseSquareConstant w + 2 * SchwartzMap.seminorm ℂ 0 0 w) *
+        (2 * X * ∫ u : ℝ, ‖w u‖)) := by
+  intro F
+  rw [typeii_reference_haar_weight_sum w hw ψ (s := s) (M := M) hX (hX.trans_le hY)]
+  exact reference_physical_weighted_haar_le w ψ hX hY hM hs hA hψ
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set
+
+open scoped Classical Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIHaarRow (F G ψ : ℝ → ℂ) (M s : ℝ) (v : ℤ) : ℂ :=
+  ∫ a : ℝ in Icc M (2 * M), (a⁻¹ : ℝ) • ∫ z : ℝ,
+    F z * ψ (a / M) * G (z - a * s * (v : ℝ))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_row_integrable (F G ψ : ℝ → ℂ) {M C D s : ℝ} (hM : 0 < M)
+    (hF : Continuous F) (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc C D) (hψs : Function.support ψ ⊆ Icc 1 2) (v : ℤ) :
+    (∀ a : ℝ, Integrable (fun z : ℝ => F z * ψ (a / M) * G (z - a * s * (v : ℝ)))) ∧
+    IntegrableOn (fun a : ℝ => (a⁻¹ : ℝ) • ∫ z : ℝ,
+      F z * ψ (a / M) * G (z - a * s * (v : ℝ))) (Icc M (2 * M)) := by
+  simpa only [sub_eq_add_neg, mul_neg, neg_mul, mul_assoc] using
+    typeii_haar_physical_row_integrability F G ψ hM hF hG hψ hFs hψs (-s * (v : ℝ))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_correlation_eq_rows (F G ψ : ℝ → ℂ) {M s D : ℝ}
+    (hM : 0 < M) (hs : 0 < s) (hF : Continuous F) (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc 0 D) (hGs : Function.support G ⊆ Icc 0 D)
+    (hψs : Function.support ψ ⊆ Icc 1 2) :
+    typeIIPhysicalHaarCorrelation F G ψ M s =
+      ∑ v ∈ nonzeroSignedEntries ⌊D / (M * s)⌋₊, typeIIHaarRow F G ψ M s v := by
+  let V := nonzeroSignedEntries ⌊D / (M * s)⌋₊
+  let f (v : ℤ) (a z : ℝ) := F z * ψ (a / M) * G (z - a * s * (v : ℝ))
+  have hInt (v : ℤ) := typeii_haar_row_integrable F G ψ hM hF hG hψ hFs hψs (s := s) v
+  unfold typeIIPhysicalHaarCorrelation typeIIHaarRow
+  change _ = ∑ v ∈ V, ∫ a : ℝ in Icc M (2 * M), (a⁻¹ : ℝ) • ∫ z : ℝ, f v a z
+  rw [← integral_finsetSum V (fun v _ => (hInt v).2)]
+  refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+  change _ = ∑ v ∈ V, (a⁻¹ : ℝ) • ∫ z : ℝ, f v a z
+  rw [← Finset.smul_sum, ← integral_finsetSum V (fun v _ => (hInt v).1 a)]
+  apply congrArg (fun z : ℂ => (a⁻¹ : ℝ) • z)
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  have hCut (v : ℤ) (hv : v ∉ V) : (if v = 0 then 0 else f v a z) = 0 := by
+    by_cases hv₀ : v = 0
+    · simp only [if_pos hv₀]
+    rw [if_neg hv₀]
+    by_contra hh
+    have h : F z * ψ (a / M) * G (z - a * s * (v : ℝ)) ≠ 0 := hh
+    obtain ⟨h',hGz⟩ := mul_ne_zero_iff.mp h
+    obtain ⟨hFz,hψa⟩ := mul_ne_zero_iff.mp h'
+    obtain ⟨hF₁,hF₂⟩ := hFs hFz
+    obtain ⟨hG₁,hG₂⟩ := hGs hGz
+    have ha := (one_le_div hM).mp (hψs hψa).1
+    have hDist : |a * s * (v : ℝ)| ≤ D := abs_le.mpr
+      ⟨by linarith only [hF₁,hG₂],by linarith only [hF₂,hG₁]⟩
+    have hAS := mul_le_mul_of_nonneg_right ha hs.le
+    have hPos := mul_pos hM hs
+    have hV : |(v : ℝ)| ≤ D / (M * s) := by
+      apply (le_div_iff₀ hPos).2
+      rw [abs_mul, abs_of_nonneg (le_trans hPos.le hAS)] at hDist
+      rw [mul_comm |(v : ℝ)| (M * s)]
+      exact (mul_le_mul_of_nonneg_right hAS (abs_nonneg _)).trans hDist
+    exact hv (Finset.mem_filter.mpr ⟨mem_bounded_signed_entries.mpr
+      (Nat.le_floor (by simpa only [Nat.cast_natAbs,Int.cast_abs] using hV)),hv₀⟩)
+  change (∑' v : ℤ, if v = 0 then 0 else f v a z) = ∑ v ∈ V, f v a z
+  rw [tsum_eq_sum (s := V) hCut]
+  exact Finset.sum_congr rfl (fun v hv => if_neg (Finset.mem_filter.mp hv).2)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_row_swap (F G ψ : ℝ → ℂ) (M s : ℝ) (v : ℤ) :
+    typeIIHaarRow F G ψ M s v = typeIIHaarRow G F ψ M s (-v) := by
+  unfold typeIIHaarRow
+  refine integral_congr_ae (Eventually.of_forall fun a => ?_)
+  apply congrArg (fun z : ℂ => (a⁻¹ : ℝ) • z)
+  let u := a * s * (v : ℝ)
+  let f (z : ℝ) := F z * ψ (a / M) * G (z - u)
+  calc
+    _ = ∫ z : ℝ, f z := rfl
+    _ = ∫ z : ℝ, f (z + u) := (integral_add_right_eq_self f u).symm
+    _ = _ := by
+      have he (z : ℝ) : z - a * s * ((-v : ℤ) : ℝ) = z + u := by simp [u,sub_eq_add_neg]
+      simp only [f,add_sub_cancel_right,he]
+      apply integral_congr_ae
+      exact Eventually.of_forall (fun z => by ring)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_correlation_swap (F G ψ : ℝ → ℂ) {M s D : ℝ}
+    (hM : 0 < M) (hs : 0 < s) (hF : Continuous F) (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc 0 D) (hGs : Function.support G ⊆ Icc 0 D)
+    (hψs : Function.support ψ ⊆ Icc 1 2) :
+    typeIIPhysicalHaarCorrelation F G ψ M s = typeIIPhysicalHaarCorrelation G F ψ M s := by
+  rw [typeii_haar_correlation_eq_rows F G ψ hM hs hF hG hψ hFs hGs hψs,
+    typeii_haar_correlation_eq_rows G F ψ hM hs hG hF hψ hGs hFs hψs]
+  simp_rw [typeii_haar_row_swap F G ψ]
+  let V := nonzeroSignedEntries ⌊D / (M * s)⌋₊
+  change (∑ v ∈ V, typeIIHaarRow G F ψ M s (-v)) = ∑ v ∈ V, typeIIHaarRow G F ψ M s v
+  have hNeg (v : ℤ) : -v ∈ V ↔ v ∈ V := by
+    simp only [V, nonzeroSignedEntries,Finset.mem_filter, mem_bounded_signed_entries,
+      Int.natAbs_neg]
+    exact and_congr_right (fun _ => neg_ne_zero)
+  refine Finset.sum_bij (fun v _ => -v) (fun v hv => (hNeg v).mpr hv) ?_ ?_ (fun _ _ => rfl)
+  · intro v hv w hw he
+    exact neg_injective he
+  · intro v hv
+    exact ⟨-v,(hNeg v).mpr hv,neg_neg v⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_row_sub_left (F F' G ψ : ℝ → ℂ) (c : ℂ) {M s D : ℝ}
+    (hM : 0 < M) (hF : Continuous F) (hF' : Continuous F') (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc 0 D) (hF's : Function.support F' ⊆ Icc 0 D)
+    (hψs : Function.support ψ ⊆ Icc 1 2) (v : ℤ) :
+    typeIIHaarRow (fun z => F z - c * F' z) G ψ M s v =
+      typeIIHaarRow F G ψ M s v - c * typeIIHaarRow F' G ψ M s v := by
+  let f (a z : ℝ) := F z * ψ (a / M) * G (z - a * s * (v : ℝ))
+  let g (a z : ℝ) := F' z * ψ (a / M) * G (z - a * s * (v : ℝ))
+  have hf := typeii_haar_row_integrable F G ψ hM hF hG hψ hFs hψs (s := s) v
+  have hg := typeii_haar_row_integrable F' G ψ hM hF' hG hψ hF's hψs (s := s) v
+  have h (a : ℝ) : (a⁻¹ : ℝ) • ∫ z : ℝ, (F z - c * F' z) * ψ (a / M) * G (z - a * s * (v : ℝ)) =
+      (a⁻¹ : ℝ) • (∫ z : ℝ, f a z) - c * ((a⁻¹ : ℝ) • ∫ z : ℝ, g a z) := by
+    have hFG (z : ℝ) :
+        (F z - c * F' z) * ψ (a / M) * G (z - a * s * (v : ℝ)) = f a z - c * g a z := by
+      unfold f g
+      ring
+    simp only [hFG]
+    rw [integral_sub (hf.1 a) ((hg.1 a).const_mul c),integral_const_mul]
+    simp only [Algebra.smul_def]
+    ring
+  unfold typeIIHaarRow
+  simp only [h]
+  rw [integral_sub hf.2 (hg.2.const_mul c), integral_const_mul] <;> rfl
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_correlation_sub_left (F F' G ψ : ℝ → ℂ) (c : ℂ) {M s D : ℝ}
+    (hM : 0 < M) (hs : 0 < s) (hF : Continuous F) (hF' : Continuous F') (hG : Continuous G)
+    (hψ : Continuous ψ) (hFs : Function.support F ⊆ Icc 0 D) (hF's : Function.support F' ⊆ Icc 0 D)
+    (hGs : Function.support G ⊆ Icc 0 D) (hψs : Function.support ψ ⊆ Icc 1 2) :
+    typeIIPhysicalHaarCorrelation (fun z => F z - c * F' z) G ψ M s =
+      typeIIPhysicalHaarCorrelation F G ψ M s - c * typeIIPhysicalHaarCorrelation F' G ψ M s := by
+  have hH : Function.support (fun z => F z - c * F' z) ⊆ Icc 0 D := by
+    intro z hz
+    by_contra h
+    have ha : F z = 0 := by by_contra hh; exact h (hFs hh)
+    have hb : F' z = 0 := by by_contra hh; exact h (hF's hh)
+    exact hz (by simp only [ha,hb,mul_zero,sub_zero])
+  have hCont : Continuous (fun z => F z - c * F' z) := hF.sub (continuous_const.mul hF')
+  rw [typeii_haar_correlation_eq_rows (fun z => F z - c * F' z) G ψ hM hs hCont hG hψ hH hGs hψs,
+    typeii_haar_correlation_eq_rows F G ψ hM hs hF hG hψ hFs hGs hψs,
+    typeii_haar_correlation_eq_rows F' G ψ hM hs hF' hG hψ hF's hGs hψs]
+  simp_rw [typeii_haar_row_sub_left F F' G ψ c hM hF hF' hG hψ hFs hF's hψs]
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_haar_correlation_difference (F G ψ : ℝ → ℂ) (c : ℂ) {M s D : ℝ}
+    (hM : 0 < M) (hs : 0 < s) (hF : Continuous F) (hG : Continuous G) (hψ : Continuous ψ)
+    (hFs : Function.support F ⊆ Icc 0 D) (hGs : Function.support G ⊆ Icc 0 D)
+    (hψs : Function.support ψ ⊆ Icc 1 2) :
+    let H (z : ℝ) := F z - c * G z
+    typeIIPhysicalHaarCorrelation H H ψ M s =
+      typeIIPhysicalHaarCorrelation F F ψ M s - 2 * c * typeIIPhysicalHaarCorrelation F G ψ M s +
+        c ^ 2 * typeIIPhysicalHaarCorrelation G G ψ M s := by
+  intro H
+  have hHC : Continuous H := hF.sub (hG.const_mul c)
+  have hH : Function.support H ⊆ Icc 0 D := by
+    intro z hz
+    by_contra h
+    have ha : F z = 0 := by by_contra hh; exact h (hFs hh)
+    have hb : G z = 0 := by by_contra hh; exact h (hGs hh)
+    exact hz (by simp only [H,ha,hb,mul_zero,sub_zero])
+  rw [typeii_haar_correlation_sub_left F G H ψ c hM hs hF hG hHC hψ hFs hGs hH hψs,
+    typeii_haar_correlation_swap F H ψ hM hs hF hHC hψ hFs hH hψs,
+    typeii_haar_correlation_swap G H ψ hM hs hG hHC hψ hGs hH hψs,
+    typeii_haar_correlation_sub_left F G F ψ c hM hs hF hG hF hψ hFs hGs hFs hψs,
+    typeii_haar_correlation_sub_left F G G ψ c hM hs hF hG hG hψ hFs hGs hGs hψs,
+    typeii_haar_correlation_swap G F ψ hM hs hG hF hψ hGs hFs hψs]
+  ring
+
+end
+
+noncomputable section
+
+open Finset LpfBaselineRootPhases
+
+open scoped Classical MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIILeftReferenceIndex (q : TypeIILeftLevel) : TypeIIReferenceIndex :=
+  (q.t,q.common,q.first,q.second,q.auxiliary)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_reference_index_injective : Function.Injective typeIILeftReferenceIndex := by
+  rintro ⟨t,n,b,c,d⟩ ⟨t',n',b',c',d'⟩ h
+  simp only [typeIILeftReferenceIndex,Prod.mk.injEq] at h
+  obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := h
+  rfl
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_reference_level_eq (q : TypeIILeftLevel) :
+    leftReferenceLevel q = typeIIReferenceLevel (typeIILeftReferenceIndex q) := by
+  unfold leftReferenceLevel leftLevelScale typeIIReferenceLevel typeIIReferenceBaseLevel typeIILeftReferenceIndex
+  dsimp only
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_right_reference_power {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (x N : ℝ), 1 ≤ N → N ≤ x → ∀ (I : Finset TypeIILeftLevel),
+      (∀ q ∈ I, typeIIReferenceIndexBound ⌈N⌉₊ (typeIILeftReferenceIndex q)) →
+      (∑ q ∈ I, finitePointReferenceEnergy (leftReferenceLevel q) (1 + N ^ 2)
+        (quadraticRoots (leftReferenceLevel q)) (fun p => realHeegnerMatrix (rootLowerTranslation p)) (fun _ => 1)) ≤
+        C * x ^ ε * N ^ 2 := by
+  obtain ⟨K,hK,hCount⟩ := typeII_right_heegner_reference_uniform_power hε
+    (show 0 < (5761 : ℝ) by norm_num)
+  let C := dyadicEnvelopeCoefficient * K * (2 : ℝ) ^ (2 + ε)
+  have h0 := dyadic_envelope_coefficient_pos
+  refine ⟨C,by unfold C; positivity,?_⟩
+  intro x N hN hNx I hI
+  let J := I.image typeIILeftReferenceIndex
+  let n := ⌈N⌉₊
+  let R := 1 + N ^ 2
+  let Z := ⌈1440 * R ^ 2⌉₊
+  have hN₀ := zero_lt_one.trans_le hN
+  have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
+    have h' : N ≤ (n : ℝ) := Nat.le_ceil _
+    rw [h,Nat.cast_zero] at h'
+    exact hN₀.not_ge h'
+  have hnU : (n : ℝ) ≤ 2 * N := by
+    have h := Nat.ceil_lt_add_one hN₀.le
+    change (n : ℝ) < N + 1 at h
+    linarith only [h,hN]
+  have hnL : N ≤ (n : ℝ) := Nat.le_ceil _
+  have hR : 1 ≤ R := le_add_of_nonneg_right (sq_nonneg _)
+  have hZ₁ : 1440 * R ^ 2 ≤ (Z : ℝ) := Nat.le_ceil _
+  have hZ : 0 < Z := Nat.pos_of_ne_zero fun h => by
+    rw [h,Nat.cast_zero] at hZ₁
+    exact (show 0 < 1440 * R ^ 2 from by have := zero_lt_one.trans_le hR; positivity).not_ge hZ₁
+  have hZA : (Z : ℝ) ≤ 5761 * (n : ℝ) ^ 4 := by
+    have hN₂ : 1 ≤ N ^ (2 : ℕ) := one_le_pow₀ hN
+    have hR' : R ≤ 2 * N ^ 2 := by dsimp only [R]; linarith only [hN₂]
+    have hSq := pow_le_pow_left₀ (zero_le_one.trans hR) hR' 2
+    have hN₄ : 1 ≤ N ^ (4 : ℕ) := one_le_pow₀ hN
+    have hZ' := Nat.ceil_lt_add_one (show 0 ≤ 1440 * R ^ 2 by positivity)
+    have h := mul_le_mul_of_nonneg_left hSq (by norm_num : (0 : ℝ) ≤ 1440)
+    have hNN := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hN₀.le hnL 4) (by norm_num : (0 : ℝ) ≤ 5761)
+    change (Z : ℝ) < 1440 * R ^ 2 + 1 at hZ'
+    nlinarith only [hZ',h,hN₄,hNN]
+  let F (g : SL2Z) := dyadicReferenceSmoothEnvelope R (realHeegnerMatrix g) / dyadicEnvelopeCoefficient
+  obtain ⟨A,hNF,hF⟩ := finite_root_reference_normalized_support hR hZ₁
+  have hJ (i : TypeIIReferenceIndex) (hi : i ∈ J) : typeIIReferenceIndexBound n i := by
+    obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hi
+    exact hI q hq
+  have hMain := hCount n Z hn hZ hZA J hJ F A hNF hF
+  rw [Finset.sum_image typeii_left_reference_index_injective.injOn] at hMain
+  simp_rw [finite_root_reference_normalized_energy, typeii_left_reference_level_eq, ← Finset.mul_sum]
+  have hx₁ := hN.trans hNx
+  calc
+    _ ≤ dyadicEnvelopeCoefficient * (K * (n : ℝ) ^ (2 + ε)) := mul_le_mul_of_nonneg_left hMain h0.le
+    _ ≤ dyadicEnvelopeCoefficient * (K * (2 * N) ^ (2 + ε)) := by gcongr
+    _ = C * N ^ (2 : ℕ) * N ^ ε := by
+      rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hN₀.le, Real.rpow_add hN₀,Real.rpow_two]
+      unfold C
+      ring
+    _ ≤ C * x ^ ε * N ^ 2 := by
+      calc
+        _ ≤ C * N ^ (2 : ℕ) * x ^ ε := mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow hN₀.le hNx hε.le) (by unfold C; positivity)
+        _ = _ := by ring
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity
+
+open scoped Classical ComplexConjugate
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_level_data {T : Finset ℕ} {B : ℕ} {N : ℝ}
+    (hT : ∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) {q : TypeIILeftLevel}
+    (hq : q ∈ typeIIActualLevels T B) :
+    typeIIReferenceIndexBound ⌈N⌉₊ (typeIILeftReferenceIndex q) ∧
+      q.first * q.common * q.t ∈ T ∧ q.second * q.common * q.t ∈ T ∧
+      ((q.t * q.common * q.first : ℕ) : ℝ) ≤ 2 * N ∧
+      ((q.t * q.common * q.second : ℕ) : ℝ) ≤ 2 * N ∧ q.first.Coprime q.second := by
+  obtain ⟨⟨t,⟨u,d⟩⟩,hp,rfl⟩ := Finset.mem_image.mp hq
+  obtain ⟨ht,hu⟩ := Finset.mem_sigma.mp hp
+  obtain ⟨hu,hd⟩ := Finset.mem_sigma.mp hu
+  let S := typeIIAllRight T B t
+  have h := typeii_right_pair_data (R := S) (fun n hn => (typeii_all_right_data
+    (fun i hi => (hT i hi).1) hn).1) hu
+  obtain ⟨ha,hb,hc,h₁,h₂,hbc,_⟩ := h
+  have h₁T := (typeii_all_right_data (fun i hi => (hT i hi).1) h₁).2.2.1
+  have h₂T := (typeii_all_right_data (fun i hi => (hT i hi).1) h₂).2.2.1
+  dsimp only [typeIIActualLevelMap,typeIILeftReferenceIndex,typeIIReferenceIndexBound]
+  have h₁' : ((t * u.1 * u.2.1 : ℕ) : ℝ) ≤ 2 * N := by
+    rw [show t * u.1 * u.2.1 = u.2.1 * u.1 * t by ring]
+    exact (hT _ h₁T).2
+  have h₂' : ((t * u.1 * u.2.2 : ℕ) : ℝ) ≤ 2 * N := by
+    rw [show t * u.1 * u.2.2 = u.2.2 * u.1 * t by ring]
+    exact (hT _ h₂T).2
+  have hCeil : (2 * N : ℝ) ≤ (↑(2 * ⌈N⌉₊) : ℝ) := by
+    push_cast
+    exact mul_le_mul_of_nonneg_left (Nat.le_ceil N) (by norm_num)
+  exact ⟨⟨(Finset.mem_Icc.mp ht).1,ha,hb,hc,Nat.pos_of_mem_divisors hd,
+    by exact_mod_cast h₁'.trans hCeil,by exact_mod_cast h₂'.trans hCeil,(Nat.mem_divisors.mp hd).1⟩,
+    h₁T,h₂T,h₁',h₂',hbc⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_inverse_exists {u v : ℕ} (h : u.Coprime v) :
+    ∃ r : ℤ, (v : ℤ) ∣ (u : ℤ) * r - 1 := by
+  obtain ⟨r,s,hs⟩ := h.isCoprime
+  exact ⟨r,-s,by linarith only [hs]⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_level_coeff_bound {T : Finset ℕ} {B : ℕ} {N : ℝ}
+    (hT : ∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N)
+    (b : ℕ → ℂ) (hb : ∀ n ∈ T, ‖b n‖ ≤ 1) {q : TypeIILeftLevel} (hq : q ∈ typeIIActualLevels T B) :
+    ‖typeIIActualLevelCoeff b q‖ ≤ (rho q.common : ℝ) := by
+  obtain ⟨_,h₁,h₂,_,_,_⟩ := typeii_actual_level_data hT hq
+  have hμ : ‖(ArithmeticFunction.moebius q.auxiliary : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_intCast,← Int.cast_abs,← Int.cast_one]
+    exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := q.auxiliary)
+  unfold typeIIActualLevelCoeff
+  rw [norm_mul,norm_mul,norm_mul,Complex.norm_conj,Complex.norm_natCast]
+  have h := mul_le_mul (hb _ h₁) (hb _ h₂) (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
+  calc
+    _ ≤ ((1 * 1) * (rho q.common : ℝ)) * 1 :=
+      mul_le_mul (mul_le_mul_of_nonneg_right h (Nat.cast_nonneg _)) hμ (norm_nonneg _) (by positivity)
+    _ = _ := by ring
+
+end
+
+noncomputable section
+
+open Filter Finset Set
+
+open scoped Classical Topology MatrixGroups
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_left_reference_level_bounds {q : TypeIILeftLevel} {N : ℕ}
+    (hq : typeIIReferenceIndexBound N (typeIILeftReferenceIndex q)) :
+    q.t ≤ 2 * N ∧ q.common ≤ 2 * N ∧ q.auxiliary ≤ (2 * N) ^ 2 ∧
+      q.common * q.first * q.second ≤ (2 * N) ^ 2 ∧ leftLevelScale q ≤ (2 * N) ^ 4 := by
+  have hQ := typeII_reference_base_level_bound hq
+  obtain ⟨ht,hn,hb,hc,hd,hL,_,hDiv⟩ := hq
+  change 0 < q.t at ht
+  change 0 < q.common at hn
+  change 0 < q.first at hb
+  change 0 < q.second at hc
+  change q.t * q.common * q.first ≤ 2 * N at hL
+  change 0 < q.auxiliary at hd
+  change q.auxiliary ∣ q.common * q.first * q.second at hDiv
+  have hP : q.common * q.first * q.second ≤ (2 * N) ^ 2 := by
+    refine le_trans ?_ hQ.2.1
+    unfold typeIIReferenceBaseLevel typeIILeftReferenceIndex
+    dsimp only
+    have ht₂ : 1 ≤ q.t ^ 2 := one_le_pow₀ (Nat.succ_le_of_lt ht)
+    have h := Nat.mul_le_mul_right (q.common * q.first * q.second) ht₂
+    simpa only [one_mul, mul_assoc] using h
+  have hS : leftLevelScale q ≤ leftReferenceLevel q := by
+    unfold leftReferenceLevel
+    exact (Nat.le_mul_of_pos_right _ hb).trans (Nat.le_mul_of_pos_right _ hc)
+  exact ⟨(Nat.le_mul_of_pos_right _ hn).trans ((Nat.le_mul_of_pos_right _ hb).trans hL),
+    (Nat.le_mul_of_pos_left _ ht).trans ((Nat.le_mul_of_pos_right _ hb).trans hL),
+    (Nat.le_of_dvd (by positivity) hDiv).trans hP,hP,
+    hS.trans ((typeii_left_reference_level_eq q).symm ▸ hQ.2.2.2)⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_left_reference_dyadic_power {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N U V K : ℝ},
+      ∀ (hM : 1 ≤ M) (hN : 1 ≤ N) (hMU : M ≤ U), U ≤ V → N ≤ x → V ≤ x ^ (3 : ℕ) →
+      1 ≤ K → V ≤ K * M * N → V ≤ M * N ^ 2 →
+      ∀ (A : Finset TypeIILeftLevel) (L : TypeIILeftLevel → Finset ℤ) (u : TypeIILeftLevel → ℤ),
+      (∀ q ∈ A, typeIIReferenceIndexBound ⌈N⌉₊ (typeIILeftReferenceIndex q) ∧
+        ((q.t * q.common * q.first : ℕ) : ℝ) ≤ 2 * N ∧
+        ((q.t * q.common * q.second : ℕ) : ℝ) ≤ 2 * N ∧
+        IsCoprime (q.first : ℤ) (q.second : ℤ) ∧ (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1 ∧
+        ∀ v ∈ L q, v ≠ 0 ∧ |(v : ℝ)| ≤ 4 * V / (M * ((q.t : ℝ) * q.common))) →
+      (∑ q ∈ A, finitePointReferenceEnergy (leftReferenceLevel q) (1 + M * N ^ 2 / V) (L q)
+        (fun v => typeIIFourierLeftFrame (leftReferenceLongScale M q) U
+          (left_reference_long_scale_pos (zero_lt_one.trans_le hM) q) (zero_lt_one.trans_le (hM.trans hMU))
+          (leftReferenceShift q (u q) v)) (fun _ => 1)) ≤
+        C * x ^ ε * (K ^ 2 * (V / M * N ^ 2)) := by
+  let δ := ε / 2
+  have hδ : 0 < δ := by unfold δ; positivity
+  obtain ⟨A₀,hA₀,hBox⟩ := typeii_left_reference_box_power hδ (show (1 : ℝ) ≤ 30 by norm_num)
+  let Q := (3200 : ℝ) * 1000 ^ (4 : ℕ)
+  refine ⟨A₀ * Q,mul_pos hA₀ (by unfold Q; positivity),?_⟩
+  filter_upwards [eventually_ge_atTop (162 : ℝ),
+    dyadic_left_energy_cell_count_absorption (show (0 : ℝ) < 8 by norm_num) hδ] with x hx hLog
+  intro M N U V K hM hN hMU hUV hNx hVx hK hV hVN A L u hA
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 162).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hM₀ := zero_lt_one.trans_le hM
+  have hU := hM.trans hMU
+  have hU₀ := zero_lt_one.trans_le hU
+  have hV₀ := hU₀.trans_le hUV
+  have hN₀ := zero_lt_one.trans_le hN
+  let n := ⌈N⌉₊
+  let Smax := (2 * n) ^ (4 : ℕ)
+  let H := ⌊x ^ (30 : ℕ)⌋₊
+  let Z₁ := 1 + M * N ^ 2 / V
+  have hZ : Z₁ ∈ Icc (1 : ℝ) (x ^ (3 : ℕ)) := by
+    have h := typeii_mixed_auxiliary_scales ((by norm_num : (2 : ℝ) ≤ 162).trans hx) hM₀ hN hMU hUV hVx hNx
+    refine ⟨h.2.1,?_⟩
+    have hMN : M * N ^ 2 / V ≤ N ^ 2 := (div_le_iff₀ hV₀).2 (by
+      rw [mul_comm (N ^ 2) V]; exact mul_le_mul_of_nonneg_right (hMU.trans hUV) (sq_nonneg _))
+    have hNx₂ := pow_le_pow_left₀ hN₀.le hNx 2
+    have hX₂ := one_le_pow₀ hx₁ (n := 2)
+    have hX₃ := mul_le_mul_of_nonneg_right ((by norm_num : (2 : ℝ) ≤ 162).trans hx) (sq_nonneg x)
+    dsimp only [Z₁]
+    nlinarith only [hMN,hNx₂,hX₂,hX₃]
+  have hn : (n : ℝ) ≤ 2 * N := by
+    have h := Nat.ceil_lt_add_one hN₀.le
+    change (n : ℝ) < N + 1 at h
+    linarith only [h,hN]
+  have hSmax : (Smax : ℝ) ≤ x ^ (8 : ℕ) := by
+    have h₂ : (2 * (n : ℝ)) ≤ x ^ (2 : ℕ) := by
+      have h := mul_le_mul_of_nonneg_right ((by norm_num : (4 : ℝ) ≤ 162).trans hx) hx₀.le
+      linarith only [h,hn,hNx]
+    simp only [Smax,Nat.cast_pow,Nat.cast_mul,Nat.cast_ofNat]
+    exact (pow_le_pow_left₀ (by positivity) h₂ 4).trans_eq (by ring)
+  have hTop : (Smax : ℝ) ≤ (H : ℝ) := by
+    exact_mod_cast (Nat.le_floor (hSmax.trans (pow_le_pow_right₀ hx₁ (by decide))) : Smax ≤ H)
+  have hn₁ : 1 ≤ n := by exact_mod_cast (hN.trans (Nat.le_ceil N))
+  have hPoly : ((2 * n : ℕ) : ℝ) ≤ x ^ (3 : ℕ) ∧ (((2 * n) ^ 2 : ℕ) : ℝ) ≤ x ^ (3 : ℕ) := by
+    have h₂ : 2 * (n : ℝ) ≤ 4 * x := by linarith only [hn,hNx]
+    have h := pow_le_pow_left₀ (show (0 : ℝ) ≤ 2 * n by positivity) h₂ 2
+    have h₃ := mul_le_mul_of_nonneg_right ((by norm_num : (16 : ℝ) ≤ 162).trans hx) (sq_nonneg x)
+    have h₄ : x ≤ x ^ (2 : ℕ) := by nlinarith only [mul_le_mul_of_nonneg_right hx₁ hx₀.le]
+    constructor <;> push_cast <;> nlinarith only [h,h₂,h₃,h₄,sq_nonneg x]
+  let E (q : TypeIILeftLevel) := finitePointReferenceEnergy (leftReferenceLevel q) Z₁ (L q)
+    (fun v => typeIIFourierLeftFrame (leftReferenceLongScale M q) U
+      (left_reference_long_scale_pos hM₀ q) hU₀ (leftReferenceShift q (u q) v)) (fun _ => 1)
+  let G := A₀ * x ^ δ * (Q * (K ^ 2 * (V / M * N ^ 2)))
+  have hG : 0 ≤ G := by unfold G Q; positivity
+  have hCell (j : ℕ × ℕ × ℕ) : (∑ q ∈ A.filter (fun q => leftLevelDyadicCell q = j), E q) ≤ G := by
+    let S := A.filter (fun q => leftLevelDyadicCell q = j)
+    by_cases hS : S = ∅
+    · change (∑ q ∈ S, E q) ≤ G
+      rw [hS,Finset.sum_empty]
+      exact hG
+    let Ta : ℕ := 2 ^ j.1
+    let Na : ℕ := 2 ^ j.2.1
+    let Da : ℕ := 2 ^ j.2.2
+    let T : ℝ := Ta
+    let N₀ : ℝ := Na
+    let D : ℝ := Da
+    let W := ⌊4 * V / (M * (T * N₀))⌋₊
+    let B := nonzeroSignedEntries W
+    let P := ⌊2 * N / (T * N₀)⌋₊
+    have hT : 1 ≤ T := by unfold T Ta; exact_mod_cast (one_le_pow₀ (by decide : 1 ≤ (2 : ℕ)) (n := j.1))
+    have hN₀' : 1 ≤ N₀ := by unfold N₀ Na; exact_mod_cast (one_le_pow₀ (by decide : 1 ≤ (2 : ℕ)) (n := j.2.1))
+    have hD : 1 ≤ D := by unfold D Da; exact_mod_cast (one_le_pow₀ (by decide : 1 ≤ (2 : ℕ)) (n := j.2.2))
+    have hDyad (q : TypeIILeftLevel) (hq : q ∈ S) :
+        (q.t : ℝ) ∈ Icc T (2 * T) ∧ (q.common : ℝ) ∈ Icc N₀ (2 * N₀) ∧ (q.auxiliary : ℝ) ∈ Icc D (2 * D) := by
+      obtain ⟨hqA,hj⟩ := Finset.mem_filter.mp hq
+      obtain ⟨ht,hn,_,_,hd,_⟩ := (hA q hqA).1
+      have h₁ := congrArg Prod.fst hj
+      have h₂ := congrArg (fun c : ℕ × ℕ × ℕ => c.2.1) hj
+      have h₃ := congrArg (fun c : ℕ × ℕ × ℕ => c.2.2) hj
+      change Nat.log 2 q.t = j.1 at h₁
+      change Nat.log 2 q.common = j.2.1 at h₂
+      change Nat.log 2 q.auxiliary = j.2.2 at h₃
+      change 0 < q.t at ht
+      change 0 < q.common at hn
+      change 0 < q.auxiliary at hd
+      exact ⟨by simpa only [T,Ta,h₁] using natural_log_dyadic_cell ht,
+        by simpa only [N₀,Na,h₂] using natural_log_dyadic_cell hn,
+        by simpa only [D,Da,h₃] using natural_log_dyadic_cell hd⟩
+    obtain ⟨q₀,hq₀⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+    have hQ₀ := typeii_left_reference_level_bounds (hA q₀ (Finset.mem_filter.mp hq₀).1).1
+    have hTP : T ∈ Icc (1 : ℝ) (x ^ (3 : ℕ)) := ⟨hT,(hDyad _ hq₀).1.1.trans
+      ((by exact_mod_cast hQ₀.1 : (q₀.t : ℝ) ≤ ((2 * n : ℕ) : ℝ)).trans hPoly.1)⟩
+    have hDP : D ∈ Icc (1 : ℝ) (x ^ (3 : ℕ)) := ⟨hD,(hDyad _ hq₀).2.2.1.trans
+      ((by exact_mod_cast hQ₀.2.2.1 : (q₀.auxiliary : ℝ) ≤ (((2 * n) ^ 2 : ℕ) : ℝ)).trans hPoly.2)⟩
+    obtain ⟨hH, hBounds, hHx, hBx, hWx, hEx⟩ := typeii_left_box_polynomial_budget hx hM hMU hUV hVx
+      hTP hDP hN₀' hZ Smax hSmax
+    have hTT := zero_lt_one.trans_le hT
+    have hNN := zero_lt_one.trans_le hN₀'
+    have hDD := zero_lt_one.trans_le hD
+    have hFloor : (P : ℝ) ≤ 2 * N / (T * N₀) := Nat.floor_le (by positivity)
+    have hL (q : TypeIILeftLevel) (hq : q ∈ S) : L q ⊆ B := by
+      intro v hv
+      have h := (hA q (Finset.mem_filter.mp hq).1).2.2.2.2.2 v hv
+      have hDen := mul_le_mul (hDyad q hq).1.1 (hDyad q hq).2.1.1 hNN.le (Nat.cast_nonneg _)
+      have hBound := h.2.trans (div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (mul_le_mul_of_nonneg_left hDen hM₀.le))
+      refine Finset.mem_filter.mpr ⟨mem_bounded_signed_entries.mpr (Nat.le_floor ?_),h.1⟩
+      simpa only [Nat.cast_natAbs,Int.cast_abs] using hBound
+    have hBar (v : ℤ) (hv : v ∈ B) : v.natAbs ≤ W := mem_bounded_signed_entries.mp (Finset.mem_filter.mp hv).1
+    have hSupport  (q : TypeIILeftLevel) (hq : q ∈ S) : (q.t : ℝ) ∈ Icc T (2 * T) ∧
+        (q.auxiliary : ℝ) ∈ Icc D (2 * D) ∧ q.t ∈ Finset.Icc 1 (2 * Ta) ∧ q.common ∈ Finset.Icc 1 (2 * Na) ∧
+        q.first ∈ Finset.Icc 1 P ∧ q.second ∈ Finset.Icc 1 P ∧ leftAuxiliaryDivides q ∧
+        leftLevelScale q ≤ Smax ∧ q.common * q.first * q.second ≤ H ∧
+        IsCoprime (q.first : ℤ) (q.second : ℤ) ∧ (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1 := by
+      obtain ⟨hI,h₁,h₂,hcop,hInv,_⟩ := hA q (Finset.mem_filter.mp hq).1
+      have hReference := typeii_left_reference_level_bounds hI
+      obtain ⟨ht,hn,hb,hc,hd,_,_,hDiv⟩ := hI
+      obtain ⟨hT',hN',hD'⟩ := hDyad q hq
+      have hDen := mul_le_mul hT'.1 hN'.1 hNN.le (Nat.cast_nonneg _)
+      have hBound (p : ℕ) (hp : ((q.t * q.common * p : ℕ) : ℝ) ≤ 2 * N) : p ≤ P := by
+        apply Nat.le_floor
+        apply (le_div_iff₀ (mul_pos hTT hNN)).2
+        rw [mul_comm]
+        push_cast at hp
+        exact (mul_le_mul_of_nonneg_right hDen (Nat.cast_nonneg p)).trans hp
+      obtain ⟨_,_,_,hP,hS⟩ := hReference
+      have hNH : (2 * n) ^ 2 ≤ H :=
+        (pow_le_pow_right₀ (show 1 ≤ 2 * n by omega) (by decide : (2 : ℕ) ≤ 4)).trans (by exact_mod_cast hTop)
+      have hTcast : (q.t : ℝ) ≤ 2 * (Ta : ℝ) := hT'.2
+      have hNcast : (q.common : ℝ) ≤ 2 * (Na : ℝ) := hN'.2
+      exact ⟨hT',hD',Finset.mem_Icc.mpr ⟨ht, by exact_mod_cast hTcast⟩,
+        Finset.mem_Icc.mpr ⟨hn,by exact_mod_cast hNcast⟩,
+        Finset.mem_Icc.mpr ⟨hb,hBound _ h₁⟩,Finset.mem_Icc.mpr ⟨hc,hBound _ h₂⟩,
+        ⟨hd,hDiv⟩,hS,hP.trans hNH,hcop,hInv⟩
+    have hPowThirty : x ^ (30 : ℝ) = x ^ (30 : ℕ) := Real.rpow_natCast x 30
+    have hMain := hBox x hx₁ S B W (2 * Ta) (2 * Na) P P Smax H hM₀ hU hZ.1 hT hD L u hBar hL hSupport
+      hH hBounds (by rw [hPowThirty]; exact hHx) (by rw [hPowThirty]; exact hBx)
+      (by rw [hPowThirty]; exact hWx) (by rw [hPowThirty]; exact hEx)
+    let R := M / (D * T * U)
+    have hR : 0 < R := div_pos hM₀ (by positivity)
+    have hR₁ : R ≤ 1 := (div_le_one (by positivity)).2 (hMU.trans
+      (le_mul_of_one_le_left hU₀.le (one_le_mul_of_one_le_of_one_le hD hT)))
+    have hZmax : 6 * (leftReferenceDyadicCut Z₁ : ℝ) + 1 ≤ 1000 * Z₁ := by
+      have hZ₀ : 0 ≤ Z₁ := zero_le_one.trans hZ.1
+      have hh := Nat.ceil_lt_add_one (mul_nonneg (by norm_num : (0 : ℝ) ≤ 161) hZ₀)
+      change (leftReferenceDyadicCut Z₁ : ℝ) < 161 * Z₁ + 1 at hh
+      linarith only [hh,hZ.1]
+    have hLmax : (B.card : ℝ) ≤ 1000 * (10 * (V / M) / (T * N₀)) := by
+      have hW : (W : ℝ) ≤ 4 * V / (M * (T * N₀)) := Nat.floor_le (by positivity)
+      rw [card_nonzero_signed_entries,Nat.cast_mul,Nat.cast_ofNat]
+      have he : 2 * (4 * V / (M * (T * N₀))) = 8 * (V / M) / (T * N₀) := by ring
+      have h := mul_le_mul_of_nonneg_left hW (by norm_num : (0 : ℝ) ≤ 2)
+      rw [he] at h
+      refine h.trans ?_
+      let t := (V / M) / (T * N₀)
+      have ht : 0 ≤ t := by dsimp [t]; positivity
+      calc
+        _ = 8 * t := by dsimp [t]; ring
+        _ ≤ 10000 * t := mul_le_mul_of_nonneg_right (by norm_num) ht
+        _ = _ := by dsimp [t]; ring
+    have hSkew : M / (2 * T * U) ≤ D * R := by
+      have hEq : D * R = M / (T * U) := by unfold R; field_simp [hDD.ne',hTT.ne',hU₀.ne']
+      rw [hEq]
+      apply div_le_div_of_nonneg_left hM₀.le (by positivity)
+      linarith only [show (0 : ℝ) ≤ T * U by positivity]
+    have hBudget := typeii_mixed_left_dyadic_budget hM₀ hN hMU hUV hK hV hVN hT hN₀'
+      (show (0 : ℝ) ≤ ((2 * Ta : ℕ) : ℝ) from Nat.cast_nonneg _)
+      (show (0 : ℝ) ≤ ((2 * Na : ℕ) : ℝ) from Nat.cast_nonneg _)
+      (Nat.cast_nonneg P) (Nat.cast_nonneg P) (Nat.cast_nonneg B.card)
+      (show 0 ≤ 6 * (leftReferenceDyadicCut Z₁ : ℝ) + 1 by positivity) hD hR hR₁ (by norm_num : (1 : ℝ) ≤ 1000)
+      (by push_cast; unfold T; linarith only [Nat.cast_nonneg (α := ℝ) Ta])
+      (by push_cast; unfold N₀; linarith only [Nat.cast_nonneg (α := ℝ) Na])
+      hFloor hFloor hLmax hZmax hSkew
+    change (∑ q ∈ S, E q) ≤ G
+    refine hMain.trans ?_
+    have hBudget' := mul_le_mul_of_nonneg_left hBudget (mul_nonneg hA₀.le (Real.rpow_nonneg hx₀.le δ))
+    simpa only [G, Q, R, add_assoc, mul_assoc] using hBudget'
+  have hTotal := left_level_energy_sum_dyadic E Smax (S := A) (fun q hq => by
+    have h := typeii_left_reference_level_bounds (hA q hq).1
+    have h₂ : (2 * n) ^ 2 ≤ Smax := pow_le_pow_right₀ (show 1 ≤ 2 * n by omega) (by decide)
+    have h₁ : 2 * n ≤ (2 * n) ^ 2 := by
+      simpa only [pow_one] using (pow_le_pow_right₀ (show 1 ≤ 2 * n by omega) (show (1 : ℕ) ≤ 2 by decide))
+    exact ⟨h.1.trans (h₁.trans h₂),h.2.1.trans (h₁.trans h₂),h.2.2.1.trans h₂⟩) hCell
+  have hPowEight : x ^ (8 : ℝ) = x ^ (8 : ℕ) := Real.rpow_natCast x 8
+  have hLog := hLog Smax (by rw [hPowEight]; exact hSmax)
+  refine hTotal.trans ((mul_le_mul_of_nonneg_right hLog hG).trans_eq ?_)
+  unfold G
+  rw [show ε = δ + δ by unfold δ; ring, Real.rpow_add hx₀]
+  ring
+
+end
+
+open scoped BigOperators
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical SchwartzMap ComplexConjugate
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_diagonal_divisor_weight_bound {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ I : Finset TypeIIReferenceIndex, I ⊆ typeIIReferenceDivisorBox (n ^ 2 + 1) →
+      ∀ a : TypeIIReferenceIndex → ℂ,
+      (∀ i ∈ I, ‖a i‖ ≤ A * ((n ^ 2 + 1 : ℕ).divisors.card : ℝ)) →
+      (∑ i ∈ I, ‖a i‖) ≤ C * ((n : ℝ) ^ 2 + 1) ^ (δ / 2) := by
+  let e := δ / 12
+  have he : 0 < e := by unfold e; positivity
+  obtain ⟨K,hK,hDiv⟩ := divisor_count_le_rpow he
+  refine ⟨A * K ^ 6,by positivity,?_⟩
+  intro n I hI a ha
+  let N := n ^ 2 + 1
+  let D := (N.divisors.card : ℝ)
+  have hN : 0 < N := by unfold N; positivity
+  have hN₀ : 0 < (N : ℝ) := by exact_mod_cast hN
+  have hD : 0 ≤ D := Nat.cast_nonneg _
+  have hCard : (I.card : ℝ) ≤ D ^ (5 : ℕ) := by
+    have h := Finset.card_le_card hI
+    change I.card ≤ (typeIIReferenceDivisorBox N).card at h
+    rw [typeII_reference_divisor_box_card] at h
+    change (I.card : ℝ) ≤ (N.divisors.card : ℝ) ^ (5 : ℕ)
+    exact_mod_cast h
+  calc
+    _ ≤ (I.card : ℝ) * (A * D) := by
+      simpa only [Finset.sum_const,nsmul_eq_mul] using (Finset.sum_le_sum ha)
+    _ ≤ D ^ 5 * (A * D) := mul_le_mul_of_nonneg_right hCard (mul_nonneg hA hD)
+    _ = A * D ^ (6 : ℕ) := by ring
+    _ ≤ A * (K * (N : ℝ) ^ e) ^ (6 : ℕ) :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hD (hDiv N hN) _) hA
+    _ = _ := by
+      rw [mul_pow,← Real.rpow_mul_natCast hN₀.le,Nat.cast_ofNat,show e * 6 = δ / 2 by unfold e; ring]
+      simp only [N,Nat.cast_add,Nat.cast_one,Nat.cast_pow]
+      ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_centered_diagonal_bound (w : 𝓢(ℝ, ℂ))
+    (hw : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y) (S : Finset ℕ)
+      (T : ℕ → Finset TypeIIReferenceIndex) (a : ℕ → TypeIIReferenceIndex → ℂ),
+      (∀ n ∈ S, T n ⊆ typeIIReferenceDivisorBox (n ^ 2 + 1)) →
+      (∀ n ∈ S, ∀ i ∈ T n, ‖a n i‖ ≤ A * ((n ^ 2 + 1 : ℕ).divisors.card : ℝ)) →
+      let F := referencePhysicalWindow w (zero_lt_one.trans_le hX) ((zero_lt_one.trans_le hX).trans_le hXY)
+      ‖∑ n ∈ S, ∑ i ∈ T n, a n i * F (n : ℝ) * conj (F (n : ℝ))‖ ≤ C * X ^ (1 + δ) := by
+  obtain ⟨D,hD,hDiv⟩ := typeii_diagonal_divisor_weight_bound hA hδ
+  let B := SchwartzMap.seminorm ℂ 0 0 w
+  let C := 12 * D * B ^ 2 * (5 : ℝ) ^ (δ / 2)
+  refine ⟨C,by unfold C B; positivity,?_⟩
+  intro X Y hX hXY S T a hT ha F
+  let d (n : ℕ) := ∑ i ∈ if n ∈ S then T n else ∅, ‖a n i‖
+  have hd (n : ℕ) : 0 ≤ d n ∧ d n ≤ D * ((n : ℝ) ^ 2 + 1) ^ (δ / 2) := by
+    refine ⟨Finset.sum_nonneg (fun _ _ => norm_nonneg _),?_⟩
+    by_cases h : n ∈ S
+    · simpa only [d,if_pos h] using hDiv n (T n) (hT n h) (a n) (ha n h)
+    · simp only [d,if_neg h,Finset.sum_empty]
+      positivity
+  have hTerm (n : ℕ) (hn : n ∈ S) :
+      (∑ i ∈ T n, ‖a n i * F (n : ℝ) * conj (F (n : ℝ))‖) = d n * ‖F (n : ℝ)‖ ^ 2 := by
+    simp only [norm_mul, RCLike.norm_conj, d, if_pos hn, pow_two, mul_assoc, Finset.sum_mul]
+  have hCut (u : ℝ) (hu : w u ≠ 0) : u ≤ 2 := (hw hu).2
+  refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun n hn => (norm_sum_le _ _).trans_eq (hTerm n hn))).trans ?_
+  have eq (n : ℕ) : F (n : ℝ) = w ((n : ℝ) / X) - (X / Y) • w ((n : ℝ) / Y) := by
+    exact reference_physical_window_apply w _ _ _
+  simp_rw [eq]
+  exact typeII_centered_window_diagonal_bound S d w hX hXY hD (by unfold B; positivity) hδ.le hδ₁ hd
+    (SchwartzMap.norm_le_seminorm ℂ w) hCut
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ComplexConjugate SchwartzMap
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIIntegerDiagonal (a n n' : ℕ) (P : Finset ℤ) (F : ℤ → ℂ) : ℂ :=
+  ∑ l ∈ P.filter (fun l => (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧ (((a * n' : ℕ) : ℤ) ∣ l ^ 2 + 1)),
+    F l * conj (F l)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIIntegerOffDiagonal (a n n' : ℕ) (P Q : Finset ℤ) (F G : ℤ → ℂ) : ℂ :=
+  let d := n.gcd n'
+  ∑ l ∈ typeIIPairedIntegerRoots (a * d) (n / d) (n' / d) P Q,
+    if l.1 = l.2 then 0 else F l.1 * conj (G l.2)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_integer_offdiag_double_sum (a n n' : ℕ) (P Q : Finset ℤ) (F G : ℤ → ℂ) :
+    typeIIIntegerOffDiagonal a n n' P Q F G =
+      ∑ l ∈ P, ∑ l' ∈ Q, if l ≠ l' ∧ ((a * n.gcd n' : ℕ) : ℤ) ∣ l - l' ∧
+        (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧ (((a * n' : ℕ) : ℤ) ∣ l' ^ 2 + 1)
+      then F l * conj (G l') else 0 := by
+  let d := n.gcd n'
+  let q := a * d
+  have hn : q * (n / d) = a * n := by
+    dsimp only [q]
+    rw [mul_assoc]
+    exact congrArg (a * ·) (Nat.mul_div_cancel' (Nat.gcd_dvd_left n n'))
+  have hn' : q * (n' / d) = a * n' := by
+    dsimp only [q]
+    rw [mul_assoc]
+    exact congrArg (a * ·) (Nat.mul_div_cancel' (Nat.gcd_dvd_right n n'))
+  unfold typeIIIntegerOffDiagonal
+  change (∑ l ∈ typeIIPairedIntegerRoots q (n / d) (n' / d) P Q,
+    if l.1 = l.2 then 0 else F l.1 * conj (G l.2)) = _
+  unfold typeIIPairedIntegerRoots
+  simp only [Finset.sum_filter,hn,hn']
+  let f (p : ℤ × ℤ) : ℂ :=
+    if (q : ℤ) ∣ p.1 - p.2 ∧ (((a * n : ℕ) : ℤ) ∣ p.1 ^ 2 + 1) ∧ (((a * n' : ℕ) : ℤ) ∣ p.2 ^ 2 + 1)
+    then if p.1 = p.2 then 0 else F p.1 * conj (G p.2) else 0
+  change (∑ p ∈ P ×ˢ Q, f p) = _
+  rw [Finset.sum_product P Q f]
+  refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun l' _ => ?_
+  unfold f
+  by_cases h : l = l' <;> simp [h,q,d]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_integer_cross_pair_split (a n n' : ℕ) (P : Finset ℤ) (F : ℤ → ℂ) :
+    typeIIIntegerCrossPair a n n' P P F F =
+      typeIIIntegerDiagonal a n n' P F + typeIIIntegerOffDiagonal a n n' P P F F := by
+  unfold typeIIIntegerCrossPair typeIIIntegerDiagonal
+  rw [typeii_integer_offdiag_double_sum,Finset.sum_filter,← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun l hl => ?_
+  let f (l' : ℤ) : ℂ := if ((a * n.gcd n' : ℕ) : ℤ) ∣ l - l' ∧ (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧
+    (((a * n' : ℕ) : ℤ) ∣ l' ^ 2 + 1) then F l * conj (F l') else 0
+  have hEq : (∑ l' ∈ P, if l = l' then f l' else 0) = f l := by
+    rw [Finset.sum_eq_single l (fun k _ h => if_neg (Ne.symm h)) (fun h => (h hl).elim), if_pos rfl]
+  have hDiag : f l = if (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧ (((a * n' : ℕ) : ℤ) ∣ l ^ 2 + 1)
+      then F l * conj (F l) else 0 := by simp [f]
+  rw [← hDiag,← hEq,← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl (fun l' _ => by by_cases h : l = l' <;> simp [h,f])
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIISmoothedPhysicalDiagonal (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F : ℤ → ℂ) : ℂ :=
+  ∑ t ∈ Finset.Icc 1 B, ∑ m ∈ Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊,
+    ∑ n ∈ typeIIAllRightCoprime T B t m, ∑ n' ∈ typeIIAllRightCoprime T B t m,
+      ((ψ ((m : ℝ) * t / M) : ℂ) * (b (n * t) * conj (b (n' * t)) * (rho (n.gcd n') : ℂ))) *
+        typeIIIntegerDiagonal (m * t ^ 2) n n' P F
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIISmoothedPhysicalOffDiagonal (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F G : ℤ → ℂ) : ℂ :=
+  ∑ t ∈ Finset.Icc 1 B, ∑ m ∈ Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊,
+    ∑ n ∈ typeIIAllRightCoprime T B t m, ∑ n' ∈ typeIIAllRightCoprime T B t m,
+      ((ψ ((m : ℝ) * t / M) : ℂ) * (b (n * t) * conj (b (n' * t)) * (rho (n.gcd n') : ℂ))) *
+        typeIIIntegerOffDiagonal (m * t ^ 2) n n' P P F G
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_physical_moment_split (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F : ℤ → ℂ) :
+    typeIISmoothPhysicalMoment T B ψ M b P F =
+      typeIISmoothedPhysicalDiagonal T B ψ M b P F + typeIISmoothedPhysicalOffDiagonal T B ψ M b P F F := by
+  unfold typeIISmoothPhysicalMoment typeIIPhysicalMomentAt
+    typeIISmoothedPhysicalDiagonal typeIISmoothedPhysicalOffDiagonal
+  simp only [← Finset.sum_add_distrib,Finset.mul_sum]
+  refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun m _ =>
+    Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun n' _ => ?_
+  rw [typeii_integer_cross_pair_split]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_integer_offdiag_truncate (a n n' : ℕ) {P P' Q Q' : Finset ℤ}
+    (hP : P ⊆ P') (hQ : Q ⊆ Q') (F G : ℤ → ℂ)
+    (hF : ∀ l ∈ P', l ∉ P → F l = 0) (hG : ∀ l ∈ Q', l ∉ Q → G l = 0) :
+    typeIIIntegerOffDiagonal a n n' P' Q' F G = typeIIIntegerOffDiagonal a n n' P Q F G := by
+  unfold typeIIIntegerOffDiagonal typeIIPairedIntegerRoots
+  refine (Finset.sum_subset (Finset.filter_subset_filter _ (Finset.product_subset_product hP hQ))
+    (fun ⟨l,l'⟩ h hh => ?_)).symm
+  obtain ⟨hPQ,hRoot⟩ := Finset.mem_filter.mp h
+  obtain ⟨hl,hl'⟩ := Finset.mem_product.mp hPQ
+  by_cases hL : l ∈ P
+  · have hR : l' ∉ Q := fun hR => hh (Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hL,hR⟩,hRoot⟩)
+    simp [hG l' hl' hR]
+  · simp [hF l hl hL]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_scaled_weight_outside_window (w : ℝ → ℂ)
+    (hSupp : Function.support w ⊆ Icc 1 2) {U : ℝ} (hU : 0 < U) {l : ℤ}
+    (hl : l ∉ Finset.Icc 0 ⌊2 * U⌋) : w ((l : ℝ) / U) = 0 := by
+  by_contra h
+  obtain ⟨hl₁,hl₂⟩ := hSupp h
+  have hl₀ : (0 : ℤ) ≤ l := by exact_mod_cast hU.le.trans ((one_le_div hU).mp hl₁)
+  exact hl (Finset.mem_Icc.mpr ⟨hl₀,Int.le_floor.mpr ((div_le_iff₀ hU).mp hl₂)⟩)
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ComplexConjugate SchwartzMap
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_offdiag_eq_raw (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (w₁ w₂ : ℝ → ℂ) {U V R : ℝ}
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2)
+    (h₂R : ∀ z, (w₂ z).im = 0) (hU : 0 < U) (hV : 0 < V) (hUR : U ≤ R) (hVR : V ≤ R) :
+    typeIISmoothedPhysicalOffDiagonal T B ψ M b (Finset.Icc 0 ⌊2 * R⌋)
+      (fun l => w₁ ((l : ℝ) / U)) (fun l => w₂ ((l : ℝ) / V)) =
+      typeIIRawOffDiagonal T B b (fun z => (ψ z : ℂ)) w₁ w₂ M U V := by
+  unfold typeIISmoothedPhysicalOffDiagonal typeIIRawOffDiagonal
+  dsimp only
+  refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun m _ =>
+    Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun n' _ => ?_
+  rw [typeii_integer_offdiag_truncate
+    (hP := Finset.Icc_subset_Icc_right (Int.floor_mono (by linarith only [hUR])))
+    (hQ := Finset.Icc_subset_Icc_right (Int.floor_mono (by linarith only [hVR])))
+    (hF := fun l _ hl => typeii_scaled_weight_outside_window w₁ h₁ hU hl)
+    (hG := fun l _ hl => typeii_scaled_weight_outside_window w₂ h₂ hV hl)]
+  have hConj (z : ℝ) : conj (w₂ z) = w₂ z := by
+    apply Complex.ext
+    · exact Complex.conj_re _
+    · simp only [Complex.conj_im,h₂R,neg_zero]
+  unfold typeIIIntegerOffDiagonal
+  simp only [hConj]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_integer_offdiag_sub_left (a n n' : ℕ) (P Q : Finset ℤ)
+    (F F' G : ℤ → ℂ) (c : ℂ) :
+    typeIIIntegerOffDiagonal a n n' P Q (fun l => F l - c * F' l) G =
+      typeIIIntegerOffDiagonal a n n' P Q F G - c * typeIIIntegerOffDiagonal a n n' P Q F' G := by
+  unfold typeIIIntegerOffDiagonal
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl (fun p _ => by split_ifs <;> ring)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_offdiag_sub_left (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F F' G : ℤ → ℂ) (c : ℂ) :
+    typeIISmoothedPhysicalOffDiagonal T B ψ M b P (fun l => F l - c * F' l) G =
+      typeIISmoothedPhysicalOffDiagonal T B ψ M b P F G -
+        c * typeIISmoothedPhysicalOffDiagonal T B ψ M b P F' G := by
+  unfold typeIISmoothedPhysicalOffDiagonal
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun m _ =>
+    Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun n' _ => ?_
+  rw [typeii_integer_offdiag_sub_left]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_integer_offdiag_swap (a n n' : ℕ) (P Q : Finset ℤ) (F G : ℤ → ℂ) :
+    typeIIIntegerOffDiagonal a n' n Q P G F = conj (typeIIIntegerOffDiagonal a n n' P Q F G) := by
+  rw [typeii_integer_offdiag_double_sum, typeii_integer_offdiag_double_sum, map_sum (starRingEnd ℂ), Finset.sum_comm]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [map_sum (starRingEnd ℂ)]
+  refine Finset.sum_congr rfl fun l' _ => ?_
+  have h : (l' ≠ l ∧ ((a * n'.gcd n : ℕ) : ℤ) ∣ l' - l ∧
+      (((a * n' : ℕ) : ℤ) ∣ l' ^ 2 + 1) ∧ (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1)) ↔
+      (l ≠ l' ∧ ((a * n.gcd n' : ℕ) : ℤ) ∣ l - l' ∧
+      (((a * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧ (((a * n' : ℕ) : ℤ) ∣ l' ^ 2 + 1)) := by
+    have hNe : l' ≠ l ↔ l ≠ l' := ne_comm
+    rw [Nat.gcd_comm n' n, show l' - l = -(l - l') by ring, dvd_neg, hNe]
+    tauto
+  simp only [h]
+  split_ifs <;> simp [map_mul,mul_comm]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_offdiag_swap (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F G : ℤ → ℂ) :
+    typeIISmoothedPhysicalOffDiagonal T B ψ M b P G F =
+      conj (typeIISmoothedPhysicalOffDiagonal T B ψ M b P F G) := by
+  unfold typeIISmoothedPhysicalOffDiagonal
+  rw [map_sum (starRingEnd ℂ)]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [map_sum (starRingEnd ℂ)]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [map_sum (starRingEnd ℂ),Finset.sum_comm]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [map_sum (starRingEnd ℂ)]
+  refine Finset.sum_congr rfl fun n' _ => ?_
+  rw [typeii_integer_offdiag_swap, Nat.gcd_comm n' n]
+  simp only [map_mul,map_natCast,starRingEnd_apply,star_star]
+  rw [show star ((ψ ((m : ℝ) * t / M) : ℝ) : ℂ) = (ψ ((m : ℝ) * t / M) : ℂ) from
+    Complex.conj_ofReal _]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_offdiag_difference_re (T : Finset ℕ) (B : ℕ) (ψ : ℝ → ℝ) (M : ℝ)
+    (b : ℕ → ℂ) (P : Finset ℤ) (F G : ℤ → ℂ) (c : ℝ) :
+    let H (l : ℤ) := F l - (c : ℂ) * G l
+    let V := typeIISmoothedPhysicalOffDiagonal T B ψ M b P
+    (V H H).re = (V F F).re - 2 * c * (V F G).re + c ^ 2 * (V G G).re := by
+  intro H V
+  have hSub (K : ℤ → ℂ) : V H K = V F K - (c : ℂ) * V G K :=
+    typeii_smoothed_offdiag_sub_left T B ψ M b P F G K c
+  have hSwap (K K' : ℤ → ℂ) : V K' K = conj (V K K') :=
+    typeii_smoothed_offdiag_swap T B ψ M b P K K'
+  have hRe (K K' : ℤ → ℂ) : (V K' K).re = (V K K').re := by
+    rw [hSwap, Complex.conj_re]
+  rw [hSub H]
+  simp only [Complex.sub_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  rw [hRe H F, hRe H G, hSub F, hSub G]
+  simp only [Complex.sub_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  rw [hRe F G]
+  ring
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ContDiff MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIILevelHaarCoeff (q : TypeIILeftLevel) : ℂ :=
+  ((quadraticRoots (leftReferenceLevel q)).card : ℂ) /
+    ((realSL2FrameHaar (gamma0FrameDomain (leftReferenceLevel q))).toReal : ℂ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIActualHaarProjection (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ)
+    (ψ : ℝ → ℂ) (M : ℝ) (F G : ℝ → ℂ) : ℂ :=
+  ∑ q ∈ typeIIActualLevels T B, typeIIActualLevelCoeff b q * typeIILevelHaarCoeff q *
+    typeIIPhysicalHaarCorrelation F G ψ (leftReferenceLongScale M q) (leftLevelScale q : ℝ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_level_coeff_small {ν : ℝ} (hν : 0 < ν) :
+    ∀ᶠ x : ℝ in atTop, ∀ {N : ℝ}, N ≤ x → ∀ (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ),
+      (∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) →
+      (∀ n ∈ T, ‖b n‖ ≤ 1) →
+      ∀ q ∈ typeIIActualLevels T B, ‖typeIIActualLevelCoeff b q‖ ≤ x ^ (ν / 256) := by
+  let e := ν / 512
+  have he : 0 < e := by unfold e; positivity
+  obtain ⟨C,hC,hDiv⟩ := divisor_count_le_rpow he
+  have hBig := (tendsto_rpow_atTop he).eventually_ge_atTop (C * (2 : ℝ) ^ e)
+  filter_upwards [eventually_ge_atTop (1 : ℝ),hBig] with x hx hBig
+  intro N hNx T B b hT hb q hq
+  obtain ⟨hI,_,_,hN,_,_⟩ := typeii_actual_level_data hT hq
+  have hc : 0 < q.common := hI.2.1
+  have hn : q.common ≤ q.t * q.common * q.first :=
+    (Nat.le_mul_of_pos_left _ hI.1).trans (Nat.le_mul_of_pos_right _ hI.2.2.1)
+  have hcR : (q.common : ℝ) ≤ 2 * x := (by exact_mod_cast hn :
+    (q.common : ℝ) ≤ (↑(q.t * q.common * q.first : ℕ) : ℝ)).trans
+    (hN.trans (mul_le_mul_of_nonneg_left hNx (by norm_num)))
+  have hx₀ := zero_lt_one.trans_le hx
+  calc
+    _ ≤ (rho q.common : ℝ) := typeii_actual_level_coeff_bound hT b hb hq
+    _ ≤ (q.common.divisors.card : ℝ) := by exact_mod_cast rho_le_divisor_count q.common
+    _ ≤ C * (q.common : ℝ) ^ e := hDiv q.common hc
+    _ ≤ C * (2 * x) ^ e :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hcR he.le) hC.le
+    _ = (C * (2 : ℝ) ^ e) * x ^ e := by rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hx₀.le,mul_assoc]
+    _ ≤ x ^ e * x ^ e := mul_le_mul_of_nonneg_right hBig (Real.rpow_nonneg hx₀.le _)
+    _ = _ := by rw [← Real.rpow_add hx₀]; congr 1; unfold e; ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_offdiag_centered_level_sum (T : Finset ℕ) (B : ℕ) {N : ℝ}
+    (hT : ∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) (b : ℕ → ℂ) (w₁ w₂ ψ : ℝ → ℂ)
+    (h₁ : Function.support w₁ ⊆ Icc 1 2) (h₂ : Function.support w₂ ⊆ Icc 1 2)
+    (hψ : Function.support ψ ⊆ Icc 1 2) (h₁C : Continuous w₁) (h₂C : Continuous w₂) (hψC : Continuous ψ)
+    {M U V : ℝ} (hM : 0 < M) (hU : 0 < U) (hUV : U ≤ V)
+    (u : TypeIILeftLevel → ℤ)
+    (hu : ∀ q ∈ typeIIActualLevels T B, (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1) :
+    4 * typeIIRawOffDiagonal T B b ψ w₁ w₂ M U V -
+      typeIIActualHaarProjection T B b ψ M (fun z => w₁ (z / U)) (fun z => w₂ (z / V)) =
+      ∑ q ∈ typeIIActualLevels T B, typeIIActualLevelCoeff b q *
+        typeIIPhysicalCenteredLevel w₁ w₂ ψ M U V q (u q) := by
+  rw [typeii_raw_offdiag_levels T B (fun n hn => (hT n hn).1) b ψ w₁ w₂ hM]
+  unfold typeIIActualHaarProjection
+  rw [Finset.mul_sum,← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun q hq => ?_
+  obtain ⟨hQ,_,_,_,_,hcop⟩ := typeii_actual_level_data hT hq
+  have ht : 0 < q.t := hQ.1
+  have ha : 0 < q.common := hQ.2.1
+  have hd : 0 < q.auxiliary := hQ.2.2.2.2.1
+  rw [typeii_physical_offdiagonal_level_reindex w₁ w₂ ψ h₁ h₂ hψ hM hU hUV q ht ha hd hcop (u q) (hu q hq),
+    ← typeii_physical_haar_rows_identification w₁ w₂ ψ h₁ h₂ hψ h₁C h₂C hψC hM hU hUV q ht ha hd]
+  unfold typeIIPhysicalCenteredLevel typeIILevelHaarCoeff
+  ring
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineAux LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_level_reciprocal (N : ℕ) (A : Finset TypeIILeftLevel)
+    (hA : ∀ q ∈ A, typeIIReferenceIndexBound N (typeIILeftReferenceIndex q)) :
+    (∑ q ∈ A, (1 : ℝ) / (leftReferenceLevel q : ℝ)) ≤
+      (1 + Real.log (((2 * N) ^ 4 : ℕ) : ℝ)) ^ (5 : ℕ) := by
+  let K := (2 * N) ^ (4 : ℕ)
+  let S := Finset.Icc 1 K
+  let T := S ×ˢ (S ×ˢ (S ×ˢ (S ×ˢ S)))
+  let w (i : TypeIIReferenceIndex) : ℝ := (1 / (i.1 : ℝ)) *
+    (1 / (i.2.1 : ℝ)) * (1 / (i.2.2.1 : ℝ)) * (1 / (i.2.2.2.1 : ℝ)) * (1 / (i.2.2.2.2 : ℝ))
+  have hBox : A.image typeIILeftReferenceIndex ⊆ T := by
+    intro i hi
+    obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hi
+    let j := typeIILeftReferenceIndex q
+    have hj := hA q hq
+    have hBase := typeII_reference_base_level_bound hj
+    have hK : typeIIReferenceBaseLevel j ≤ K := hBase.2.1.trans (by
+      unfold K
+      have h₂ : 1 ≤ 2 * N :=
+        (Nat.mul_pos (Nat.mul_pos hj.1 hj.2.1) hj.2.2.1).trans_le hj.2.2.2.2.2.1
+      exact pow_le_pow_right₀ h₂ (by decide))
+    have hDiv := typeII_reference_base_level_divisor_box hj
+    have hS (d : ℕ) (hd : d ∈ (typeIIReferenceBaseLevel j).divisors) : d ∈ S :=
+      Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
+        (Nat.le_of_dvd hBase.1 (Nat.dvd_of_mem_divisors hd)).trans hK⟩
+    change j ∈ T
+    simp only [typeIIReferenceDivisorBox,Finset.mem_product] at hDiv
+    exact Finset.mem_product.mpr ⟨hS _ hDiv.1,Finset.mem_product.mpr ⟨hS _ hDiv.2.1,
+      Finset.mem_product.mpr ⟨hS _ hDiv.2.2.1,Finset.mem_product.mpr ⟨hS _ hDiv.2.2.2.1,hS _ hDiv.2.2.2.2⟩⟩⟩⟩
+  have hPoint (q : TypeIILeftLevel) (hq : q ∈ A) :
+      (1 : ℝ) / (leftReferenceLevel q : ℝ) ≤ w (typeIILeftReferenceIndex q) := by
+    have hI := hA q hq
+    have ht : (1 : ℝ) ≤ q.t := by exact_mod_cast hI.1
+    have hA₀ : (0 : ℝ) < q.common := by exact_mod_cast hI.2.1
+    have hB₀ : (0 : ℝ) < q.first := by exact_mod_cast hI.2.2.1
+    have hC₀ : (0 : ℝ) < q.second := by exact_mod_cast hI.2.2.2.1
+    have hD₀ : (0 : ℝ) < q.auxiliary := by exact_mod_cast hI.2.2.2.2.1
+    let P := (q.t : ℝ) * q.common * q.first * q.second * q.auxiliary
+    have hP : 0 < P := by unfold P; positivity
+    have hL : (leftReferenceLevel q : ℝ) = (q.t : ℝ) * P := by
+      unfold leftReferenceLevel leftLevelScale P
+      push_cast
+      ring
+    have h := mul_le_mul_of_nonneg_right ht hP.le
+    rw [one_mul,← hL] at h
+    calc
+      _ ≤ 1 / P := one_div_le_one_div_of_le hP h
+      _ = _ := by
+        unfold P w typeIILeftReferenceIndex
+        dsimp only
+        field_simp [(zero_lt_one.trans_le ht).ne',hA₀.ne',hB₀.ne',hC₀.ne',hD₀.ne'] <;> ring
+  have hSum : (∑ i ∈ T, w i) = (∑ n ∈ S, (1 : ℝ) / n) ^ (5 : ℕ) := by
+    unfold T w
+    simp only [Finset.sum_product]
+    simp only [← Finset.mul_sum, ← Finset.sum_mul]
+    ring
+  calc
+    _ ≤ ∑ q ∈ A, w (typeIILeftReferenceIndex q) := Finset.sum_le_sum hPoint
+    _ = ∑ i ∈ A.image typeIILeftReferenceIndex, w i :=
+      (Finset.sum_image typeii_left_reference_index_injective.injOn).symm
+    _ ≤ ∑ i ∈ T, w i := Finset.sum_le_sum_of_subset_of_nonneg hBox (fun i _ _ => by unfold w; positivity)
+    _ = _ := hSum
+    _ ≤ _ := pow_le_pow_left₀ (Finset.sum_nonneg (fun _ _ => by positivity))
+      (harmonic_real_sum_le K) _
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_haar_power (w : 𝓢(ℝ, ℂ)) (hw : ∀ z, (w z).im = 0)
+    (ψ : ℝ → ℂ) {A ν : ℝ} (hA : 0 ≤ A) (hψ : ∀ t ∈ Icc (1 : ℝ) 2, ‖ψ t‖ ≤ A) (hν : 0 < ν) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N Y : ℝ} (hM : 0 < M) (hN : 1 ≤ N) (hNx : N ≤ x)
+      (hx : 0 < x) (hXY : x ≤ Y) (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ)
+      (hT : ∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) (hb : ∀ n ∈ T, ‖b n‖ ≤ 1),
+      let F := referencePhysicalWindow w hx (hx.trans_le hXY)
+      ‖typeIIActualHaarProjection T B b ψ M F F‖ ≤ C * x ^ (1 + ν / 8) := by
+  let e := ν / 512
+  have he : 0 < e := by unfold e; positivity
+  obtain ⟨D,hD,hDiv⟩ := divisor_count_le_rpow he
+  let H := 2 * A * (4 * schwartzFourierInverseSquareConstant w + 2 * SchwartzMap.seminorm ℂ 0 0 w) *
+    ∫ z : ℝ, ‖w z‖
+  have hH : 0 ≤ H := by unfold H schwartzFourierInverseSquareConstant; positivity
+  let R := 1 + 4 * (4 : ℝ) ^ e / e
+  let C := 32 * H * D * (4 : ℝ) ^ (4 * e) * R ^ 5
+  have hC : 0 ≤ C := by unfold C R; positivity
+  refine ⟨C,hC,?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),typeii_actual_level_coeff_small hν] with x hx hCoeff
+  intro M N Y hM hN hNx hx₀ hXY T B b hT hb F
+  let J := typeIIActualLevels T B
+  let K := (2 * ⌈N⌉₊) ^ (4 : ℕ)
+  have hI (q : TypeIILeftLevel) (hq : q ∈ J) := (typeii_actual_level_data hT hq).1
+  have hCeil : (⌈N⌉₊ : ℝ) ≤ 2 * x := by
+    have h := Nat.ceil_lt_add_one (show 0 ≤ N from zero_le_one.trans hN)
+    linarith only [h,hNx,hx]
+  have hQK (q : TypeIILeftLevel) (hq : q ∈ J) : 0 < leftReferenceLevel q ∧ leftReferenceLevel q ≤ K := by
+    rw [typeii_left_reference_level_eq]
+    exact (typeII_reference_base_level_bound (hI q hq)).2.2
+  have hKr : (K : ℝ) ≤ (4 * x) ^ (4 : ℕ) := by
+    unfold K
+    push_cast
+    exact pow_le_pow_left₀ (by positivity) (by linarith only [hCeil]) _
+  have hLog : 1 + Real.log (K : ℝ) ≤ R * x ^ e := by
+    have hK : 0 < K := by
+      unfold K
+      have h' : 0 < ⌈N⌉₊ := by exact_mod_cast (zero_lt_one.trans_le (hN.trans (Nat.le_ceil N)))
+      exact pow_pos (Nat.mul_pos (by decide) h') _
+    have hLn := Real.log_le_log (by exact_mod_cast hK) hKr
+    rw [Real.log_pow,Nat.cast_ofNat] at hLn
+    have hp := Real.log_le_rpow_div (show 0 ≤ 4 * x by positivity) he
+    rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 4) hx₀.le] at hp
+    have hX := Real.one_le_rpow hx he.le
+    unfold R
+    calc
+      _ ≤ 1 + 4 * ((4 : ℝ) ^ e * x ^ e / e) := by linarith only [hLn,hp]
+      _ ≤ _ := by
+        rw [add_mul, one_mul]
+        refine (add_le_add hX ?_)
+        exact le_of_eq (by ring)
+  have hWeight (q : TypeIILeftLevel) (hq : q ∈ J) : ‖typeIILevelHaarCoeff q‖ ≤
+      (32 * D * (4 : ℝ) ^ (4 * e) * x ^ (4 * e)) / (leftReferenceLevel q : ℝ) := by
+    let k := leftReferenceLevel q
+    have hk := (hQK q hq).1
+    letI : NeZero k := ⟨hk.ne'⟩
+    have hk₀ : 0 < (k : ℝ) := by exact_mod_cast hk
+    have hV := gamma0_frame_covolume_real_lower k
+    have hV₀ := (div_pos hk₀ (by norm_num : (0 : ℝ) < 32)).trans_le hV
+    have hRoot : ((quadraticRoots k).card : ℝ) ≤ D * (4 : ℝ) ^ (4 * e) * x ^ (4 * e) := by
+      have hρ' := (show (rho k : ℝ) ≤ (k.divisors.card : ℝ) by exact_mod_cast rho_le_divisor_count k).trans
+        (hDiv k hk)
+      change ((quadraticRoots k).card : ℝ) ≤ D * (k : ℝ) ^ e at hρ'
+      refine hρ'.trans ((mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hk₀.le
+        ((show (k : ℝ) ≤ (K : ℝ) by exact_mod_cast (hQK q hq).2).trans hKr) he.le) hD.le).trans_eq ?_)
+      rw [← Real.rpow_natCast,← Real.rpow_mul (by positivity : 0 ≤ 4 * x),
+        Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 4) hx₀.le]
+      push_cast
+      ring
+    unfold typeIILevelHaarCoeff
+    rw [norm_div,Complex.norm_natCast,Complex.norm_real,Real.norm_of_nonneg hV₀.le]
+    exact ((div_le_div_of_nonneg_right hRoot hV₀.le).trans
+      (div_le_div_of_nonneg_left (by positivity) (div_pos hk₀ (by norm_num)) hV)).trans_eq
+      (by field_simp [hk₀.ne'] <;> ring)
+  have hPoint (q : TypeIILeftLevel) (hq : q ∈ J) :
+      ‖typeIIPhysicalHaarCorrelation F F ψ (leftReferenceLongScale M q) (leftLevelScale q : ℝ)‖ ≤ H * x := by
+    have hScale : 0 < leftLevelScale q := Nat.mul_pos (Nat.mul_pos (hI q hq).2.2.2.2.1 (hI q hq).2.1)
+      (pow_pos (hI q hq).1 _)
+    exact (typeii_reference_haar_correlation_le w hw ψ hx₀ hXY (left_reference_long_scale_pos hM q)
+      (by exact_mod_cast hScale) hA hψ).trans_eq (by unfold H; ring)
+  let D' := 32 * H * D * (4 : ℝ) ^ (4 * e) * (x ^ (ν / 256) * x ^ (4 * e) * x)
+  have hD' : 0 ≤ D' := by unfold D'; positivity
+  let P (q : TypeIILeftLevel) := typeIIActualLevelCoeff b q * typeIILevelHaarCoeff q *
+    typeIIPhysicalHaarCorrelation F F ψ (leftReferenceLongScale M q) (leftLevelScale q : ℝ)
+  change ‖∑ q ∈ J, P q‖ ≤ _
+  have hTerm (q : TypeIILeftLevel) (hq : q ∈ J) : ‖P q‖ ≤ D' * (leftReferenceLevel q : ℝ)⁻¹ := by
+    unfold P
+    rw [norm_mul, norm_mul]
+    refine (mul_le_mul (mul_le_mul (hCoeff hNx T B b hT hb q hq) (hWeight q hq) (norm_nonneg _) (by positivity))
+      (hPoint q hq) (norm_nonneg _) (by positivity)).trans_eq ?_
+    unfold D'
+    ring
+  refine (norm_sum_le J P).trans ((Finset.sum_le_sum hTerm).trans ?_)
+  · rw [← Finset.mul_sum]
+    have hReciprocal := typeii_actual_level_reciprocal ⌈N⌉₊ J hI
+    simp only [one_div] at hReciprocal
+    refine (mul_le_mul_of_nonneg_left hReciprocal hD').trans ?_
+    refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ?_ hLog 5) hD').trans ?_
+    · exact add_nonneg zero_le_one (Real.log_natCast_nonneg _)
+    rw [mul_pow, ← Real.rpow_mul_natCast hx₀.le]
+    have hExp : ν / 256 + 4 * e + 1 + e * 5 ≤ 1 + ν / 8 := by unfold e; linarith only [hν]
+    calc
+      _ = C * x ^ (ν / 256 + 4 * e + 1 + e * 5) := by
+        unfold D' C
+        simp only [Real.rpow_add hx₀,Real.rpow_one,Nat.cast_ofNat]
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hx hExp) hC
+
+end
+
+noncomputable section
+
+open Finset Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ComplexConjugate SchwartzMap
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private abbrev TypeIIPhysicalIndex := Σ _ : ℕ, Σ _ : ℕ, Σ _ : ℕ, ℕ
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIPhysicalIndices (T : Finset ℕ) (B : ℕ) (M : ℝ) : Finset TypeIIPhysicalIndex :=
+  (Finset.Icc 1 B).sigma fun t => (Finset.Ioc 0 ⌊2 * M / (t : ℝ)⌋₊).sigma fun m =>
+    (typeIIAllRightCoprime T B t m).sigma fun _ => typeIIAllRightCoprime T B t m
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIDiagonalRoot (i : TypeIIPhysicalIndex) (l : ℤ) : Prop :=
+  let t := i.1
+  let m := i.2.1
+  let n := i.2.2.1
+  let n' := i.2.2.2
+  (((m * t ^ 2 * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧ (((m * t ^ 2 * n' : ℕ) : ℤ) ∣ l ^ 2 + 1)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIDiagonalIndex (i : TypeIIPhysicalIndex) : TypeIIReferenceIndex :=
+  (i.1,i.2.1,i.2.2.1,i.2.2.2,1)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_diagonal_index_injective : Function.Injective typeIIDiagonalIndex := by
+  rintro ⟨t,⟨m,⟨n,n'⟩⟩⟩ ⟨u,⟨k,⟨s,s'⟩⟩⟩ h
+  simp only [typeIIDiagonalIndex,Prod.mk.injEq] at h
+  obtain ⟨rfl,rfl,rfl,rfl,_⟩ := h
+  rfl
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIDiagonalCoeff (ψ : ℝ → ℝ) (M : ℝ) (b : ℕ → ℂ) (i : TypeIIReferenceIndex) : ℂ :=
+  let t := i.1
+  let m := i.2.1
+  let n := i.2.2.1
+  let n' := i.2.2.2.1
+  (ψ ((m : ℝ) * t / M) : ℂ) * (b (n * t) * conj (b (n' * t)) * (rho (n.gcd n') : ℂ))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_diagonal_index_support {l : ℕ} {i : TypeIIPhysicalIndex}
+    (h : typeIIDiagonalRoot i (l : ℤ)) :
+    typeIIDiagonalIndex i ∈ typeIIReferenceDivisorBox (l ^ 2 + 1) := by
+  rcases i with ⟨t,⟨m,⟨n,n'⟩⟩⟩
+  change (((m * t ^ 2 * n : ℕ) : ℤ) ∣ (l : ℤ) ^ 2 + 1) ∧
+    (((m * t ^ 2 * n' : ℕ) : ℤ) ∣ (l : ℤ) ^ 2 + 1) at h
+  have h₁ : m * t ^ 2 * n ∣ l ^ 2 + 1 := by exact_mod_cast h.1
+  have h₂ : m * t ^ 2 * n' ∣ l ^ 2 + 1 := by exact_mod_cast h.2
+  have hT : t ∣ m * t ^ 2 * n := ⟨m * t * n,by ring⟩
+  have hM : m ∣ m * t ^ 2 * n := ⟨t ^ 2 * n,by ring⟩
+  have hI : n ∣ m * t ^ 2 * n := dvd_mul_left _ _
+  have hJ : n' ∣ m * t ^ 2 * n' := dvd_mul_left _ _
+  have hZ : l ^ 2 + 1 ≠ 0 := by positivity
+  simp only [typeIIDiagonalIndex,typeIIReferenceDivisorBox,Finset.mem_product,Nat.mem_divisors]
+  exact ⟨⟨hT.trans h₁,hZ⟩,⟨hM.trans h₁,hZ⟩,⟨hI.trans h₁,hZ⟩,⟨hJ.trans h₂,hZ⟩,⟨one_dvd _,hZ⟩⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_diagonal_index_coeff_bound {T : Finset ℕ} {B l : ℕ} {i : TypeIIPhysicalIndex}
+    {M A : ℝ} (ψ : ℝ → ℝ) (hψ : ∀ z, ‖ψ z‖ ≤ A)
+    (b : ℕ → ℂ) (hb : ∀ n ∈ T, ‖b n‖ ≤ 1) (hi : i ∈ typeIIPhysicalIndices T B M)
+    (hRoot : typeIIDiagonalRoot i (l : ℤ)) :
+    ‖typeIIDiagonalCoeff ψ M b (typeIIDiagonalIndex i)‖ ≤ A * ((l ^ 2 + 1 : ℕ).divisors.card : ℝ) := by
+  rcases i with ⟨t,⟨m,⟨n,n'⟩⟩⟩
+  obtain ⟨_,hi⟩ := Finset.mem_sigma.mp hi
+  obtain ⟨_,hi⟩ := Finset.mem_sigma.mp hi
+  obtain ⟨hn,hn'⟩ := Finset.mem_sigma.mp hi
+  have hT₁ : n * t ∈ T := ((Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).2).1
+  have hT₂ : n' * t ∈ T := ((Finset.mem_filter.mp (Finset.mem_filter.mp hn').1).2).1
+  have hDiv : n.gcd n' ∣ l ^ 2 + 1 := by
+    have hD := typeii_diagonal_index_support hRoot
+    simp only [typeIIDiagonalIndex,typeIIReferenceDivisorBox,Finset.mem_product,Nat.mem_divisors] at hD
+    exact (Nat.gcd_dvd_left n n').trans hD.2.2.1.1
+  have hρ : (rho (n.gcd n') : ℝ) ≤ ((l ^ 2 + 1 : ℕ).divisors.card : ℝ) := by
+    exact_mod_cast (rho_le_divisor_count (n.gcd n')).trans
+      (Finset.card_le_card (Nat.divisors_subset_of_dvd (by positivity) hDiv))
+  unfold typeIIDiagonalCoeff
+  dsimp only [typeIIDiagonalIndex]
+  rw [norm_mul,norm_mul,norm_mul,Complex.norm_natCast,Complex.norm_conj,Complex.norm_real]
+  refine (mul_le_mul (hψ _) (mul_le_mul
+    (mul_le_mul (hb _ hT₁) (hb _ hT₂) (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1))
+    hρ (Nat.cast_nonneg _) (by positivity)) (by positivity) ((norm_nonneg _).trans (hψ 0))).trans_eq ?_
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_diagonal_power (w : 𝓢(ℝ, ℂ))
+    (hw : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 < δ) (hδ' : δ ≤ 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {X Y : ℝ} (hX : 1 ≤ X) (hXY : X ≤ Y)
+      (T : Finset ℕ) (B : ℕ) (M : ℝ) (ψ : ℝ → ℝ) (hψ : ∀ z, ‖ψ z‖ ≤ A)
+      (b : ℕ → ℂ) (hb : ∀ n ∈ T, ‖b n‖ ≤ 1),
+      let F := referencePhysicalWindow w (zero_lt_one.trans_le hX) ((zero_lt_one.trans_le hX).trans_le hXY)
+      ‖typeIISmoothedPhysicalDiagonal T B ψ M b (Finset.Icc 0 ⌊2 * Y⌋) (fun l => F (l : ℝ))‖ ≤
+        C * X ^ (1 + δ) := by
+  obtain ⟨C,hC,hBound⟩ := typeii_actual_centered_diagonal_bound w hw hA hδ hδ'
+  refine ⟨C,hC,?_⟩
+  intro X Y hX hXY T B M ψ hψ b hb F
+  let P : Finset ℤ := Finset.Icc 0 ⌊2 * Y⌋
+  let S := P.image Int.toNat
+  let J := typeIIPhysicalIndices T B M
+  let I (l : ℕ) := (J.filter (fun i => typeIIDiagonalRoot i (l : ℤ))).image typeIIDiagonalIndex
+  let c := typeIIDiagonalCoeff ψ M b
+  have hSupport (l : ℕ) (_ : l ∈ S) : I l ⊆ typeIIReferenceDivisorBox (l ^ 2 + 1) := by
+    intro i hi
+    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hi
+    exact typeii_diagonal_index_support (Finset.mem_filter.mp hp).2
+  have hCoeff (l : ℕ) (_ : l ∈ S) (i : TypeIIReferenceIndex) (hi : i ∈ I l) :
+      ‖c i‖ ≤ A * ((l ^ 2 + 1 : ℕ).divisors.card : ℝ) := by
+    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hi
+    exact typeii_diagonal_index_coeff_bound ψ hψ b hb (Finset.mem_filter.mp hp).1 (Finset.mem_filter.mp hp).2
+  have hToNat : Set.InjOn Int.toNat (↑P : Set ℤ) := by
+    intro l hl l' hl' he
+    exact (Int.toNat_of_nonneg (Finset.mem_Icc.mp hl).1).symm.trans
+      ((congrArg Int.ofNat he).trans (Int.toNat_of_nonneg (Finset.mem_Icc.mp hl').1))
+  have hSum : typeIISmoothedPhysicalDiagonal T B ψ M b P (fun l => F (l : ℝ)) =
+      ∑ l ∈ S, ∑ i ∈ I l, c i * F (l : ℝ) * conj (F (l : ℝ)) := by
+    let G (p : TypeIIPhysicalIndex) (l : ℤ) : ℂ :=
+      c (typeIIDiagonalIndex p) * F (l : ℝ) * conj (F (l : ℝ))
+    have hL : typeIISmoothedPhysicalDiagonal T B ψ M b P (fun l => F (l : ℝ)) =
+        ∑ p ∈ J, ∑ l ∈ P.filter (fun l => typeIIDiagonalRoot p l), G p l := by
+      unfold typeIISmoothedPhysicalDiagonal typeIIIntegerDiagonal J typeIIPhysicalIndices
+      simp only [Finset.sum_sigma,Finset.mul_sum,typeIIDiagonalRoot]
+      refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun m _ =>
+        Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun n' _ => ?_
+      refine Finset.sum_congr ?_ fun l _ => ?_
+      · let pred (l : ℤ) := typeIIDiagonalRoot ⟨t, ⟨m, ⟨n, n'⟩⟩⟩ l
+        let decidablePred (l : ℤ) : Decidable (pred l) := by
+          change Decidable (((((m * t ^ 2 * n : ℕ) : ℤ) ∣ l ^ 2 + 1) ∧
+            (((m * t ^ 2 * n' : ℕ) : ℤ) ∣ l ^ 2 + 1)))
+          infer_instance
+        exact @Finset.filter_congr_decidable ℤ P pred decidablePred (fun l => Classical.propDecidable (pred l))
+      · dsimp only [G,c,typeIIDiagonalCoeff,typeIIDiagonalIndex]
+        ring
+    rw [hL]
+    unfold S
+    rw [Finset.sum_image hToNat]
+    simp only [Finset.sum_filter]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun l hl => ?_
+    rw [← Finset.sum_filter]
+    unfold I
+    rw [Finset.sum_image typeii_diagonal_index_injective.injOn]
+    have hl' : (l.toNat : ℤ) = l := Int.toNat_of_nonneg (Finset.mem_Icc.mp hl).1
+    have hl'' : (l.toNat : ℝ) = (l : ℝ) := by exact_mod_cast hl'
+    simp only [G,hl',hl'']
+  rw [hSum]
+  exact hBound hX hXY S I (fun _ => c) hSupport hCoeff
+
+end
+
+noncomputable section
+
+open Real
+
+end
+
+noncomputable section
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mixed_profile_from_uniform_power {ι : Type*} (I : Finset ι) (w L R : ι → ℝ) (F : ι → ℂ)
+    {x M N U V ν A B C : ℝ} (hx : 2 ≤ x) (hν : 0 < ν) (hM : 0 < M) (hN : 1 ≤ N) (hNx : N ≤ x)
+    (hxU : x ≤ U) (hMU : M ≤ U) (hUV : U ≤ V) (hVx : V ≤ x ^ (3 : ℕ))
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C) (hw : ∀ i, 0 ≤ w i) (hL : ∀ i, 0 ≤ L i) (hR : ∀ i, 0 ≤ R i) :
+    let ε := ν / 256
+    let K := 16 * x ^ (ν / 16)
+    let Z₀ := 1 + U * V / (M * N ^ 2 * (1 + N ^ 2))
+    let Z₁ := 1 + M * N ^ 2 / V
+    let Z₂ := 1 + N ^ 2
+    (∀ i ∈ I, ‖F i‖ ≤ C * Real.sqrt U * (1 + Real.log U) * Z₀ ^ (1 / 4 : ℝ) * (Z₁ * Z₂) ^ ε *
+      (Real.sqrt (L i) * Real.sqrt (R i))) →
+    (∑ i ∈ I, w i * L i) ≤ A * x ^ (2 * ε) * K ^ 2 * (V / M * N ^ 2) →
+    (∑ i ∈ I, w i * R i) ≤ B * x ^ (2 * ε) * N ^ 2 →
+    (x ^ 2 / (U * V)) * (∑ i ∈ I, w i * ‖F i‖) ≤
+      (16 * (1 + 384 / ν) * C * Real.sqrt A * Real.sqrt B) * x ^ (ν / 8) *
+        ((x * N ^ 2 / Real.sqrt M) * (1 + x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))) ^ (1 / 4 : ℝ)) := by
+  intro ε K Z₀ Z₁ Z₂ hF hSumL hSumR
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 2).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hU := hx₁.trans hxU
+  have hN₀ := zero_lt_one.trans_le hN
+  have hV := hx₀.trans_le (hxU.trans hUV)
+  have hLog : 0 ≤ 1 + Real.log U := by linarith only [Real.log_nonneg hU]
+  have hK : 0 ≤ K := by unfold K; positivity
+  let k := C * (1 + Real.log U) * (Z₁ * Z₂) ^ ε
+  let a := A * x ^ (2 * ε) * K ^ 2
+  let b := B * x ^ (2 * ε)
+  have hk : 0 ≤ k := mul_nonneg (mul_nonneg hC hLog) (Real.rpow_nonneg (by unfold Z₁ Z₂; positivity) _)
+  have ha : 0 ≤ a := by unfold a; positivity
+  have hb : 0 ≤ b := by unfold b; positivity
+  have hPoint (i : ι) (hi : i ∈ I) : ‖F i‖ ≤ k * Real.sqrt U * Z₀ ^ (1 / 4 : ℝ) *
+      (Real.sqrt (L i) * Real.sqrt (R i)) := (hF i hi).trans_eq (by unfold k; ring)
+  have h := typeII_centered_mixed_kernel_bound I w L R F hM hN₀ hx₀ hxU (hxU.trans hUV)
+    (show 0 ≤ (1 / 4 : ℝ) by norm_num) (by norm_num) ha hb hk hw hL hR hPoint hSumL hSumR
+  have hPower (u : ℝ) : Real.sqrt (x ^ (2 * u)) = x ^ u := by
+    rw [show 2 * u = u + u by ring, Real.rpow_add hx₀, ← pow_two, Real.sqrt_sq (Real.rpow_nonneg hx₀.le _)]
+  have ha' : Real.sqrt a = Real.sqrt A * x ^ ε * K := by
+    unfold a
+    rw [Real.sqrt_mul (mul_nonneg hA (Real.rpow_nonneg hx₀.le _)),Real.sqrt_mul hA,hPower,Real.sqrt_sq hK]
+  have hb' : Real.sqrt b = Real.sqrt B * x ^ ε := by unfold b; rw [Real.sqrt_mul hB,hPower]
+  have hAux := typeii_mixed_logarithmic_power hx hν hU (hUV.trans hVx) hN hNx hM hMU hUV hVx
+  let R₀ := (x * N ^ 2 / Real.sqrt M) * (1 + x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))) ^ (1 / 4 : ℝ)
+  have hR₀ : 0 ≤ R₀ := by unfold R₀; positivity
+  have hCoeff : k * Real.sqrt a * Real.sqrt b ≤
+      (16 * (1 + 384 / ν) * C * Real.sqrt A * Real.sqrt B) * x ^ (ν / 8) := by
+    rw [ha',hb']
+    calc
+      _ = (C * Real.sqrt A * Real.sqrt B) * ((1 + Real.log U) * (Z₁ * Z₂) ^ ε * x ^ (2 * ε) * K) := by
+        unfold k
+        rw [show 2 * ε = ε + ε by ring,Real.rpow_add hx₀]
+        ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left hAux (by positivity)).trans_eq (by ring)
+  exact h.trans (mul_le_mul_of_nonneg_right hCoeff hR₀)
+
+end
+
+noncomputable section
+
+open Filter
+
+end
+
+noncomputable section
+
+open Real
+
+end
+
+noncomputable section
+
+open Filter
+
+open scoped Topology
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineRootPhases
+
+open scoped Classical SchwartzMap Topology MatrixGroups ContDiff
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_mixed_physical_centered_bound (w₁ w₂ : 𝓢(ℝ, ℂ)) {ψ : ℝ → ℂ}
+    (h₁ : Function.support (w₁ : ℝ → ℂ) ⊆ Icc 1 2) (h₂ : Function.support (w₂ : ℝ → ℂ) ⊆ Icc 1 2)
+    (hψC : ContDiff ℝ ∞ ψ) (hψ : Function.support ψ ⊆ Icc 1 2) {ν : ℝ} (hν : 0 < ν) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N U V : ℝ},
+      1 ≤ M → 1 ≤ N → N ≤ x → x ≤ U → M ≤ U → U ≤ V → V ≤ x ^ (3 : ℕ) →
+      V ≤ (16 * x ^ (ν / 16)) * M * N → V ≤ M * N ^ 2 →
+      ∀ (A : Finset TypeIILeftLevel) (u : TypeIILeftLevel → ℤ) (a : TypeIILeftLevel → ℂ),
+      (∀ q ∈ A, typeIIReferenceIndexBound ⌈N⌉₊ (typeIILeftReferenceIndex q) ∧
+        ((q.t * q.common * q.first : ℕ) : ℝ) ≤ 2 * N ∧ ((q.t * q.common * q.second : ℕ) : ℝ) ≤ 2 * N ∧
+        IsCoprime (q.first : ℤ) (q.second : ℤ) ∧ (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1 ∧ ‖a q‖ ≤ x ^ (ν / 256)) →
+      (x ^ 2 / (U * V)) * (∑ q ∈ A, ‖a q‖ * ‖typeIIPhysicalCenteredLevel w₁ w₂ ψ M U V q (u q)‖) ≤
+        C * x ^ (ν / 8) * ((x * N ^ 2 / Real.sqrt M) *
+          (1 + x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))) ^ (1 / 4 : ℝ)) := by
+  let ε := ν / 256
+  have hε : 0 < ε := by unfold ε; positivity
+  obtain ⟨C,hC,hKernel⟩ := typeii_centered_physical_window_le w₁ w₂ h₁ h₂ hψC hψ hε
+  obtain ⟨L,hL,hLeft⟩ := typeii_actual_left_reference_dyadic_power hε
+  obtain ⟨R,hR,hRight⟩ := typeii_actual_right_reference_power hε
+  refine ⟨16 * (1 + 384 / ν) * C * Real.sqrt L * Real.sqrt R, by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℝ),hLeft] with x hx hLeft
+  intro M N U V hM hN hNx hxU hMU hUV hVx hVK hVN A u a hA
+  have hx₁ : 1 ≤ x := (by norm_num : (1 : ℝ) ≤ 2).trans hx
+  have hx₀ := zero_lt_one.trans_le hx₁
+  have hU := hx₁.trans hxU
+  have hU₀ := zero_lt_one.trans_le hU
+  have hM₀ := zero_lt_one.trans_le hM
+  have hV := hU₀.trans_le hUV
+  let K := 16 * x ^ (ν / 16)
+  let Z₀ := 1 + U * V / (M * N ^ 2 * (1 + N ^ 2))
+  let Z₁ := 1 + M * N ^ 2 / V
+  let Z₂ := 1 + N ^ 2
+  obtain ⟨hZ₀,hZ₁,hZ₂,hProd,_⟩ := typeii_mixed_auxiliary_scales hx hM₀ hN hMU hUV hVx hNx
+  have hK : 1 ≤ K := by
+    have h := Real.one_le_rpow hx₁ (show 0 ≤ ν / 16 by positivity)
+    unfold K
+    linarith only [h]
+  let T := typeIIPhysicalLevelShifts M V
+  let L' (q : TypeIILeftLevel) := finitePointReferenceEnergy (leftReferenceLevel q) Z₁ (T q)
+    (fun v => typeIIFourierLeftFrame (leftReferenceLongScale M q) U
+      (left_reference_long_scale_pos hM₀ q) hU₀ (leftReferenceShift q (u q) v)) (fun _ => 1)
+  let R' (q : TypeIILeftLevel) := finitePointReferenceEnergy (leftReferenceLevel q) Z₂ (quadraticRoots (leftReferenceLevel q))
+    (fun p => realHeegnerMatrix (rootLowerTranslation p)) (fun _ => 1)
+  let F (q : TypeIILeftLevel) := typeIIPhysicalCenteredLevel w₁ w₂ ψ M U V q (u q)
+  have hL' (q) : 0 ≤ L' q := finite_point_reference_energy_nonnegative _ hZ₁ _ _ _
+  have hR' (q) : 0 ≤ R' q := finite_point_reference_energy_nonnegative _ hZ₂ _ _ _
+  have hPoint (q : TypeIILeftLevel) (hq : q ∈ A) : ‖F q‖ ≤ C * Real.sqrt U * (1 + Real.log U) *
+      Z₀ ^ (1 / 4 : ℝ) * (Z₁ * Z₂) ^ ε * (Real.sqrt (L' q) * Real.sqrt (R' q)) := by
+    have hLevel : 0 < leftReferenceLevel q := (typeii_left_reference_level_eq q).symm ▸
+      (typeII_reference_base_level_bound (hA q hq).1).2.2.1
+    letI : NeZero (leftReferenceLevel q) := ⟨hLevel.ne'⟩
+    let M' := leftReferenceLongScale M q
+    let hM' : 0 < M' := left_reference_long_scale_pos hM₀ q
+    let v₁ := leftReferenceShift q (u q)
+    let v₂ := typeIIPhysicalLevelShiftSlope q
+    let S' := typeIIPhysicalLevelCofactors M'
+    let Z' := fun v : ℤ => typeIIPhysicalLevelRootBox M' U (v₁ v)
+    have hS' : ∀ m ∈ S', 0 < m := fun m hm => zero_lt_one.trans_le (Finset.mem_Icc.mp hm).1
+    have hBox : ∀ v ∈ T q, ∀ m : ℕ, 0 < m → ∀ z : ℤ, (m ∉ S' ∨ z ∉ Z' v) →
+        ψ ((m : ℝ) / M') = 0 ∨ w₁ (((z + v₁ v * (m : ℤ) : ℤ) : ℝ) / U) = 0 :=
+      fun v _ => (typeII_physical_first_window_box w₁ ψ h₁ hψ hM' hU₀ (v₁ v)).2
+    exact hKernel (leftReferenceLevel q) hM' hU hUV hZ₀ hZ₁ hZ₂ hProd (T q) S' hS' Z' v₁ v₂ hBox
+  have hLeft' := hLeft hM hN hMU hUV hNx hVx hK hVK hVN A T u (fun q hq => by
+    obtain ⟨hI,hq₁,hq₂,hcop,hInv,_⟩ := hA q hq
+    obtain ⟨ht,hn,_,_,_,_⟩ := hI
+    exact ⟨(hA q hq).1,hq₁,hq₂,hcop,hInv,fun v hv => typeii_physical_level_shifts_mem hM₀ hV.le ht hn hv⟩)
+  have hRight' := hRight x N hN hNx A (fun q hq => (hA q hq).1)
+  have hWeight (E : TypeIILeftLevel → ℝ) (hE : ∀ q, 0 ≤ E q) :
+      (∑ q ∈ A, ‖a q‖ * E q) ≤ x ^ ε * ∑ q ∈ A, E q := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun q hq => mul_le_mul_of_nonneg_right (hA q hq).2.2.2.2.2 (hE q)
+  have hEl : (∑ q ∈ A, ‖a q‖ * L' q) ≤ L * x ^ (2 * ε) * K ^ 2 * (V / M * N ^ 2) := by
+    refine (hWeight L' hL').trans ((mul_le_mul_of_nonneg_left hLeft' (Real.rpow_nonneg hx₀.le ε)).trans_eq ?_)
+    rw [show 2 * ε = ε + ε by ring,Real.rpow_add hx₀]
+    ring
+  have hEr : (∑ q ∈ A, ‖a q‖ * R' q) ≤ R * x ^ (2 * ε) * N ^ 2 := by
+    refine (hWeight R' hR').trans ((mul_le_mul_of_nonneg_left hRight' (Real.rpow_nonneg hx₀.le ε)).trans_eq ?_)
+    rw [show 2 * ε = ε + ε by ring,Real.rpow_add hx₀]
+    ring
+  exact typeii_mixed_profile_from_uniform_power A (fun q => ‖a q‖) L' R' F hx hν hM₀ hN hNx
+    hxU hMU hUV hVx hL.le hR.le hC (fun q => norm_nonneg _) hL' hR' hPoint hEl hEr
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ContDiff MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_mixed_offdiag_error_power (w₁ w₂ : 𝓢(ℝ, ℂ)) {ψ : ℝ → ℂ}
+    (h₁ : Function.support (w₁ : ℝ → ℂ) ⊆ Icc 1 2) (h₂ : Function.support (w₂ : ℝ → ℂ) ⊆ Icc 1 2)
+    (hψC : ContDiff ℝ ∞ ψ) (hψ : Function.support ψ ⊆ Icc 1 2) {ν : ℝ} (hν : 0 < ν) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N U V : ℝ},
+      1 ≤ M → 1 ≤ N → N ≤ x → x ≤ U → M ≤ U → U ≤ V → V ≤ x ^ (3 : ℕ) →
+      V ≤ (16 * x ^ (ν / 16)) * M * N → V ≤ M * N ^ 2 →
+      ∀ (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ),
+        (∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) → (∀ n ∈ T, ‖b n‖ ≤ 1) →
+      (x ^ 2 / (U * V)) * ‖4 * typeIIRawOffDiagonal T B b ψ w₁ w₂ M U V -
+        typeIIActualHaarProjection T B b ψ M (fun z => w₁ (z / U)) (fun z => w₂ (z / V))‖ ≤
+      C * x ^ (ν / 8) * ((x * N ^ 2 / Real.sqrt M) *
+        (1 + x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))) ^ (1 / 4 : ℝ)) := by
+  obtain ⟨C,hC,hBound⟩ := typeii_actual_mixed_physical_centered_bound w₁ w₂ h₁ h₂ hψC hψ hν
+  refine ⟨C,hC,?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),hBound,typeii_actual_level_coeff_small hν] with x hx hBound hCoeff
+  intro M N U V hM hN hNx hXU hMU hUV hVx hVK hVN T B b hT hb
+  let A := typeIIActualLevels T B
+  have hInv (q : TypeIILeftLevel) (hq : q ∈ A) :
+      ∃ r : ℤ, (q.second : ℤ) ∣ (q.first : ℤ) * r - 1 :=
+    typeii_actual_inverse_exists (typeii_actual_level_data hT hq).2.2.2.2.2
+  let u (q : TypeIILeftLevel) := if hq : q ∈ A then (hInv q hq).choose else 0
+  have hu (q : TypeIILeftLevel) (hq : q ∈ A) : (q.second : ℤ) ∣ (q.first : ℤ) * u q - 1 := by
+    simpa only [u,dif_pos hq] using (hInv q hq).choose_spec
+  have hM' := zero_lt_one.trans_le hM
+  have hU := zero_lt_one.trans_le (hx.trans hXU)
+  rw [typeii_offdiag_centered_level_sum T B hT b w₁ w₂ ψ h₁ h₂ hψ w₁.continuous w₂.continuous
+    hψC.continuous hM' hU hUV u hu]
+  have hScale : 0 ≤ x ^ 2 / (U * V) := div_nonneg (sq_nonneg x) (mul_nonneg hU.le (hU.le.trans hUV))
+  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) hScale).trans ?_
+  simp only [norm_mul]
+  refine hBound hM hN hNx hXU hMU hUV hVx hVK hVN A u (typeIIActualLevelCoeff b) (fun q hq => ?_)
+  obtain ⟨hI,_,_,hL,hR,hCop⟩ := typeii_actual_level_data hT hq
+  exact ⟨hI,hL,hR,hCop.isCoprime,hu q hq,hCoeff hNx T B b hT hb q hq⟩
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ContDiff MatrixGroups SchwartzMap Topology
+
+local instance : MeasurableSpace RealSL2 := borel RealSL2
+
+local instance : BorelSpace RealSL2 := ⟨rfl⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private def typeIIOffProfile (x M N : ℝ) : ℝ :=
+  (x * N ^ 2 / Real.sqrt M) * (1 + x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))) ^ (1 / 4 : ℝ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_haar_difference (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ)
+    (F G ψ : ℝ → ℂ) (c : ℂ) {M N D : ℝ} (hM : 0 < M)
+    (hT : ∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) (hF : Continuous F) (hG : Continuous G)
+    (hψ : Continuous ψ) (hFs : Function.support F ⊆ Icc 0 D) (hGs : Function.support G ⊆ Icc 0 D)
+    (hψs : Function.support ψ ⊆ Icc 1 2) :
+    let H (z : ℝ) := F z - c * G z
+    typeIIActualHaarProjection T B b ψ M H H =
+      typeIIActualHaarProjection T B b ψ M F F - 2 * c * typeIIActualHaarProjection T B b ψ M F G +
+        c ^ 2 * typeIIActualHaarProjection T B b ψ M G G := by
+  intro H
+  unfold typeIIActualHaarProjection
+  simp only [Finset.mul_sum,← Finset.sum_sub_distrib,← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun q hq => ?_
+  have h := (typeii_actual_level_data hT hq).1
+  have hs : 0 < leftLevelScale q := Nat.mul_pos (Nat.mul_pos h.2.2.2.2.1 h.2.1) (pow_pos h.1 _)
+  rw [typeii_haar_correlation_difference F G ψ c (left_reference_long_scale_pos hM q) (by exact_mod_cast hs)
+    hF hG hψ hFs hGs hψs]
+  ring
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_scaled_window_support (w : ℝ → ℂ) (hw : Function.support w ⊆ Icc 1 2)
+    {U Y : ℝ} (hU : 0 < U) (hUY : U ≤ Y) :
+    Function.support (fun z : ℝ => w (z / U)) ⊆ Icc 0 (2 * Y) := by
+  intro z hz
+  obtain ⟨h₁,h₂⟩ := hw hz
+  exact ⟨hU.le.trans ((one_le_div hU).mp h₁),
+    ((div_le_iff₀ hU).mp h₂).trans (mul_le_mul_of_nonneg_left hUY (by norm_num))⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_smoothed_second_moment_power (w : 𝓢(ℝ, ℂ))
+    (hwr : ∀ z, (w z).im = 0) (hws : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2)
+    (ψ : ℝ → ℝ) (hψC : ContDiff ℝ ∞ ψ) (hψs : Function.support ψ ⊆ Icc 1 2)
+    {A ν : ℝ} (hA : 0 ≤ A) (hψ : ∀ z, ‖ψ z‖ ≤ A) (hν : 0 < ν) (hν' : ν ≤ 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N Y : ℝ},
+      1 ≤ M → 1 ≤ N → N ≤ x → M ≤ x → x ≤ Y → Y ≤ x ^ (3 : ℕ) →
+      Y ≤ (16 * x ^ (ν / 16)) * M * N → Y ≤ M * N ^ 2 →
+      ∀ (T : Finset ℕ) (B : ℕ) (b : ℕ → ℂ),
+        (∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) → (∀ n ∈ T, ‖b n‖ ≤ 1) →
+      ∀ hx : 0 < x, ∀ hXY : x ≤ Y,
+        let F := referencePhysicalWindow w hx (hx.trans_le hXY)
+        (typeIISmoothPhysicalMoment T B ψ M b (Finset.Icc 0 ⌊2 * Y⌋) (fun l => F (l : ℝ))).re ≤
+          C * x ^ (ν / 8) * (x + typeIIOffProfile x M N) := by
+  let Ψ (z : ℝ) := (ψ z : ℂ)
+  have hΨs : Function.support Ψ ⊆ Icc 1 2 := by
+    intro z hz
+    exact hψs (fun h => hz (by simp only [Ψ,h,Complex.ofReal_zero]))
+  have hΨC : ContDiff ℝ ∞ Ψ := Complex.ofRealCLM.contDiff.comp hψC
+  have hΨ (z : ℝ) (_ : z ∈ Icc (1 : ℝ) 2) : ‖Ψ z‖ ≤ A := by simpa only [Ψ,Complex.norm_real] using hψ z
+  obtain ⟨K,hK,hOff⟩ := typeii_mixed_offdiag_error_power w w hws hws hΨC hΨs hν
+  obtain ⟨D,hD,hDiag⟩ := typeii_actual_diagonal_power w hws hA (by positivity : 0 < ν / 8)
+    (by linarith only [hν'] : ν / 8 ≤ 1)
+  obtain ⟨L,hL,hHaar⟩ := typeii_actual_haar_power w hwr Ψ hA hΨ hν
+  refine ⟨D + L + K,by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),hOff,hHaar] with x hx hOff hHaar
+  intro M N Y hM hN hNx hMx hXY hYx hVK hVN T B b hT hb hx₀ hXY' F
+  let Y₀ := hx₀.trans_le hXY
+  let P : Finset ℤ := Finset.Icc 0 ⌊2 * Y⌋
+  let c := x / Y
+  let Sz (U : ℝ) (z : ℝ) := w (z / U)
+  let Raw (U V : ℝ) := typeIIRawOffDiagonal T B b Ψ w w M U V
+  let Haar (U V : ℝ) := typeIIActualHaarProjection T B b Ψ M (Sz U) (Sz V)
+  let Err (U V : ℝ) := 4 * Raw U V - Haar U V
+  let R := K * x ^ (ν / 8) * typeIIOffProfile x M N
+  have hc : 0 ≤ c := div_nonneg hx₀.le Y₀.le
+  have hR : 0 ≤ R := by unfold R typeIIOffProfile; positivity
+  have hD₁ := hDiag hx hXY T B M ψ hψ b hb
+  have hL₁ := hHaar (zero_lt_one.trans_le hM) hN hNx hx₀ hXY T B b hT hb
+  have hE₁ := hOff hM hN hNx le_rfl hMx le_rfl (hXY.trans hYx) (hXY.trans hVK) (hXY.trans hVN) T B b hT hb
+  have hE₂ := hOff hM hN hNx le_rfl hMx hXY hYx hVK hVN T B b hT hb
+  have hE₃ := hOff hM hN hNx hXY (hMx.trans hXY) le_rfl hYx hVK hVN T B b hT hb
+  have he₁ : ‖Err x x‖ ≤ R := by
+    simpa only [Err,Raw,Haar,Sz,R,typeIIOffProfile,pow_two,div_self (mul_ne_zero hx₀.ne' hx₀.ne'),one_mul] using hE₁
+  have he₂ : c * ‖Err x Y‖ ≤ R := by
+    have he : x ^ 2 / (x * Y) = c := by unfold c; field_simp [hx₀.ne',Y₀.ne'] <;> ring
+    simpa only [Err,Raw,Haar,Sz,R,typeIIOffProfile,he] using hE₂
+  have he₃ : c ^ 2 * ‖Err Y Y‖ ≤ R := by
+    have hc₂ : c ^ 2 = x ^ 2 / (Y * Y) := by dsimp [c]; rw [div_pow, pow_two Y]
+    rw [hc₂]
+    exact hE₃
+  have hF (z : ℝ) : F z = Sz x z - (c : ℂ) * Sz Y z :=
+    reference_physical_window_apply w hx₀ (hx₀.trans_le hXY') z
+  have hHR := congrArg Complex.re (typeii_actual_haar_difference T B b (Sz x) (Sz Y) Ψ (c : ℂ)
+    (zero_lt_one.trans_le hM) hT (w.continuous.comp (continuous_id.div_const x))
+    (w.continuous.comp (continuous_id.div_const Y)) hΨC.continuous
+    (typeii_scaled_window_support w hws hx₀ hXY) (typeii_scaled_window_support w hws Y₀ le_rfl) hΨs)
+  have hC₂ : ((2 : ℂ) * (c : ℂ)) = ((2 * c : ℝ) : ℂ) := by push_cast; rfl
+  have hFfun : (fun z : ℝ => Sz x z - (c : ℂ) * Sz Y z) = (fun z => F z) := funext fun z => (hF z).symm
+  simp only [hFfun,hC₂,← Complex.ofReal_pow,Complex.sub_re,Complex.add_re,Complex.mul_re,
+    Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero] at hHR
+  have hOffR := typeii_smoothed_offdiag_difference_re T B ψ M b P (fun l => Sz x l) (fun l => Sz Y l) c
+  have hFR (l : ℤ) : Sz x l - (c : ℂ) * Sz Y l = F l := (hF l).symm
+  simp only [hFR] at hOffR
+  rw [typeii_smoothed_offdiag_eq_raw T B ψ M b w w hws hws hwr hx₀ hx₀ hXY hXY,
+    typeii_smoothed_offdiag_eq_raw T B ψ M b w w hws hws hwr hx₀ Y₀ hXY le_rfl,
+    typeii_smoothed_offdiag_eq_raw T B ψ M b w w hws hws hwr Y₀ Y₀ le_rfl le_rfl] at hOffR
+  have hWin (U V : ℝ) : (Err U V).re = 4 * (Raw U V).re - (Haar U V).re := by
+    have hre : (4 : ℂ).re = 4 := by norm_num
+    have him : (4 : ℂ).im = 0 := by norm_num
+    simp only [Err, Complex.sub_re, Complex.mul_re, hre, him, zero_mul, sub_zero]
+  have hExx : (Err x x).re ≤ R := (le_abs_self _).trans ((Complex.abs_re_le_norm _).trans he₁)
+  have hExy : -(c * (Err x Y).re) ≤ R := by
+    have h : -(Err x Y).re ≤ ‖Err x Y‖ := (neg_le_abs _).trans (Complex.abs_re_le_norm _)
+    simpa only [mul_neg] using (mul_le_mul_of_nonneg_left h hc).trans he₂
+  have hEyy : c ^ 2 * (Err Y Y).re ≤ R :=
+    (mul_le_mul_of_nonneg_left ((le_abs_self _).trans (Complex.abs_re_le_norm _)) (sq_nonneg c)).trans he₃
+  have hX : 0 ≤ typeIIOffProfile x M N := by unfold typeIIOffProfile; positivity
+  have hHaarRe := (le_abs_self _).trans ((Complex.abs_re_le_norm _).trans hL₁)
+  have hDiagRe := (le_abs_self _).trans ((Complex.abs_re_le_norm _).trans hD₁)
+  rw [typeii_smoothed_physical_moment_split,Complex.add_re]
+  have hE := (show (typeIISmoothedPhysicalOffDiagonal T B ψ M b P (fun l => F l) (fun l => F l)).re ≤
+      L * x ^ (1 + ν / 8) + R by
+    simp only [hWin] at hExx hExy hEyy
+    change _ = (Raw x x).re - 2 * c * (Raw x Y).re + c ^ 2 * (Raw Y Y).re at hOffR
+    change _ = (Haar x x).re - 2 * c * (Haar x Y).re + c ^ 2 * (Haar Y Y).re at hHR
+    nlinarith only [hOffR,hHR,hExx,hExy,hEyy,hHaarRe,
+      mul_nonneg hL (Real.rpow_nonneg hx₀.le (1 + ν / 8))])
+  refine (add_le_add hDiagRe hE).trans ?_
+  rw [Real.rpow_add hx₀,Real.rpow_one]
+  unfold R
+  nlinarith only [mul_nonneg hD (mul_nonneg (Real.rpow_nonneg hx₀.le (ν / 8)) hX),
+    mul_nonneg hL (mul_nonneg (Real.rpow_nonneg hx₀.le (ν / 8)) hX),
+    mul_nonneg hK (mul_nonneg (Real.rpow_nonneg hx₀.le (ν / 8)) hx₀.le)]
+
+end
+
+noncomputable section
+
+open Filter Finset Set LpfBaselineAux LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ContDiff SchwartzMap Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_off_profile_rescale {x M N c : ℝ} (hx : 0 < x) (hM : 0 < M) (hN : 0 < N)
+    (hc : 1 / 2 ≤ c) :
+    typeIIOffProfile x (c * M) N ≤ 4 * typeIIOffProfile x M N := by
+  have hc₀ : 0 < c := (by norm_num : (0 : ℝ) < 1 / 2).trans_le hc
+  have hc' : 1 / 2 ≤ Real.sqrt c := by
+    apply (Real.le_sqrt (by norm_num) hc₀.le).mpr
+    linarith only [hc]
+  have hS : Real.sqrt M / 2 ≤ Real.sqrt (c * M) := by
+    rw [Real.sqrt_mul hc₀.le,div_eq_mul_inv,mul_comm (Real.sqrt M)]
+    exact mul_le_mul_of_nonneg_right (by convert hc' using 1 <;> norm_num) (Real.sqrt_nonneg M)
+  have h1 : x * N ^ 2 / Real.sqrt (c * M) ≤ 2 * (x * N ^ 2 / Real.sqrt M) := by
+    refine (div_le_div_of_nonneg_left (by positivity) (by positivity : 0 < Real.sqrt M / 2) hS).trans_eq ?_
+    field_simp [(Real.sqrt_pos_of_pos hM).ne'] <;> ring
+  let u := x ^ 2 / (M * N ^ 2 * (1 + N ^ 2))
+  let v := x ^ 2 / ((c * M) * N ^ 2 * (1 + N ^ 2))
+  have hu : 0 ≤ u := by unfold u; positivity
+  have hv : 0 ≤ v := by unfold v; positivity
+  have h2 : v ≤ 2 * u := by
+    unfold u v
+    have h := mul_le_mul_of_nonneg_right hc (show 0 ≤ M * N ^ 2 * (1 + N ^ 2) by positivity)
+    calc
+      _ ≤ x ^ 2 / ((1 / 2 : ℝ) * (M * N ^ 2 * (1 + N ^ 2))) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) (h.trans_eq (by ring))
+      _ = _ := by field_simp [hM.ne',hN.ne',show 1 + N ^ 2 ≠ 0 by positivity] <;> ring
+  have hPow : (1 + v) ^ (1 / 4 : ℝ) ≤ 2 * (1 + u) ^ (1 / 4 : ℝ) := by
+    calc
+      _ ≤ (2 * (1 + u)) ^ (1 / 4 : ℝ) :=
+        Real.rpow_le_rpow (by positivity) (by linarith only [h2]) (by norm_num)
+      _ = (2 : ℝ) ^ (1 / 4 : ℝ) * (1 + u) ^ (1 / 4 : ℝ) := Real.mul_rpow (by norm_num) (by positivity)
+      _ ≤ _ := by
+        have hTwo : (2 : ℝ) ^ (1 / 4 : ℝ) ≤ 2 := calc
+          _ ≤ (2 : ℝ) ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+          _ = _ := Real.rpow_one _
+        exact mul_le_mul_of_nonneg_right hTwo (Real.rpow_nonneg (by positivity) _)
+  unfold typeIIOffProfile
+  exact (mul_le_mul h1 hPow (Real.rpow_nonneg (by positivity : 0 ≤ 1 + v) _) (by positivity)).trans_eq (by ring)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_first_moment_power {ν : ℝ} (hν : 0 < ν) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ {M N : ℝ}, 1 ≤ N → N ≤ M → M ≤ x →
+      ∀ (S T : Finset ℕ) (a : ℕ → ℂ),
+        (∀ m ∈ S, (m : ℝ) ∈ Ioc M (2 * M)) →
+        (∀ n ∈ T, Squarefree n ∧ (n : ℝ) ≤ 2 * N) →
+        (∀ m ∈ S, ‖a m‖ ≤ (m.divisors.card : ℝ) ^ 2) →
+      (∑ j ∈ typeIIGcdLeft (typeIIGcdSplit S T), (rho (j.2 * j.1 ^ 2) : ℝ) * ‖a (j.2 * j.1)‖ ^ 2) ≤
+        C * x ^ (ν / 8) * M := by
+  have hρ (δ : ℝ) (hδ : 0 < δ) : ∃ K > 0, ∀ q > 0, (rho q : ℝ) ≤ K * (q : ℝ) ^ δ := by
+    obtain ⟨K,hK,hDiv⟩ := divisor_count_le_rpow hδ
+    refine ⟨K + 1,by positivity,fun q hq => ?_⟩
+    exact ((by exact_mod_cast rho_le_divisor_count q : (rho q : ℝ) ≤ (q.divisors.card : ℝ)).trans
+      (hDiv q hq)).trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+  let e := ν / 128
+  have he : 0 < e := by unfold e; positivity
+  obtain ⟨A,hA,hDiv⟩ := divisor_count_le_rpow he
+  obtain ⟨C,hC,hCount⟩ := typeII_left_root_moment_le (by positivity : 0 < ν / 16) (fun n => (rho n : ℝ)) hρ
+  let C₀ := C * 2 * (2 : ℝ) ^ (ν / 16)
+  refine ⟨C₀,by unfold C₀; positivity,?_⟩
+  have hBig := (tendsto_rpow_atTop (show 0 < 2 * e by positivity)).eventually_ge_atTop (A ^ 2 * (2 : ℝ) ^ (2 * e))
+  filter_upwards [eventually_ge_atTop (1 : ℝ),hBig] with x hx hxA
+  intro M N hN hNM hMx S T a hS hT ha
+  let L := typeIIGcdLeft (typeIIGcdSplit S T)
+  let B := ⌊2 * N⌋₊
+  let U := ⌈M⌉₊
+  let V := ⌈N⌉₊
+  have hM := hN.trans hNM
+  have hNx := hNM.trans hMx
+  have hM₀ := zero_lt_one.trans_le hM
+  have hN₀ := zero_lt_one.trans_le hN
+  have hx₀ := zero_lt_one.trans_le hx
+  have hS' (m : ℕ) (hm : m ∈ S) : 0 < m := by exact_mod_cast hM₀.trans (hS m hm).1
+  have hB (n : ℕ) (hn : n ∈ T) : n ≤ B := Nat.le_floor (hT n hn).2
+  have hBC : B ≤ 2 * V := by
+    have h : 2 * N ≤ ((2 * V : ℕ) : ℝ) := by
+      push_cast
+      exact mul_le_mul_of_nonneg_left (Nat.le_ceil N) (by norm_num)
+    simpa only [B,Nat.floor_natCast] using Nat.floor_mono h
+  have hU : (U : ℝ) ≤ 2 * M := (Nat.ceil_lt_add_one hM₀.le).le.trans (by linarith only [hM])
+  have hV : (V : ℝ) ≤ 2 * N := (Nat.ceil_lt_add_one hN₀.le).le.trans (by linarith only [hN])
+  have hData (j : ℕ × ℕ) (hj : j ∈ L) :=
+    typeii_gcd_left_level hS' (fun n hn => (hT n hn).1) hB hj
+  have hLeft (j : ℕ × ℕ) (hj : j ∈ L) :
+      0 < j.1 ∧ j.1 ≤ 2 * V ∧ 0 < j.2 ∧ j.2 * j.1 ≤ 2 * U := by
+    obtain ⟨ht,htB,hm,hmS⟩ := hData j hj
+    refine ⟨ht,htB.trans hBC,hm,?_⟩
+    have hMul : 2 * M ≤ ((2 * U : ℕ) : ℝ) := by
+      rw [Nat.cast_mul, Nat.cast_ofNat]
+      exact mul_le_mul_of_nonneg_left (Nat.le_ceil M) (by norm_num)
+    exact_mod_cast (hS _ hmS).2.trans hMul
+  have hNorm (j : ℕ × ℕ) (hj : j ∈ L) : ‖a (j.2 * j.1)‖ ≤ x ^ (ν / 32) := by
+    obtain ⟨ht,_,hm,hmS⟩ := hData j hj
+    let n := j.2 * j.1
+    have hn : 0 < n := Nat.mul_pos hm ht
+    have hN' : (n : ℝ) ≤ 2 * x := (hS n hmS).2.trans (mul_le_mul_of_nonneg_left hMx (by norm_num))
+    calc
+      _ ≤ (n.divisors.card : ℝ) ^ 2 := ha n hmS
+      _ ≤ (A * (2 * x) ^ e) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _)
+        ((hDiv n hn).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hN' he.le) hA.le)) _
+      _ = (A ^ 2 * (2 : ℝ) ^ (2 * e)) * x ^ (2 * e) := by
+        rw [mul_pow,← Real.rpow_mul_natCast (by positivity),Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hx₀.le]
+        push_cast
+        ring
+      _ ≤ x ^ (2 * e) * x ^ (2 * e) := mul_le_mul_of_nonneg_right hxA (Real.rpow_nonneg hx₀.le _)
+      _ = _ := by rw [← Real.rpow_add hx₀]; congr 1; unfold e; ring
+  have h := hCount (show 1 ≤ 2 * x by linarith only [hx]) U V
+    (hU.trans (by linarith only [hMx])) (hV.trans (by linarith only [hNx])) L hLeft a hNorm
+    (Real.rpow_nonneg hx₀.le _)
+  refine h.trans ?_
+  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hU hC.le)
+    (Real.rpow_nonneg (by positivity) _)) (sq_nonneg _)).trans_eq ?_
+  rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hx₀.le,← Real.rpow_mul_natCast hx₀.le]
+  unfold C₀
+  have heq : x ^ (ν / 16) * x ^ (ν / 32 * ↑(2 : ℕ)) = x ^ (ν / 8) := by
+    rw [← Real.rpow_add hx₀]; congr 1; push_cast; ring
+  rw [show C * (2 * M) * ((2 : ℝ) ^ (ν / 16) * x ^ (ν / 16)) * x ^ (ν / 32 * ↑(2 : ℕ)) =
+    (C * 2 * (2 : ℝ) ^ (ν / 16)) * (x ^ (ν / 16) * x ^ (ν / 32 * ↑(2 : ℕ))) * M by ring,heq]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_power_from_positive_moments {x M N ν C D L R : ℝ}
+    (hx : 0 < x) (hM : 0 < M) (hN : 0 < N) (hC : 0 ≤ C) (hD : 0 ≤ D) (hR : 0 ≤ R)
+    (z : ℂ) (hCS : ‖z‖ ≤ Real.sqrt L * Real.sqrt R)
+    (hL : L ≤ C * x ^ (ν / 8) * M)
+    (hRight : R ≤ D * x ^ (ν / 8) * (x + typeIIOffProfile x M N)) :
+    ‖z‖ ≤
+      (Real.sqrt C * (Real.sqrt D + Real.sqrt D)) * x ^ (ν / 8) *
+        (M ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ) +
+          M ^ (1 / 4 : ℝ) * N * x ^ (1 / 2 : ℝ) *
+            (1 + x / (M ^ (1 / 2 : ℝ) * N ^ 2)) ^ (1 / 4 : ℝ)) := by
+  let D₀ := min R (D * x ^ (ν / 8) * x)
+  let E := R - D₀
+  have hD₀ : 0 ≤ D₀ := le_min hR (by positivity)
+  have hE : 0 ≤ E := sub_nonneg.mpr (min_le_left _ _)
+  have hD₀' : D₀ ≤ D * x ^ (ν / 8) * x := min_le_right _ _
+  have hE' : E ≤ D * x ^ (ν / 8) * typeIIOffProfile x M N := by
+    unfold E D₀
+    rcases le_total R (D * x ^ (ν / 8) * x) with h | h
+    · rw [min_eq_left h,sub_self]
+      unfold typeIIOffProfile
+      positivity
+    · rw [min_eq_right h]
+      linarith only [hRight]
+  have hSum : (R : ℂ) = (D₀ : ℂ) + (0 : ℂ) + (E : ℂ) := by
+    simp only [add_zero,← Complex.ofReal_add]
+    congr 1
+    unfold E
+    ring
+  have h := typeII_bound_of_second_moment_split (θ := 1 / 4) (η := ν / 8) (A := 1) (B := 1)
+    (C₁ := C) (C₂ := D) (C₃ := 0) (C₄ := D) hM hN hx (by norm_num)
+    zero_le_one zero_le_one hC hD le_rfl hD hR z (D₀ : ℂ) 0 (E : ℂ) hCS
+    (by simpa only [one_pow,mul_one] using hL) hSum
+    (by simpa only [Complex.norm_real,Real.norm_of_nonneg hD₀,one_pow,mul_one] using hD₀')
+    (by simp) (by simpa only [Complex.norm_real,Real.norm_of_nonneg hE,one_pow,mul_one,typeIIOffProfile] using hE')
+  simpa only [add_zero,mul_one] using h
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_moment_profile_at_double {x M N : ℝ} (hx : 0 < x) (hM : 0 < M) (hN : 0 < N) :
+    M ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ) +
+      M ^ (1 / 4 : ℝ) * N * x ^ (1 / 2 : ℝ) * (1 + x / (M ^ (1 / 2 : ℝ) * N ^ 2)) ^ (1 / 4 : ℝ) ≤
+    M ^ (1 / 2 : ℝ) * (2 * x) ^ (1 / 2 : ℝ) +
+      M ^ (1 / 4 : ℝ) * N * (2 * x) ^ (1 / 2 : ℝ) *
+        (1 + (2 * x) / (M ^ (1 / 2 : ℝ) * N ^ 2)) ^ (1 / 4 : ℝ) := by
+  have h : x ≤ 2 * x := by linarith only [hx]
+  have hPow := Real.rpow_le_rpow hx.le h (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  refine add_le_add (mul_le_mul_of_nonneg_left hPow (by positivity)) ?_
+  have hLeft := mul_le_mul_of_nonneg_left hPow (show 0 ≤ M ^ (1 / 4 : ℝ) * N by positivity)
+  have hRight : (1 + x / (M ^ (1 / 2 : ℝ) * N ^ 2)) ^ (1 / 4 : ℝ) ≤
+    (1 + (2 * x) / (M ^ (1 / 2 : ℝ) * N ^ 2)) ^ (1 / 4 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) (add_le_add (le_refl (1 : ℝ))
+      (div_le_div_of_nonneg_right h (show 0 ≤ M ^ (1 / 2 : ℝ) * N ^ 2 by positivity))) (by norm_num)
+  exact mul_le_mul hLeft hRight (by positivity) (by positivity)
+
+end
+
+noncomputable section
+
+open Filter Finset MeasureTheory Set LpfBaselineAux LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped Classical ContDiff SchwartzMap Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_cofactor_bump_norm_le_one (z : ℝ) : ‖typeIICofactorBump z‖ ≤ 1 := by
+  rw [Real.norm_of_nonneg (typeii_cofactor_bump_properties.2.2.1 z)]
+  unfold typeIICofactorBump
+  exact (mul_le_mul (Real.smoothTransition.le_one _) (Real.smoothTransition.le_one _)
+    (Real.smoothTransition.nonneg _) zero_le_one).trans_eq (by norm_num)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem typeii_actual_reference_rectangle_power (w : 𝓢(ℝ, ℂ))
+    (hwr : ∀ z, (w z).im = 0) (hws : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) {ν : ℝ}
+    (hν : 0 < ν) (hν' : ν ≤ 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x : ℝ in atTop, ∀ M N : ℝ, 1 ≤ N → N ≤ M → 2 * x ≤ M * N →
+      let α := Real.log (M * N) / Real.log (2 * x)
+      let β := Real.log N / Real.log (2 * x)
+      α - 1 + ν ≤ β → β ≤ (2 - α) / 3 - 2 * ν / 3 →
+      ∀ S T : Finset ℕ, (∀ m ∈ S, (m : ℝ) ∈ Ioc M (2 * M)) →
+        (∀ n ∈ T, Squarefree n ∧ (n : ℝ) ∈ Icc N (2 * N)) →
+        ∀ a b : ℕ → ℂ, (∀ m ∈ S, ‖a m‖ ≤ (m.divisors.card : ℝ) ^ 2) →
+          (∀ n ∈ T, ‖b n‖ ≤ 1) →
+          let Y := typeIIReferenceScale x M N ν
+          ‖∑ m ∈ S, ∑ n ∈ T, a m * b n *
+            (smoothedCount w x (m * n) - (x / Y : ℝ) * smoothedCount w Y (m * n))‖ ≤
+            C * x ^ (1 - ν / 8) := by
+  let ψ := typeIICofactorBump
+  have hψs : Function.support ψ ⊆ Icc 1 2 := typeii_cofactor_bump_properties.2.1.trans Ioo_subset_Icc_self
+  obtain ⟨C,hC,hLeft⟩ := typeii_actual_first_moment_power hν
+  obtain ⟨D,hD,hRight⟩ := typeii_smoothed_second_moment_power w hwr hws ψ
+    typeii_cofactor_bump_properties.1 hψs zero_le_one typeii_cofactor_bump_norm_le_one hν hν'
+  obtain ⟨A,hA,hCover⟩ := typeii_actual_second_moment_smoothed_cover
+  let K := 8 * A * D
+  let U := Real.sqrt C * (Real.sqrt K + Real.sqrt K)
+  have hU : 0 ≤ U := mul_nonneg (Real.sqrt_nonneg _) (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  refine ⟨2 * U * (1 + (2 : ℝ) ^ (1 / 4 : ℝ)), by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),typeii_smooth_reference_scales hν,hLeft,hRight] with x hx hScale hLeft hRight
+  intro M N hN hNM hP α β hl hu S T hS hT a b ha hb Y
+  have hx₀ := zero_lt_one.trans_le hx
+  have hM := hN.trans hNM
+  have hM₀ := zero_lt_one.trans_le hM
+  have hN₀ := zero_lt_one.trans_le hN
+  obtain ⟨hNx,hXY,hYx,hSc⟩ := hScale hN hNM hP hl hu
+  have hMx : M ≤ x := by simpa only [one_mul] using (hSc 1 (by norm_num)).2.1
+  let P₀ : Finset ℤ := Finset.Icc 0 ⌊2 * Y⌋
+  let F := referencePhysicalWindow w hx₀ (hx₀.trans_le hXY)
+  let G (l : ℤ) := F (l : ℝ)
+  let B := ⌊2 * N⌋₊
+  have hT' (n : ℕ) (hn : n ∈ T) : Squarefree n ∧ (n : ℝ) ≤ 2 * N := ⟨(hT n hn).1,(hT n hn).2.2⟩
+  have hTB (n : ℕ) (hn : n ∈ T) : n ≤ B := Nat.le_floor (hT' n hn).2
+  have hS' (m : ℕ) (hm : m ∈ S) : 0 < m := by exact_mod_cast hM₀.trans (hS m hm).1
+  have hMoment := hCover hM₀ (fun m hm => ⟨(hS m hm).1.le,(hS m hm).2⟩)
+    (fun n hn => (hT' n hn).1) hTB b P₀ G
+  have hWindow (c : ℝ) (hc : c ∈ Icc (3 / 4 : ℝ) (5 / 4)) :
+      (typeIISmoothPhysicalMoment T B ψ (c * M) b P₀ G).re ≤
+        4 * D * x ^ (ν / 8) * (x + typeIIOffProfile x M N) := by
+    obtain ⟨hM',hMx',hYK',hYN'⟩ := hSc c hc
+    have h1 := hRight hM' hN hNx hMx' hXY hYx hYK' hYN' T B b hT' hb hx₀ hXY
+    have h2 := typeii_off_profile_rescale hx₀ hM₀ hN₀ ((by norm_num : (1 / 2 : ℝ) ≤ 3 / 4).trans hc.1)
+    refine h1.trans ?_
+    calc
+      _ ≤ D * x ^ (ν / 8) * (x + 4 * typeIIOffProfile x M N) :=
+        mul_le_mul_of_nonneg_left (add_le_add (le_refl x) h2) (by positivity)
+      _ ≤ _ := by nlinarith only [mul_nonneg (mul_nonneg hD (Real.rpow_nonneg hx₀.le (ν / 8))) hx₀.le]
+  have hR : (typeIIPhysicalSecondMoment S T b P₀ G).re ≤
+      K * x ^ (ν / 8) * (x + typeIIOffProfile x M N) := hMoment.trans
+    ((mul_le_mul_of_nonneg_left (add_le_add (hWindow (3 / 4) (by norm_num))
+      (hWindow (5 / 4) (by norm_num))) hA.le).trans_eq (by unfold K; ring))
+  obtain ⟨hR₀,hCS⟩ := typeii_actual_root_second_moment S T hS' (fun n hn => (hT' n hn).1) B hTB a b P₀ G
+  have hL := hLeft hN hNM hMx S T a hS hT' ha
+  let z := ∑ m ∈ S, ∑ n ∈ T, a m * b n * typeIIPhysicalRootCount P₀ G (m * n)
+  have hC₀ := typeii_power_from_positive_moments hx₀ hM₀ hN₀ hC (by unfold K; positivity) hR₀ z hCS hL hR
+  have hDouble := typeii_moment_profile_at_double hx₀ hM₀ hN₀
+  have hX : 1 < 2 * x := by linarith only [hx]
+  have hPow : x ^ (ν / 8) ≤ (2 * x) ^ (ν / 8) :=
+    Real.rpow_le_rpow hx₀.le (by linarith only [hx]) (by positivity)
+  have hProfile := typeII_source_profile_with_reference_loss hX hM₀ hN hNM hν
+    hU hl hu
+  have hZ : ‖z‖ ≤ U * (1 + (2 : ℝ) ^ (1 / 4 : ℝ)) * (2 * x) ^ (1 - ν / 8) := by
+    refine hC₀.trans ?_
+    refine (mul_le_mul_of_nonneg_left hDouble (mul_nonneg hU (Real.rpow_nonneg hx₀.le (ν / 8)))).trans ?_
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPow hU) (by positivity)).trans hProfile
+  have hXpow : (2 * x) ^ (1 - ν / 8) ≤ 2 * x ^ (1 - ν / 8) := by
+    rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hx₀.le]
+    have hTwo : (2 : ℝ) ^ (1 - ν / 8) ≤ 2 := calc
+      _ ≤ (2 : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith only [hν])
+      _ = _ := Real.rpow_one _
+    exact mul_le_mul_of_nonneg_right hTwo (Real.rpow_nonneg hx₀.le _)
+  have hId (m : ℕ) (hm : m ∈ S) (n : ℕ) (hn : n ∈ T) :
+      smoothedCount w x (m * n) - ((x / Y : ℝ) : ℂ) * smoothedCount w Y (m * n) =
+        typeIIPhysicalRootCount P₀ G (m * n) := by
+    letI : NeZero (m * n) := ⟨(Nat.mul_pos (hS' m hm) (Nat.pos_of_ne_zero (hT' n hn).1.ne_zero)).ne'⟩
+    refine (typeii_reference_window_over_root_classes w hx₀ hXY hws (m * n)).trans ?_
+    exact typeii_integer_sum_over_root_classes (m * n) P₀ G
+  have hTot : (∑ m ∈ S, ∑ n ∈ T, a m * b n *
+      (smoothedCount w x (m * n) - ((x / Y : ℝ) : ℂ) * smoothedCount w Y (m * n))) = z := by
+    exact Finset.sum_congr rfl (fun m hm => Finset.sum_congr rfl (fun n hn => congrArg (a m * b n * ·) (hId m hm n hn)))
+  rw [hTot]
+  exact hZ.trans ((mul_le_mul_of_nonneg_left hXpow (by positivity)).trans_eq (by ring))
+
+end
+
+noncomputable section
+
+open Filter MeasureTheory Set LpfBaselineDensity LpfBaselineRootPhases
+
+open scoped SchwartzMap Topology
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem quadratic_sieve_uniform_analytic_power
+    {r ν : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2) (hν : 0 < ν) (hν' : ν ≤ 1 / 100)
+    (w : 𝓢(ℝ, ℂ)) (hwr : ∀ t, (w t).im = 0)
+    (hws : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) :
+    (∀ᶠ x : ℝ in atTop, ∀ P : ℝ, x ≤ P → P ≤ x ^ (13231 / 10000 : ℝ) →
+      smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - ν / 16)) ∧
+    (∀ᶠ x : ℝ in atTop,
+      FundamentalSourceTypeII (fun k => (realRootWindowError w x ((∫ t, (w t).re) * x) k : ℂ))
+        x ν 1 (x ^ (1 - ν / 16))) := by
+  obtain ⟨C,hC,hII⟩ := typeii_actual_reference_rectangle_power w hwr hws hν (hν'.trans (by norm_num))
+  have hPositive : 0 < ν / 8 := div_pos hν (by norm_num)
+  have hSmall : ν / 8 ≤ 1 := by linarith only [hν']
+  have hSource := fundamental_typeii_source_of_reference_power (ν := ν) (d := ν / 8)
+    w hwr hν hPositive hSmall hC hII
+  have hHalf : ν / 8 / 2 = ν / 16 := by ring
+  rw [hHalf] at hSource
+  refine ⟨?_, hSource⟩
+  filter_upwards [eventually_ge_atTop (1 : ℝ),uniform_typei_sieve_power hr hr₂ hν hν' w hws] with x hx hI
+  intro P hP hP'
+  exact (hI P hP hP').trans (Real.rpow_le_rpow_of_exponent_le hx (by linarith only [hν]))
+
+theorem mps_uniform_analytic_power
+    {r ν : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2) (hν : 0 < ν) (hν' : ν ≤ 1 / 100)
+    (w : 𝓢(ℝ, ℂ)) (hwr : ∀ t, (w t).im = 0)
+    (hws : Function.support (w : ℝ → ℂ) ⊆ Icc 1 2) :
+    (∀ᶠ x : ℝ in atTop, ∀ P : ℝ, x ≤ P → P ≤ x ^ (13231 / 10000 : ℝ) →
+      smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - ν / 16)) ∧
+    (∀ᶠ x : ℝ in atTop,
+      FundamentalSourceTypeII (fun k => (realRootWindowError w x ((∫ t, (w t).re) * x) k : ℂ))
+        x ν 1 (x ^ (1 - ν / 16))) := by
+  exact quadratic_sieve_uniform_analytic_power hr hr₂ hν hν' w hwr hws
+
+end
+
+end Conjectures.QuadraticPrimes.LpfBaselineMatrices
+
+namespace Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+open Filter Finset MeasureTheory Set
+open LpfBaselineAux LpfBaselineRootPhases LpfBaselineDensity LpfBaselineMatrices
+open scoped Classical SchwartzMap Topology
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_tail_fixed_sieve_margin {ν ε : ℝ} (hν : 0 ≤ ν) (hν' : ν ≤ 1 / 100)
+    (hε : ε ≤ ν) :
+    ((1 + ε) / (1 / 4 - ν / 2)) * (((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) / 2) ≤
+      2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + 2 * ν := by
+  have hDen : 0 < (1 / 4 : ℝ) - ν / 2 := by linarith only [hν']
+  rw [div_mul_eq_mul_div]
+  apply (div_le_iff₀ hDen).mpr
+  have hSq : ν ^ 2 ≤ ν / 100 := by nlinarith only [mul_nonneg hν (sub_nonneg.mpr hν')]
+  nlinarith only [hSq, hν, hε]
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_tail_modulus_window_scale_bounds {x r : ℝ} (hx : 1 < x) (hr : 1 < r)
+    (hMesh : Real.log r / Real.log x ≤ 1 / 8) {j : ℕ}
+    (hj : j ∈ tailModulusCoverIndices (5 / 4) (13230101 / 10000000) (Real.log r / Real.log x)) :
+    x ≤ r ^ j ∧ r ^ j ≤ x ^ (13230101 / 10000000 : ℝ) := by
+  let δ := Real.log r / Real.log x
+  have hx₀ := zero_lt_one.trans hx
+  have hr₀ := zero_lt_one.trans hr
+  have hLogX := Real.log_pos hx
+  have hδ : 0 < δ := div_pos (Real.log_pos hr) hLogX
+  have hδSmall : δ ≤ 1 / 8 := hMesh
+  let m := ⌊(5 / 4 : ℝ) / δ⌋₊
+  let n := ⌊(13230101 / 10000000 : ℝ) / δ⌋₊
+  have hm : 1 ≤ m := Nat.le_floor (by
+    rw [Nat.cast_one, le_div_iff₀ hδ, one_mul]
+    linarith only [hδSmall])
+  have hJ : m - 1 ≤ j ∧ j ≤ n := Finset.mem_Icc.mp hj
+  have hRight : (j : ℝ) * δ ≤ (13230101 / 10000000 : ℝ) := by
+    have h := (Nat.le_floor_iff (by positivity : 0 ≤ (13230101 / 10000000 : ℝ) / δ)).mp hJ.2
+    exact (le_div_iff₀ hδ).mp h
+  have hFloor : (5 / 4 : ℝ) < ((j : ℝ) + 2) * δ := by
+    have hCast : ((m : ℝ) + 1) ≤ (j : ℝ) + 2 := by
+      have h := (show m + 1 ≤ j + 2 by omega)
+      exact_mod_cast h
+    exact ((div_lt_iff₀ hδ).mp (Nat.lt_floor_add_one ((5 / 4 : ℝ) / δ))).trans_le
+      (mul_le_mul_of_nonneg_right hCast hδ.le)
+  have hLeft : (1 : ℝ) ≤ (j : ℝ) * δ := by
+    rw [add_mul] at hFloor
+    linarith only [hFloor, hδSmall]
+  have hI : ((j : ℝ) * δ) * Real.log x = (j : ℝ) * Real.log r := by
+    unfold δ
+    rw [mul_assoc, div_mul_cancel₀ _ hLogX.ne']
+  constructor
+  · apply (Real.log_le_log_iff hx₀ (pow_pos hr₀ _)).mp
+    rw [Real.log_pow]
+    simpa only [one_mul, hI] using mul_le_mul_of_nonneg_right hLeft hLogX.le
+  · apply (Real.log_le_log_iff (pow_pos hr₀ _) (Real.rpow_pos_of_pos hx₀ _)).mp
+    rw [Real.log_pow, Real.log_rpow hx₀]
+    simpa only [hI] using mul_le_mul_of_nonneg_right hRight hLogX.le
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_tail_sieve_coefficient_eventually_upper {r ν ε : ℝ} (hr : 1 < r)
+    (hν : 0 < ν) (hν' : ν ≤ 1 / 100) (hε : 0 ≤ ε) (hεν : ε ≤ ν) :
+    ∀ᶠ x : ℝ in atTop,
+      let δ := Real.log r / Real.log x
+      let z := ⌊x ^ ((1 / 2 - ν) / 2)⌋₊
+      ((1 + ε) / (Real.log (z : ℝ) / Real.log x)) *
+        (∑ j ∈ tailModulusCoverIndices (5 / 4) (13230101 / 10000000) δ,
+          (∫ t in (1 : ℝ)..r ^ 2, (LpfBaselineRootPhases.smoothModulusWeight r t / t) *
+            Real.log (r ^ j * t)) / Real.log x ^ 2) ≤
+        2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + 3 * ν := by
+  let a : ℝ := 5 / 4
+  let b : ℝ := 13230101 / 10000000
+  let β : ℝ := (1 / 2 - ν) / 2
+  let z (x : ℝ) := ⌊x ^ β⌋₊
+  let δ (x : ℝ) := Real.log r / Real.log x
+  let M := (b ^ 2 - a ^ 2) / 2
+  have hβ : 0 < β := by unfold β; linarith only [hν']
+  have hMesh : Tendsto δ atTop (nhds 0) := by
+    simpa only [δ, div_eq_mul_inv, Function.comp_apply, mul_zero] using
+      (tendsto_inv_atTop_zero.comp Real.tendsto_log_atTop).const_mul (Real.log r)
+  have hMesh' : ∀ᶠ x : ℝ in atTop, δ x ≤ a :=
+    (hMesh.eventually_lt_const (by norm_num [a] : (0 : ℝ) < a)).mono fun _ h => h.le
+  have hFloor : Tendsto (fun x => Real.log (z x : ℝ) / Real.log x) atTop (nhds β) :=
+    tendsto_log_integer_sieve_cutoff_ratio hβ
+  have hFloorPos : ∀ᶠ x : ℝ in atTop, 0 < Real.log (z x : ℝ) / Real.log x :=
+    hFloor.eventually_const_lt hβ
+  have hMain : Tendsto (fun x => M + 6 * b * δ x + 6 * (δ x) ^ 2) atTop (nhds M) := by
+    simpa only [mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
+      (tendsto_const_nhds.add (hMesh.const_mul (6 * b))).add ((hMesh.pow 2).const_mul 6)
+  have hLim := ((tendsto_const_nhds (x := (1 + ε))).div hFloor hβ.ne').mul hMain
+  have hCoef : ((1 + ε) / β) * M ≤ 2 * (b ^ 2 - a ^ 2) + 2 * ν := by
+    have hEq : β = 1 / 4 - ν / 2 := by unfold β; ring
+    rw [hEq]
+    exact mps_tail_fixed_sieve_margin hν.le hν' hεν
+  have hSmall : ((1 + ε) / β) * M < 2 * (b ^ 2 - a ^ 2) + 3 * ν :=
+    hCoef.trans_lt (by linarith only [hν])
+  filter_upwards [eventually_gt_atTop (1 : ℝ), hMesh', hFloorPos, hLim.eventually_lt_const hSmall]
+    with x hx hδa hZ he
+  have hCover := tail_complete_modulus_window_mass_sum hx hr (by norm_num : 0 ≤ a)
+    (by norm_num [a, b] : a ≤ b) hδa
+  exact (mul_le_mul_of_nonneg_left hCover (div_nonneg (by linarith only [hε]) hZ.le)).trans he.le
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_tail_prime_mass_le_smooth_windows (w : 𝓢(ℝ, ℂ))
+    (hw : ∀ t, (w t).im = 0 ∧ 0 ≤ (w t).re) {x : ℕ} (hx : 1 < x)
+    (hSupport : Function.support (w : ℝ → ℂ) ⊆ Set.Ioc 1 2)
+    {r : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2) {z : ℕ} (hz : z ≤ x)
+    (hMesh : Real.log r / Real.log (x : ℝ) ≤ 1 / 8) :
+    let a : ℝ := 5 / 4
+    let b : ℝ := 13230101 / 10000000
+    let δ := Real.log r / Real.log (x : ℝ)
+    LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / (x : ℝ))).re)
+      (fun p => (x : ℝ) ^ a < (p : ℝ) ∧ (p : ℝ) ≤ (x : ℝ) ^ b) ≤
+      ∑ j ∈ tailModulusCoverIndices a b δ,
+        ∑ p ∈ (Finset.Ioc ⌊r ^ j⌋₊ ⌊2 * r ^ j⌋₊).filter (fun p => p.Prime ∧ z ≤ p),
+          observedTailPrimeWeight w (x : ℝ) r (r ^ j) p := by
+  intro a b δ
+  classical
+  let keep := fun (p : ℕ) => (x : ℝ) ^ a < (p : ℝ) ∧ (p : ℝ) ≤ (x : ℝ) ^ b
+  let P := LpfBaselineRootPhases.primeModuli x keep
+  let J := tailModulusCoverIndices a b δ
+  let W (p : ℕ) := (LpfBaselineRootPhases.smoothedCount w (x : ℝ) p).re * Real.log (p : ℝ)
+  have hP_iff (p : ℕ) : p ∈ P ↔ p ∈ Finset.Ioc x ((2 * x) ^ 2 + 1) ∧ p.Prime ∧ keep p := by
+    unfold P LpfBaselineRootPhases.primeModuli
+    simp only [Finset.mem_filter]
+  have hx₀ : 0 < x := Nat.zero_lt_one.trans hx
+  have hxR : (1 : ℝ) < x := by exact_mod_cast hx
+  have hW : LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / (x : ℝ))).re) keep = ∑ p ∈ P, W p := by
+    have h := LpfBaselineRootPhases.primeMass_eq_modulus_sum w hx₀
+      (fun n => (w ((n : ℝ) / (x : ℝ))).re) keep hSupport (fun n _ => by
+        apply Complex.ext
+        · simp
+        · simp only [Complex.ofReal_im, (hw _).1])
+    have hR := congrArg Complex.re h
+    simpa only [Complex.ofReal_re, Complex.re_sum, Complex.mul_re, Complex.ofReal_im, mul_zero, sub_zero, W] using hR
+  have hPart (p : ℕ) (hp : p ∈ P) :
+      W p = ∑ j ∈ J, observedTailPrimeWeight w (x : ℝ) r (r ^ j) p := by
+    have hpA : keep p := ((hP_iff p).mp hp).2.2
+    have hCover := tail_modulus_windows_cover hxR hr (by norm_num : (0 : ℝ) ≤ 5 / 4)
+      (by norm_num : (5 / 4 : ℝ) ≤ 13230101 / 10000000) (by linarith only [hMesh]) hpA.1.le hpA.2
+    change (∑ j ∈ J, LpfBaselineRootPhases.smoothModulusWeight r ((p : ℝ) / r ^ j)) = 1 at hCover
+    calc
+      _ = (∑ j ∈ J, LpfBaselineRootPhases.smoothModulusWeight r ((p : ℝ) / r ^ j)) * W p := by
+        rw [hCover, one_mul]
+      _ = _ := by
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl fun j _ => by unfold W observedTailPrimeWeight; ring
+  rw [hW]
+  calc
+    _ = ∑ j ∈ J, ∑ p ∈ P, observedTailPrimeWeight w (x : ℝ) r (r ^ j) p := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl hPart
+    _ ≤ _ := by
+      apply Finset.sum_le_sum
+      intro j hj
+      let Q := Finset.Ioc ⌊r ^ j⌋₊ ⌊2 * r ^ j⌋₊
+      let f := observedTailPrimeWeight w (x : ℝ) r (r ^ j)
+      have hPpos : 0 < r ^ j := pow_pos (zero_lt_one.trans hr) _
+      have hPnonneg (p : ℕ) : 0 ≤ f p :=
+        observed_tail_prime_weight_nonneg w (fun t => (hw t).2) hx₀ hSupport hr (r ^ j) p
+      have hSum : (∑ p ∈ P, f p) = ∑ p ∈ P.filter (fun p => p ∈ Q), f p := by
+        symm
+        refine Finset.sum_subset (Finset.filter_subset _ _) ?_
+        intro p hp hn
+        exact observed_tail_prime_weight_zero_outside w (x : ℝ) hPpos hr hr₂
+          (fun h => hn (Finset.mem_filter.mpr ⟨hp, h⟩))
+      rw [hSum]
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun p _ _ => hPnonneg p)
+      intro p hp
+      obtain ⟨hpP, hpQ⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hpI, hpPrime, _⟩ := (hP_iff p).mp hpP
+      exact Finset.mem_filter.mpr ⟨hpQ, hpPrime, hz.trans ((Finset.mem_Ioc.mp hpI).1.le)⟩
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_tail_prime_mass_of_uniform_typeI (w : 𝓢(ℝ, ℂ))
+    (hw : ∀ t, (w t).im = 0 ∧ 0 ≤ (w t).re)
+    (hSupport : Function.support (w : ℝ → ℂ) ⊆ Set.Ioc 1 2)
+    (hI : 0 < ∫ t, (w t).re) {r ν η : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2)
+    (hν : 0 < ν) (hν' : ν ≤ 1 / 100) (hη : 0 < η)
+    (e : ℝ → ℝ) (he : Tendsto e atTop (nhds 0))
+    (hType : ∀ᶠ x : ℕ in atTop, ∀ P : ℝ, (x : ℝ) ≤ P → P ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ) →
+      tailWindowTypeIDiscrepancy w (x : ℝ) r P ((∫ t, (w t).re) * x)
+        ⌊(x : ℝ) ^ ((1 / 2 - ν) / 2)⌋₊ ≤ (x : ℝ) * e x) :
+    ∀ᶠ x : ℕ in atTop,
+      LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / (x : ℝ))).re)
+        (fun p => (x : ℝ) ^ (5 / 4 : ℝ) < (p : ℝ) ∧ (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ)) ≤
+      (2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + 3 * ν + η) *
+        ((∫ t, (w t).re) * (x : ℝ) * Real.log (x : ℝ)) := by
+  let a : ℝ := 5 / 4
+  let b : ℝ := 13230101 / 10000000
+  let β : ℝ := (1 / 2 - ν) / 2
+  let I := ∫ t, (w t).re
+  let z (x : ℝ) := ⌊x ^ β⌋₊
+  let δ (x : ℝ) := Real.log r / Real.log x
+  let K := (b - a + 3) / Real.log r
+  have hK : 0 < K := div_pos (by norm_num [a, b]) (Real.log_pos hr)
+  have ha : 0 ≤ a := by norm_num [a]
+  have hab : a ≤ b := by norm_num [a, b]
+  have hb : 0 ≤ b := by norm_num [b]
+  have hβ : 0 < β := by unfold β; linarith only [hν']
+  have hzT : Tendsto z atTop atTop := tendsto_nat_floor_atTop.comp (tendsto_rpow_atTop hβ)
+  have hδ : Tendsto δ atTop (nhds 0) := Real.tendsto_log_atTop.const_div_atTop (Real.log r)
+  obtain ⟨C, hC, hWin⟩ := tail_observed_window_sieve_bound hr hr₂ hν (show (0 : ℝ) < 1 / 32 by norm_num)
+  let err (x : ℝ) := |e x| + (C * I) * ((1 + b * Real.log x) * x ^ (-7 / 64 : ℝ))
+  have herr : Tendsto err atTop (nhds 0) := by
+    simpa only [abs_zero, mul_zero, add_zero] using
+      he.abs.add ((tendsto_tail_model_error_factor b).const_mul (C * I))
+  have hErrSmall : ∀ᶠ x : ℝ in atTop, err x < η * I / K := herr.eventually_lt_const
+    (div_pos (mul_pos hη hI) hK)
+  let hc := tendsto_natCast_atTop_atTop (R := ℝ)
+  filter_upwards [eventually_gt_atTop (1 : ℕ), hc.eventually (hδ.eventually_lt_const
+    (show (0 : ℝ) < 1 / 8 by norm_num)), hc.eventually (hzT.eventually_ge_atTop 2),
+    hc.eventually (hzT.eventually hWin), hType, hc.eventually hErrSmall,
+    hc.eventually (mps_tail_sieve_coefficient_eventually_upper hr hν hν' hν.le le_rfl)]
+    with x hx hδSmall hz₀ hW hT hE hCoefficient
+  let X : ℝ := x
+  let Xb := I * X
+  let Z := z X
+  let J := tailModulusCoverIndices a b (δ X)
+  let U (j : ℕ) := ∫ t in (1 : ℝ)..r ^ 2,
+    (LpfBaselineRootPhases.smoothModulusWeight r t / t) * Real.log (r ^ j * t)
+  have hxR : (1 : ℝ) < (x : ℝ) := by exact_mod_cast hx
+  have hx₀ : 0 < X := zero_lt_one.trans hxR
+  have hLog := Real.log_pos hxR
+  have hTwoZ : 2 ≤ Z := hz₀
+  have hLogZ : 0 < Real.log (Z : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < Z by omega))
+  have hXb : 0 ≤ Xb := mul_nonneg hI.le hx₀.le
+  have hZBound := tail_sieve_level_bounds hxR.le hν.le hν'
+  have hzLE : Z ≤ x := by
+    have hZ' : (Z : ℝ) ≤ (x : ℝ) := hZBound.1
+    exact_mod_cast hZ'
+  have hzSq : ((Z ^ 2 : ℕ) : ℝ) ≤ X ^ (1 / 2 : ℝ) := hZBound.2
+  have hδx : 0 < δ X := div_pos (Real.log_pos hr) hLog
+  have hCard0 : (J.card : ℝ) * δ X ≤ b - a + 3 :=
+    tail_modulus_cover_card_le ha hab hδx
+      (hδSmall.le.trans (by norm_num [a])) (hδSmall.le.trans (by norm_num))
+  have hCard : (J.card : ℝ) ≤ K * Real.log X := by
+    rw [show K * Real.log X = (b - a + 3) / δ X by
+      unfold δ K
+      field_simp [hLog.ne', (Real.log_pos hr).ne'] <;> ring]
+    exact (le_div_iff₀ hδx).mpr hCard0
+  have hWindow (j : ℕ) (hj : j ∈ J) :
+      (∑ p ∈ (Finset.Ioc ⌊r ^ j⌋₊ ⌊2 * r ^ j⌋₊).filter (fun p => p.Prime ∧ Z ≤ p),
+        observedTailPrimeWeight w X r (r ^ j) p) ≤
+      Xb * U j * (1 + ν) / Real.log (Z : ℝ) + X * err X := by
+    let P := r ^ j
+    have hP := mps_tail_modulus_window_scale_bounds hxR hr hδSmall.le hj
+    have hCut : ((Z ^ 2 : ℕ) : ℝ) ≤ P := hzSq.trans ((by
+      simpa only [Real.rpow_one] using (Real.rpow_le_rpow_of_exponent_le hxR.le (by norm_num : (1 / 2 : ℝ) ≤ 1))
+      : X ^ (1 / 2 : ℝ) ≤ X).trans hP.1)
+    have h₁ := hW w (fun t => (hw t).2) hSupport (Nat.zero_lt_one.trans hx) P Xb (X * e X)
+      (hxR.le.trans hP.1) hCut hXb (hT P hP.1 hP.2)
+    have hLogP : Real.log P ≤ b * Real.log X := by
+      have h := Real.log_le_log (hx₀.trans_le hP.1) hP.2
+      rwa [Real.log_rpow hx₀] at h
+    have hLogP₀ : 0 ≤ 1 + Real.log P := by
+      linarith only [Real.log_nonneg (hxR.le.trans hP.1)]
+    have hPow := tail_model_error_power_bound hxR.le hP.1 hzSq
+    have hModel : C * Xb * (1 + Real.log P) * P ^ (-1 / 4 : ℝ) *
+        ((Z ^ 2 : ℕ) : ℝ) ^ (1 / 4 + 1 / 32 : ℝ) ≤
+        X * ((C * I) * ((1 + b * Real.log X) * X ^ (-7 / 64 : ℝ))) := by
+      have hLogMajor : 1 + Real.log P ≤ 1 + b * Real.log X := by linarith only [hLogP]
+      have hQ := mul_le_mul hLogMajor hPow
+        (mul_nonneg (Real.rpow_nonneg (zero_lt_one.trans_le (hxR.le.trans hP.1)).le _)
+          (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+        (by linarith only [mul_nonneg hb hLog.le] : 0 ≤ 1 + b * Real.log X)
+      calc
+        _ = (C * Xb) * ((1 + Real.log P) * (P ^ (-1 / 4 : ℝ) *
+            ((Z ^ 2 : ℕ) : ℝ) ^ (1 / 4 + 1 / 32 : ℝ))) := by ring
+        _ ≤ (C * Xb) * ((1 + b * Real.log X) * X ^ (-7 / 64 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hQ (mul_nonneg hC.le hXb)
+        _ = _ := by unfold Xb; ring
+    have hE₁ : X * e X ≤ X * |e X| := mul_le_mul_of_nonneg_left (le_abs_self _) hx₀.le
+    refine h₁.trans ?_
+    change Xb * U j * (1 + ν) / Real.log ↑Z + X * e X + _ ≤
+      Xb * U j * (1 + ν) / Real.log ↑Z + X * err X
+    unfold err
+    rw [mul_add]
+    linarith only [hModel, hE₁]
+  have hMain : (∑ j ∈ J, Xb * U j * (1 + ν) / Real.log (Z : ℝ)) ≤
+      (2 * (b ^ 2 - a ^ 2) + 3 * ν) * (Xb * Real.log X) := by
+    have hIdentity : (∑ j ∈ J, Xb * U j * (1 + ν) / Real.log (Z : ℝ)) =
+        (((1 + ν) / (Real.log (Z : ℝ) / Real.log X)) * (∑ j ∈ J, U j / Real.log X ^ 2)) *
+          (Xb * Real.log X) := by
+      have hLogX : Real.log X ≠ 0 := hLog.ne'
+      simp only [← Finset.sum_div, ← Finset.sum_mul, ← Finset.mul_sum]
+      field_simp [hLogX, hLogZ.ne'] <;> ring_nf <;>
+        rw [mul_assoc, mul_inv_cancel₀ hLogX, mul_one]
+    rw [hIdentity]
+    exact mul_le_mul_of_nonneg_right hCoefficient (mul_nonneg hXb hLog.le)
+  have hErr₀ : 0 ≤ err X := add_nonneg (abs_nonneg _)
+    (mul_nonneg (mul_nonneg hC.le hI.le)
+      (mul_nonneg (by linarith only [mul_nonneg hb hLog.le]) (Real.rpow_nonneg hx₀.le _)))
+  have hErrSum : (J.card : ℝ) * (X * err X) ≤ η * (Xb * Real.log X) := by
+    calc
+      _ ≤ (K * Real.log X) * (X * err X) :=
+        mul_le_mul_of_nonneg_right hCard (mul_nonneg hx₀.le hErr₀)
+      _ ≤ (K * Real.log X) * (X * (η * I / K)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hE.le hx₀.le) (mul_nonneg hK.le hLog.le)
+      _ = _ := by unfold Xb; field_simp [hK.ne'] <;> ring
+  calc
+    _ ≤ ∑ j ∈ J, ∑ p ∈ (Finset.Ioc ⌊r ^ j⌋₊ ⌊2 * r ^ j⌋₊).filter (fun p => p.Prime ∧ Z ≤ p),
+        observedTailPrimeWeight w X r (r ^ j) p := mps_tail_prime_mass_le_smooth_windows w hw hx hSupport hr hr₂ hzLE hδSmall.le
+    _ ≤ ∑ j ∈ J, (Xb * U j * (1 + ν) / Real.log (Z : ℝ) + X * err X) :=
+      Finset.sum_le_sum hWindow
+    _ ≤ _ := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, add_mul]
+      exact add_le_add hMain hErrSum
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_expanded_fourth_bands_of_two_and_uniform_typeI {r ν : ℝ}
+    (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2) (hν : 0 < ν) (hν' : ν ≤ 1 / 10000000)
+    (hType : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ E : ℝ → ℝ, Tendsto E atTop (nhds 0) ∧ ∀ᶠ x : ℕ in atTop,
+        ∀ P : ℝ, (x : ℝ) ≤ P → P ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ) →
+          tailWindowTypeIDiscrepancy w (x : ℝ) r P ((∫ t, (w t).re) * x)
+            ⌊(x : ℝ) ^ ((1 / 2 - ν) / 2)⌋₊ ≤ (x : ℝ) * E x)
+    (hBands : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ e : ℕ → ℝ, (∀ᶠ x : ℕ in atTop, e x < 1 / 300000) ∧ ∀ᶠ x : ℕ in atTop,
+        let W (n : ℕ) := (w ((n : ℝ) / x)).re
+        let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+        let a := (x : ℝ) ^ (7 / 6 : ℝ)
+        let b := (x : ℝ) ^ (5 / 4 : ℝ)
+        LpfBaselineAux.primeMass x W (fun p => (p : ℝ) ≤ a) ≤
+          (1 / 6 + 2862 / 100000 + 8608 / 100000 + 3102 / 100000 + 35 / 100000 + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => a < (p : ℝ) ∧ (p : ℝ) ≤ b) ≤
+          (29 / 72 - 5979 / 100000 - endpointRecursiveBlockSaving r x + e x) * M) :
+    ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ e : ℕ → ℝ, (∀ᶠ x : ℕ in atTop, e x < 1 / 300000) ∧ ∀ᶠ x : ℕ in atTop,
+        let W (n : ℕ) := (w ((n : ℝ) / x)).re
+        let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+        let a := (x : ℝ) ^ (7 / 6 : ℝ)
+        let b := (x : ℝ) ^ (5 / 4 : ℝ)
+        let c := (x : ℝ) ^ (13230101 / 10000000 : ℝ)
+        LpfBaselineAux.primeMass x W (fun p => (p : ℝ) ≤ a) ≤
+          (1 / 6 + 2862 / 100000 + 8608 / 100000 + 3102 / 100000 + 35 / 100000 + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => a < (p : ℝ) ∧ (p : ℝ) ≤ b) ≤
+          (29 / 72 - 5979 / 100000 - endpointRecursiveBlockSaving r x + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => b < (p : ℝ) ∧ (p : ℝ) ≤ c) ≤
+          (2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + e x) * M := by
+  intro w hw hSupp hI
+  obtain ⟨E, hE, hT⟩ := hType w hw hSupp hI
+  obtain ⟨e, he, hB⟩ := hBands w hw hSupp hI
+  have hSupp' : Function.support (w : ℝ → ℂ) ⊆ Set.Ioc 1 2 := by
+    intro t ht
+    have ht' : t ∈ Set.Ioo (1 : ℝ) 2 := by
+      by_contra h
+      exact ht (hSupp t h)
+    exact Set.Ioo_subset_Ioc_self ht'
+  have hν'' : ν ≤ 1 / 100 := hν'.trans (by norm_num)
+  let η : ℝ := 1 / 1000000
+  have hη : 0 < η := by norm_num [η]
+  have hTail := mps_tail_prime_mass_of_uniform_typeI w (fun t => ⟨(hw t).1, (hw t).2.1⟩)
+    hSupp' hI hr hr₂ hν hν'' hη E hE hT
+  let err (x : ℕ) := max (e x) (3 * ν + η)
+  have hSmall : 3 * ν + η < 1 / 300000 := by unfold η; linarith only [hν']
+  refine ⟨err, he.mono (fun _ hx => max_lt hx hSmall), ?_⟩
+  filter_upwards [hB, hTail, eventually_ge_atTop (1 : ℕ)] with x hxB hxC hx
+  obtain ⟨hxA, hxB⟩ := hxB
+  let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+  have hM : 0 ≤ M := mul_nonneg (mul_nonneg hI.le (Nat.cast_nonneg _))
+    (Real.log_nonneg (by exact_mod_cast hx : (1 : ℝ) ≤ x))
+  refine ⟨hxA.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl (le_max_left _ _)) hM),
+    hxB.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl (le_max_left _ _)) hM), ?_⟩
+  exact hxC.trans (mul_le_mul_of_nonneg_right (by
+    rw [add_assoc]
+    exact add_le_add le_rfl (le_max_right _ _)) hM)
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_early_middle_bands {r ν : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2)
+    (hν : 0 < ν) (hν' : ν ≤ 1 / (10 : ℝ) ^ 20)
+    (hSave : ∀ᶠ x : ℕ in atTop, (3170 : ℝ) / 100000 < endpointRecursiveBlockSaving r x)
+    (hInputs : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Icc (0 : ℝ) 1) →
+      (Function.support (w : ℝ → ℂ) ⊆ Ioc 1 2) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ d : ℝ, 0 < d ∧
+        (∀ᶠ x : ℝ in atTop, ∀ P : ℝ, x ≤ P → P ≤ x ^ (13231 / 10000 : ℝ) →
+          smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - d)) ∧
+        (∀ᶠ x : ℝ in atTop,
+          FundamentalSourceTypeII (fun k => (realRootWindowError w x ((∫ t, (w t).re) * x) k : ℂ)) x ν 1 (x ^ (1 - d)))) :
+    ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ e : ℕ → ℝ, (∀ᶠ x : ℕ in atTop, e x < 1 / 300000) ∧ ∀ᶠ x : ℕ in atTop,
+        let W (n : ℕ) := (w ((n : ℝ) / x)).re
+        let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+        let a := (x : ℝ) ^ (7 / 6 : ℝ)
+        let b := (x : ℝ) ^ (5 / 4 : ℝ)
+        LpfBaselineAux.primeMass x W (fun p => (p : ℝ) ≤ a) ≤
+          (1 / 6 + 2862 / 100000 + 8608 / 100000 + 3102 / 100000 + 35 / 100000 + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => a < (p : ℝ) ∧ (p : ℝ) ≤ b) ≤
+          (29 / 72 - 5979 / 100000 - endpointRecursiveBlockSaving r x + e x) * M := by
+  have hν₀ : ν ≤ 1 / 10000000 := hν'.trans (by norm_num)
+  have hνs : ν ≤ 1 / 1000 := hν'.trans (by norm_num)
+  have hνg : 4 * ν ≤ gridUnit switchingGridScale 1 := by
+    norm_num [gridUnit,switchingGridScale]
+    linarith only [hν']
+  let hCast := tendsto_natCast_atTop_atTop (R := ℝ)
+  have hSupport (w : 𝓢(ℝ, ℂ)) (hw : ∀ t ∉ Ioo (1 : ℝ) 2, w t = 0) :
+      Function.support (w : ℝ → ℂ) ⊆ Ioc 1 2 := by
+    intro t ht
+    exact Ioo_subset_Ioc_self (by by_contra h; exact ht (hw t h))
+  intro w hw hSupp hI
+  let η : ℝ := 1 / 1000000
+  let eG : ℝ := η / (2 * (((5 / 4 : ℝ) - 7 / 6 + 3) / Real.log r))
+  let err : ℝ := 46 * ν + η
+  have hη : 0 < η := by norm_num [η]
+  have heG : 0 < eG := div_pos hη (mul_pos (by norm_num) (div_pos (by norm_num) (Real.log_pos hr)))
+  have hSupp' := hSupport w hSupp
+  obtain ⟨d,hd,hTypeI,hTypeII⟩ := hInputs w hw hSupp' hI
+  have hTypeI' : ∀ᶠ x : ℝ in atTop, ∀ α ∈ Icc (1 : ℝ) (5 / 4),
+      smoothRootTypeIDiscrepancy w x r (x ^ α) ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - d) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ),hTypeI] with x hx hT
+    intro α hα
+    apply hT (x ^ α)
+    · simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hx hα.1
+    · exact Real.rpow_le_rpow_of_exponent_le hx (hα.2.trans (by norm_num))
+  have hEarly := early_prime_band_of_uniform_analytic_power w hw hSupp' hr hr₂ hν (hν'.trans (by norm_num))
+    hd hη hI hTypeI' hTypeII
+  have hGrid := (eventually_all_finset (Finset.range 256)).2 (fun i hi =>
+    recursive_grid_observed_window_saving w (fun t => (hw t).2.1) hSupp' hr hr₂ hd hν hνs hνg heG hI
+      hTypeI' hTypeII (Finset.mem_range.mp hi))
+  have hTypeINat : ∀ᶠ x : ℕ in atTop, ∀ P : ℝ, (x : ℝ) ≤ P → P ≤ (x : ℝ) ^ (5 / 4 : ℝ) →
+      smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊(x : ℝ) ^ (1 / 2 - ν)⌋₊ ≤ (x : ℝ) * (x : ℝ) ^ (-d) := by
+    filter_upwards [eventually_gt_atTop (1 : ℕ),hCast.eventually hTypeI] with x hx h
+    intro P hP hUP
+    have hx₁ : (1 : ℝ) < x := by exact_mod_cast hx
+    exact (h P hP (hUP.trans (Real.rpow_le_rpow_of_exponent_le hx₁.le (by norm_num)))).trans_eq (by
+      rw [show 1 - d = 1 + (-d) by ring,Real.rpow_add (zero_lt_one.trans hx₁),Real.rpow_one])
+  have hSix : ∀ᶠ x : ℝ in atTop, SixthBranchTypeII w x ((∫ t, (w t).re) * x) ν (x ^ (1 - d)) := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ),hTypeII] with x hx h
+    exact sixth_branch_typeII_of_common_source w hx hν.le (hνs.trans (by norm_num)) h
+  have hGrid' : ∀ᶠ x : ℕ in atTop, ∀ i ∈ Finset.range 256, ∀ α ∈ Icc (recursiveGridLeft i) (recursiveGridRight i),
+      0 < recursiveGridCellSaving i →
+      let P := (x : ℝ) ^ α
+      let W (k : ℕ) := observedTailPrimeWeight w x r P k / ((∫ t, (w t).re) * (x : ℝ))
+      let Z := ⌊(x : ℝ) ^ recursiveLowerBand α ν⌋₊ + 1
+      weightedRoughSum W ⌊2 * P⌋₊ 1 Z ≤
+        (4 * α - gridUnit switchingGridScale (recursiveGridCellSaving i)) * Real.log r + eG := hGrid
+  have hMiddle := middle_prime_band_of_uniform_typeI_typeII_and_grid w (fun t => ⟨(hw t).1,(hw t).2.1⟩)
+    hSupp' hI hr hr₂ hν hν' hd hη (fun x => x ^ (-d)) (tendsto_rpow_neg_atTop hd) hTypeINat hSix hGrid'
+  refine ⟨fun _ => err,Eventually.of_forall (fun _ => ?_),?_⟩
+  · unfold err η
+    linarith only [hν']
+  filter_upwards [eventually_ge_atTop (1 : ℕ),hEarly,hMiddle] with x hx hA hB
+  let M := (∫ t, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+  have hM : 0 ≤ M := mul_nonneg (mul_nonneg hI.le (Nat.cast_nonneg _))
+    (Real.log_nonneg (by exact_mod_cast hx : (1 : ℝ) ≤ x))
+  refine ⟨hA.trans (mul_le_mul_of_nonneg_right ?_ hM),hB.trans (mul_le_mul_of_nonneg_right ?_ hM)⟩ <;>
+    unfold err <;> linarith only [hν]
+
+theorem mps_full_fourth_band_budget {saving err : ℝ}
+    (hsave : (3170 : ℝ) / 100000 < saving) (he : err < 1 / 300000) :
+    (1 / 6 + 2862 / 100000 + 8608 / 100000 + 3102 / 100000 + 35 / 100000 + err) +
+      (29 / 72 - 5979 / 100000 - saving + err) +
+      (2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + err) ≤ 1 - 1 / 40000 := by
+  linarith only [hsave, he]
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_smooth_upper_of_bands {r : ℝ} (hr : 1 < r)
+    (hSave : ∀ᶠ x : ℕ in atTop, (3170 : ℝ) / 100000 < endpointRecursiveBlockSaving r x)
+    (hEst : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ e : ℕ → ℝ, (∀ᶠ x : ℕ in atTop, e x < 1 / 300000) ∧ ∀ᶠ x : ℕ in atTop,
+        let W (n : ℕ) := (w ((n : ℝ) / x)).re
+        let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+        let a := (x : ℝ) ^ (7 / 6 : ℝ)
+        let b := (x : ℝ) ^ (5 / 4 : ℝ)
+        let c := (x : ℝ) ^ (13230101 / 10000000 : ℝ)
+        LpfBaselineAux.primeMass x W (fun p => (p : ℝ) ≤ a) ≤
+          (1 / 6 + 2862 / 100000 + 8608 / 100000 + 3102 / 100000 + 35 / 100000 + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => a < (p : ℝ) ∧ (p : ℝ) ≤ b) ≤
+          (29 / 72 - 5979 / 100000 - endpointRecursiveBlockSaving r x + e x) * M ∧
+        LpfBaselineAux.primeMass x W (fun p => b < (p : ℝ) ∧ (p : ℝ) ≤ c) ≤
+          (2 * ((13230101 / 10000000 : ℝ) ^ 2 - (5 / 4 : ℝ) ^ 2) + e x) * M) :
+    ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∀ᶠ x : ℕ in atTop,
+        LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / x)).re)
+          (fun p => (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ)) ≤
+          ((1 : ℝ) - 1 / 40000) * ((∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)) := by
+  intro w hw hSupp hInt
+  obtain ⟨e, he, hE⟩ := hEst w hw hSupp hInt
+  filter_upwards [hE, hSave, eventually_gt_atTop (1 : ℕ), he] with x hₑ hsave hx herr
+  let W (n : ℕ) := (w ((n : ℝ) / x)).re
+  let M := (∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)
+  let a := (x : ℝ) ^ (7 / 6 : ℝ)
+  let b := (x : ℝ) ^ (5 / 4 : ℝ)
+  let c := (x : ℝ) ^ (13230101 / 10000000 : ℝ)
+  have hx₁ : (1 : ℝ) ≤ x := by exact_mod_cast hx.le
+  have ha : a ≤ b := Real.rpow_le_rpow_of_exponent_le hx₁ (by norm_num)
+  have hb : b ≤ c := Real.rpow_le_rpow_of_exponent_le hx₁ (by norm_num)
+  have hM : 0 ≤ M := mul_nonneg (mul_nonneg hInt.le (by positivity)) (Real.log_nonneg hx₁)
+  have hSplit₁ := primeMass_partition_boundary x W (fun p => (p : ℝ) ≤ c) (fun p => (p : ℝ) ≤ b)
+  have hSplit₂ := primeMass_partition_boundary x W (fun p => (p : ℝ) ≤ b) (fun p => (p : ℝ) ≤ a)
+  have hLeft {p : ℕ} : ((p : ℝ) ≤ c ∧ (p : ℝ) ≤ b) ↔ (p : ℝ) ≤ b :=
+    ⟨fun h => h.2, fun h => ⟨h.trans hb, h⟩⟩
+  have hMid {p : ℕ} : ((p : ℝ) ≤ b ∧ (p : ℝ) ≤ a) ↔ (p : ℝ) ≤ a :=
+    ⟨fun h => h.2, fun h => ⟨h.trans ha, h⟩⟩
+  have h12 (z : ℝ) : (fun p : ℕ => (p : ℝ) ≤ z ∧ ¬(p : ℝ) ≤ a) =
+      (fun p : ℕ => a < (p : ℝ) ∧ (p : ℝ) ≤ z) := by
+    funext p
+    exact propext (by rw [not_le]; exact and_comm)
+  have h13 : (fun p : ℕ => (p : ℝ) ≤ c ∧ ¬(p : ℝ) ≤ b) =
+      (fun p : ℕ => b < (p : ℝ) ∧ (p : ℝ) ≤ c) := by
+    funext p
+    exact propext (by rw [not_le]; exact and_comm)
+  simp only [hLeft, h13] at hSplit₁
+  simp only [hMid, h12] at hSplit₂
+  change LpfBaselineAux.primeMass x W (fun p => (p : ℝ) ≤ c) ≤
+    ((1 : ℝ) - 1 / 40000) * M
+  rw [hSplit₁, hSplit₂]
+  change (3170 : ℝ) / 100000 < endpointRecursiveBlockSaving r x at hsave
+  obtain ⟨hA, hB, hC⟩ := hₑ
+  refine (add_le_add (add_le_add hA hB) hC).trans ?_
+  have hCoeff := mps_full_fourth_band_budget hsave herr
+  simpa only [add_mul] using mul_le_mul_of_nonneg_right hCoeff hM
+
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 3200000 in
+theorem mps_smooth_upper_of_uniform_analytic_power {r ν : ℝ} (hr : 1 < r) (hr₂ : r ^ 2 ≤ 2)
+    (hν : 0 < ν) (hν' : ν ≤ 1 / (10 : ℝ) ^ 20)
+    (hSave : ∀ᶠ x : ℕ in atTop, (3170 : ℝ) / 100000 < endpointRecursiveBlockSaving r x)
+    (hInputs : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Icc (0 : ℝ) 1) →
+      (Function.support (w : ℝ → ℂ) ⊆ Ioc 1 2) → (0 < ∫ t : ℝ, (w t).re) →
+      ∃ d : ℝ, 0 < d ∧
+        (∀ᶠ x : ℝ in atTop, ∀ P : ℝ, x ≤ P → P ≤ x ^ (13231 / 10000 : ℝ) →
+          smoothRootTypeIDiscrepancy w x r P ((∫ t, (w t).re) * x) ⌊x ^ (1 / 2 - ν)⌋₊ ≤ x ^ (1 - d)) ∧
+        (∀ᶠ x : ℝ in atTop,
+          FundamentalSourceTypeII (fun k => (realRootWindowError w x ((∫ t, (w t).re) * x) k : ℂ)) x ν 1 (x ^ (1 - d)))) :
+    ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∀ᶠ x : ℕ in atTop,
+        LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / x)).re)
+          (fun p => (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ)) ≤
+          ((1 : ℝ) - 1 / 40000) * ((∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)) := by
+  have hν₀ : ν ≤ 1 / 10000000 := hν'.trans (by norm_num)
+  have hνs : ν ≤ 1 / 1000 := hν'.trans (by norm_num)
+  have hνg : 4 * ν ≤ gridUnit switchingGridScale 1 := by
+    norm_num [gridUnit,switchingGridScale]
+    linarith only [hν']
+  let hCast := tendsto_natCast_atTop_atTop (R := ℝ)
+  have hSupport (w : 𝓢(ℝ, ℂ)) (hw : ∀ t ∉ Ioo (1 : ℝ) 2, w t = 0) :
+      Function.support (w : ℝ → ℂ) ⊆ Ioc 1 2 := by
+    intro t ht
+    exact Ioo_subset_Ioc_self (by by_contra h; exact ht (hw t h))
+  apply mps_smooth_upper_of_bands hr hSave
+  apply mps_expanded_fourth_bands_of_two_and_uniform_typeI hr hr₂ hν hν₀
+  · intro w hw hSupp hI
+    obtain ⟨d,hd,hType,_⟩ := hInputs w hw (hSupport w hSupp) hI
+    refine ⟨fun x => x ^ (-d),tendsto_rpow_neg_atTop hd,?_⟩
+    filter_upwards [eventually_gt_atTop (1 : ℕ),hCast.eventually hType] with x hx hT
+    intro P hP hUP
+    have hx₁ : (1 : ℝ) < x := by exact_mod_cast hx
+    have hx₀ := zero_lt_one.trans hx₁
+    refine (tail_window_typei_of_smooth_typei w hx₀).trans ((hT P hP (hUP.trans
+      (Real.rpow_le_rpow_of_exponent_le hx₁.le (by norm_num)))).trans_eq ?_)
+    rw [show 1 - d = 1 + (-d) by ring,Real.rpow_add hx₀,Real.rpow_one]
+  · exact mps_early_middle_bands hr hr₂ hν hν' hSave hInputs
+
+
+theorem actual_smooth_upper :
+    ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∀ᶠ x : ℕ in atTop,
+        LpfBaselineAux.primeMass x (fun n => (w ((n : ℝ) / x)).re)
+          (fun p => (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ)) ≤
+          ((1 : ℝ) - 1 / 40000) * ((∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ)) := by
+  let r : ℝ := 5 / 4
+  let ν : ℝ := 1 / 10 ^ 20
+  have hr : 1 < r := by norm_num [r]
+  have hr₂ : r ^ 2 ≤ 2 := by norm_num [r]
+  have hν : 0 < ν := by norm_num [ν]
+  apply mps_smooth_upper_of_uniform_analytic_power hr hr₂ hν (le_refl ν)
+  · exact recursive_grid_logarithmic_blocks_eventually_lower hr recursive_grid_sum_unscaled
+  · intro w hw hSupp hI
+    exact ⟨ν / 16, by positivity,
+      mps_uniform_analytic_power
+        hr hr₂ hν (by norm_num [ν]) w
+        (fun t => (hw t).1) (hSupp.trans Set.Ioc_subset_Icc_self)⟩
+
+end Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+
+namespace Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+open Filter Finset Set
+
+set_option maxRecDepth 2000 in
+theorem moving_cutoff_eventually :
+    ∀ᶠ x : ℕ in atTop, ∀ n p : ℕ, n ≤ 2*x →
+      p^100000 ≤ n^132301 →
+      (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ) := by
+  let α : ℝ := 132301 / 100000
+  let β : ℝ := 13230101 / 10000000
+  have hgap : 0 < β - α := by norm_num [α, β]
+  have hlarge : ∀ᶠ x : ℕ in atTop, (2 : ℝ)^α ≤ (x : ℝ)^(β-α) :=
+    ((tendsto_rpow_atTop hgap).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))).eventually
+      (eventually_ge_atTop _)
+  filter_upwards [hlarge, eventually_gt_atTop (0 : ℕ)] with x hx hx0
+  intro n p hn hp
+  have hxR : (0 : ℝ) < x := by exact_mod_cast hx0
+  have hnR : (n : ℝ) ≤ 2*(x : ℝ) := by exact_mod_cast hn
+  have hpR : (p : ℝ)^100000 ≤ (n : ℝ)^132301 := by exact_mod_cast hp
+  have hpow : ((n : ℝ)^α)^100000 = (n : ℝ)^132301 := by
+    rw [← Real.rpow_mul_natCast (Nat.cast_nonneg n)]
+    norm_num [α, Real.rpow_natCast]
+  have hpn : (p : ℝ) ≤ (n : ℝ)^α :=
+    le_of_pow_le_pow_left₀ (by norm_num : (100000 : ℕ) ≠ 0)
+      (Real.rpow_nonneg (Nat.cast_nonneg n) _) (hpR.trans_eq hpow.symm)
+  refine hpn.trans ((Real.rpow_le_rpow (Nat.cast_nonneg n) hnR
+    (by norm_num [α])).trans ?_)
+  rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hxR.le]
+  calc
+    (2 : ℝ)^α * (x : ℝ)^α ≤ (x : ℝ)^(β-α) * (x : ℝ)^α :=
+      mul_le_mul_of_nonneg_right hx (Real.rpow_nonneg hxR.le _)
+    _ = (x : ℝ)^β := by rw [← Real.rpow_add hxR, sub_add_cancel]
+
+theorem repeat_log_bound {x : ℕ} (hx : 3 ≤ x) :
+    Real.log (((2*x)^2+1 : ℕ) : ℝ) ≤ 4*Real.log (x : ℝ) := by
+  have hxR : (3 : ℝ) ≤ x := by exact_mod_cast hx
+  have hpow : (((2*x)^2+1 : ℕ) : ℝ) ≤ (x : ℝ)^4 := by
+    push_cast
+    have hx2 : (9 : ℝ) ≤ (x : ℝ)^2 := by nlinarith
+    nlinarith [sq_nonneg ((x : ℝ)^2-4)]
+  calc
+    _ ≤ Real.log ((x : ℝ)^4) := Real.log_le_log (by positivity) hpow
+    _ = _ := by rw [Real.log_pow]; norm_num
+
+end Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+
+namespace Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+open Filter Finset MeasureTheory Set
+open LpfBaselineAux LpfBaselineRootPhases LpfBaselineDensity
+open scoped Classical SchwartzMap Topology ContDiff
+
+theorem primeMass_mono_weight (x : ℕ) (W V : ℕ → ℝ) (keep : ℕ → Prop)
+    (hWV : ∀ n ∈ Finset.Ioc x (2*x), W n ≤ V n) :
+    primeMass x W keep ≤ primeMass x V keep := by
+  classical
+  unfold primeMass
+  apply Finset.sum_le_sum
+  intro n hn
+  exact mul_le_mul_of_nonneg_right (hWV n hn)
+    (Finset.sum_nonneg (fun p _ => Real.log_natCast_nonneg p))
+
+theorem primeMass_mono_cut (x : ℕ) (W : ℕ → ℝ) (a b : ℕ → Prop)
+    (hW : ∀ n ∈ Finset.Ioc x (2*x), 0 ≤ W n)
+    (hab : ∀ p, a p → b p) :
+    primeMass x W a ≤ primeMass x W b := by
+  classical
+  unfold primeMass
+  apply Finset.sum_le_sum
+  intro n hn
+  apply mul_le_mul_of_nonneg_left _ (hW n hn)
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro p hp
+    obtain ⟨hpf, hx, ha⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hpf, hx, hab p ha⟩
+  · intro p _ _
+    exact Real.log_natCast_nonneg p
+
+theorem primeMass_cut_weight_loss {x : ℕ} (hx : 3 ≤ x) (W : ℕ → ℝ)
+    (keep : ℕ → Prop) (hW : ∀ n ∈ Finset.Ioc x (2*x), W n ≤ 1) :
+    primeMass x (fun _ => 1) keep - primeMass x W keep ≤
+      (∑ n ∈ Finset.Ioc x (2*x), (1-W n)) * (4*Real.log (x : ℝ)) := by
+  have htotal := weighted_prime_mass_loss hx W hW
+  have hone := primeMass_partition_boundary x (fun _ => 1) (fun _ => True) keep
+  have hw := primeMass_partition_boundary x W (fun _ => True) keep
+  simp only [true_and] at hone hw
+  have hrest := primeMass_mono_weight x W (fun _ => 1) (fun p => ¬keep p) hW
+  linarith only [htotal, hone, hw, hrest]
+
+theorem fixed_sharp_upper_of_smooth
+    (hupper : ∀ w : 𝓢(ℝ, ℂ), (∀ t, (w t).im = 0 ∧ (w t).re ∈ Set.Icc 0 1) →
+      (∀ t ∉ Set.Ioo (1 : ℝ) 2, w t = 0) → (0 < ∫ t : ℝ, (w t).re) →
+      ∀ᶠ x : ℕ in atTop,
+        primeMass x (fun n => (w ((n : ℝ) / x)).re)
+          (fun p => (p : ℝ) ≤ (x : ℝ) ^ (13230101 / 10000000 : ℝ)) ≤
+          ((1 : ℝ) - 1 / 40000) * ((∫ t : ℝ, (w t).re) * (x : ℝ) * Real.log (x : ℝ))) :
+    ∀ᶠ x : ℕ in atTop,
+      primeMass x (fun _ => 1)
+        (fun p => (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ)) ≤
+        (1-1/50000 : ℝ)*(x : ℝ)*Real.log (x : ℝ) := by
+  let δ : ℝ := 1/100000000
+  have hδ : 0 < δ := by norm_num [δ]
+  have hδ' : δ ≤ 1/4 := by norm_num [δ]
+  have hCD : ContDiff ℝ ∞ (smoothWindow δ) := by unfold smoothWindow; fun_prop
+  let w := (smooth_window_hasCompactSupport hδ).toSchwartzMap
+    (Complex.ofRealCLM.contDiff.comp hCD)
+  have hwReal (t : ℝ) : (w t).re = smoothWindow δ t := by
+    change (Complex.ofReal (smoothWindow δ t)).re = _
+    simp
+  have hI : (∫ t : ℝ, (w t).re) = ∫ t : ℝ, smoothWindow δ t :=
+    integral_congr_ae (Eventually.of_forall hwReal)
+  obtain ⟨hLow, hUp⟩ := smooth_window_integral_bounds hδ hδ'
+  have hw : ∀ t, (w t).im = 0 ∧ (w t).re ∈ Icc (0 : ℝ) 1 := by
+    intro t
+    refine ⟨rfl, ?_⟩
+    rw [hwReal]
+    exact smooth_window_mem_unit δ t
+  have hSupp : ∀ t ∉ Ioo (1 : ℝ) 2, w t = 0 := by
+    intro t ht
+    change Complex.ofReal (smoothWindow δ t) = 0
+    rw [smooth_window_eq_zero hδ ht, Complex.ofReal_zero]
+  have hInt : 0 < ∫ t : ℝ, (w t).re := by rw [hI]; norm_num [δ] at hLow; linarith
+  filter_upwards [hupper w hw hSupp hInt,
+    eventually_ge_atTop (4000000 : ℕ)] with x hu hx
+  have hx3 : 3 ≤ x := by omega
+  have hx0 : 0 < x := by omega
+  have hxR : (4000000 : ℝ) ≤ x := by exact_mod_cast hx
+  have hxL : 0 ≤ Real.log (x : ℝ) := Real.log_natCast_nonneg x
+  have hmiss := smooth_window_sample_loss hδ (by norm_num [δ]) hx0
+  have hcount := primeMass_cut_weight_loss hx3 (fun n => (w ((n : ℝ)/x)).re)
+    (fun p => (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ))
+    (fun n _ => (hw _).2.2)
+  simp_rw [← hwReal] at hmiss
+  have hcost : (2*δ*(x : ℝ)+2)*(4*Real.log (x : ℝ)) ≤
+      (1/200000 : ℝ)*(x : ℝ)*Real.log (x : ℝ) := by
+    have hc : (2*δ*(x : ℝ)+2)*4 ≤ (1/200000 : ℝ)*(x : ℝ) := by
+      dsimp only [δ]
+      nlinarith only [hxR]
+    simpa only [mul_assoc] using mul_le_mul_of_nonneg_right hc hxL
+  have hcost' := (mul_le_mul_of_nonneg_right hmiss (by positivity : 0 ≤ 4*Real.log (x : ℝ))).trans hcost
+  have hm : (∫ t : ℝ, (w t).re)*(x : ℝ)*Real.log (x : ℝ) ≤
+      (x : ℝ)*Real.log (x : ℝ) := by
+    rw [hI]
+    simpa using mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hUp (by positivity : (0 : ℝ) ≤ x)) hxL
+  have hu' := hu.trans (mul_le_mul_of_nonneg_left hm
+    (by norm_num : (0 : ℝ) ≤ 1-1/40000))
+  linarith only [hu', hcount, hcost']
+
+noncomputable def movingMass (x : ℕ) : ℝ :=
+  Finset.sum (Finset.Ioc x (2*x)) (fun (n : ℕ) =>
+    Finset.sum ((n^2+1).primeFactors.filter
+      (fun (p : ℕ) => x < p ∧ p^100000 ≤ n^132301))
+      (fun (p : ℕ) => (((n^2+1).factorization p : ℕ) : ℝ)*Real.log (p : ℝ)))
+
+theorem nat_weight_split (k : ℕ) (hk : 1 ≤ k) (l : ℝ) :
+    (k : ℝ)*l = l + ((k-1 : ℕ) : ℝ)*l := by
+  rw [Nat.cast_sub hk]
+  push_cast
+  ring
+
+theorem nat_weight_sum_split (A : Finset ℕ) (f : ℕ → ℕ) (l : ℕ → ℝ)
+    (hf : ∀ p ∈ A, 1 ≤ f p) :
+    A.sum (fun p => (f p : ℝ)*l p) =
+      A.sum l + A.sum (fun p => ((f p-1 : ℕ) : ℝ)*l p) := by
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl (fun p hp => nat_weight_split _ (hf p hp) _)
+
+theorem weighted_subset_sum {A D C : Finset ℕ} (f : ℕ → ℕ) (l : ℕ → ℝ)
+    (hf : ∀ p ∈ A, 1 ≤ f p) (hAD : A ⊆ D) (hAC : A ⊆ C)
+    (hl : ∀ p, 0 ≤ l p) :
+    A.sum (fun p => (f p : ℝ)*l p) ≤
+      D.sum l + C.sum (fun p => ((f p-1 : ℕ) : ℝ)*l p) := by
+  refine (nat_weight_sum_split A f l hf).le.trans (add_le_add ?_ ?_)
+  · exact Finset.sum_le_sum_of_subset_of_nonneg hAD (fun p _ _ => hl p)
+  · exact Finset.sum_le_sum_of_subset_of_nonneg hAC
+      (fun p _ _ => mul_nonneg (Nat.cast_nonneg _) (hl p))
+
+set_option maxHeartbeats 800000 in
+set_option maxRecDepth 2000 in
+theorem weighted_cut_le_fixed_add_repeat {x : ℕ} (hx : 1 ≤ x)
+    (P : ℕ → ℕ → Prop) (keep : ℕ → Prop)
+    [∀ n, DecidablePred (P n)]
+    (hcut : ∀ n p : ℕ, n ≤ 2*x → P n p → keep p) :
+    (Finset.sum (Finset.Ioc x (2*x)) (fun (n : ℕ) =>
+      Finset.sum ((n^2+1).primeFactors.filter (fun p => x < p ∧ P n p))
+        (fun (p : ℕ) => (((n^2+1).factorization p : ℕ) : ℝ)*Real.log (p : ℝ)))) ≤
+      primeMass x (fun _ => 1) keep + Real.log (((2*x)^2+1 : ℕ) : ℝ) := by
+  classical
+  have hrepeat := Conjectures.QuadraticPrimes.MidRepeatBlockCost x hx
+  dsimp only at hrepeat
+  refine le_trans ?_ (add_le_add le_rfl hrepeat)
+  rw [primeMass, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro n hn
+  rw [one_mul]
+  apply weighted_subset_sum (fun (p : ℕ) => ((n^2+1 : ℕ).factorization p : ℕ))
+    (fun (p : ℕ) => Real.log (p : ℝ))
+  · intro p hp
+    obtain ⟨hpp, hdvd, hn0⟩ := Nat.mem_primeFactors.mp (Finset.mem_filter.mp hp).1
+    exact (Nat.Prime.dvd_iff_one_le_factorization hpp hn0).mp hdvd
+  · intro p hp
+    obtain ⟨hpf, hpx, hpow⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hpf, hpx, hcut n p (Finset.mem_Ioc.mp hn).2 hpow⟩
+  · intro p hp
+    obtain ⟨hpf, hpx, _⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hpf, hpx⟩
+  · exact Real.log_natCast_nonneg
+
+theorem movingMass_le_fixed_add_repeat {x : ℕ} (hx : 1 ≤ x)
+    (hcut : ∀ n p : ℕ, n ≤ 2*x → p^100000 ≤ n^132301 →
+      (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ)) :
+    movingMass x ≤ primeMass x (fun _ => 1)
+      (fun p => (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ)) +
+      Real.log (((2*x)^2+1 : ℕ) : ℝ) :=
+  weighted_cut_le_fixed_add_repeat hx (fun n p => p^100000 ≤ n^132301)
+    (fun p => (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ)) hcut
+
+theorem moving_upper_of_fixed
+    (hfixed : ∀ᶠ x : ℕ in atTop,
+      primeMass x (fun _ => 1)
+        (fun p => (p : ℝ) ≤ (x : ℝ)^(13230101/10000000 : ℝ)) ≤
+        (1-1/50000 : ℝ)*(x : ℝ)*Real.log (x : ℝ)) :
+    ∀ᶠ x : ℕ in atTop,
+      movingMass x ≤ (1-1/100000 : ℝ)*(x : ℝ)*Real.log (x : ℝ) := by
+  filter_upwards [hfixed, moving_cutoff_eventually,
+    eventually_ge_atTop (4000000 : ℕ)] with x hsharp hcut hx
+  have hx3 : 3 ≤ x := by omega
+  have hxR : (4000000 : ℝ) ≤ x := by exact_mod_cast hx
+  have hxL : 0 ≤ Real.log (x : ℝ) := Real.log_natCast_nonneg x
+  have hr := repeat_log_bound hx3
+  have hc : 4*Real.log (x : ℝ) ≤ (1/200000 : ℝ)*(x : ℝ)*Real.log (x : ℝ) := by
+    have hc : (4 : ℝ) ≤ (1/200000 : ℝ)*(x : ℝ) := by nlinarith only [hxR]
+    exact mul_le_mul_of_nonneg_right hc hxL
+  have hm := movingMass_le_fixed_add_repeat (by omega : 1 ≤ x) hcut
+  have hxM : 0 ≤ (x : ℝ)*Real.log (x : ℝ) := mul_nonneg (Nat.cast_nonneg x) hxL
+  linarith only [hsharp, hm, hr, hc, hxM]
+
+end Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+
+namespace Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+open Filter
+
+theorem actual_moving_upper :
+    ∀ᶠ x : ℕ in atTop,
+      movingMass x ≤ (1-1/100000 : ℝ)*(x : ℝ)*Real.log (x : ℝ) :=
+  moving_upper_of_fixed (fixed_sharp_upper_of_smooth actual_smooth_upper)
+
+end Conjectures.QuadraticPrimes.MiddlePrimeSavingAux
+
+theorem Conjectures.QuadraticPrimes.MiddlePrimeSaving :
+    let w := fun (n p : ℕ) => (((n^2+1).factorization p : ℕ) : ℝ) * Real.log (p:ℝ); let middle := fun (x : ℕ) => Finset.sum (Finset.Ioc x (2*x)) (fun n => Finset.sum ((n^2+1).primeFactors.filter (fun p => x < p ∧ p^100000 ≤ n^132301)) (w n)); ∃ d : ℝ, 0 < d ∧ ∀ B : ℕ, ∃ x : ℕ, B < x ∧ middle x ≤ (1-d)*(x:ℝ)*Real.log (x:ℝ) := by
+  dsimp only
+  refine ⟨1/100000, by norm_num, ?_⟩
+  intro B
+  obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp MiddlePrimeSavingAux.actual_moving_upper
+  refine ⟨max X (B+1), by omega, ?_⟩
+  exact hX _ (le_max_left _ _)
+
+
+end

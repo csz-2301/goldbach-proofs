@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-circle-peripheral-loss",
+  "statement": "by\n  classical\n  exact\n    let w : ℕ → ℝ := fun m : ℕ => if m.Prime then Real.log (m : ℝ) else 0\n    let F (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Icc 1 (2 * n ^ 2),\n        (w m : ℂ) * Complex.exp (((2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let D (n : ℕ) (t : ℝ) : ℂ :=\n      ∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n),\n        Complex.exp (((-2 * Real.pi * (m : ℝ) * t : ℝ) : ℂ) * Complex.I)\n    let f (n : ℕ) (t : ℝ) : ℝ := (F n t * D n t).re\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, -(n : ℝ) ≤ (∫ t in (-1/2 : ℝ)..(-(1 / (n : ℝ))), f n t) + (∫ t in (1 / (n : ℝ))..(1/2 : ℝ), f n t)",
+  "plain_statement": {
+    "zh": "限制中央弧外的净负贡献为至多 n",
+    "en": "Limit the signed loss outside the central arc to n"
+  },
+  "brief": {
+    "zh": "素数对数和截到 2n²，乘以窗口的 Fourier 核。中央弧取 |t|≤1/n。按到小分母有理数的距离分层，对负相位项试用 Vaughan 恒等式与双线性估计。 两题相加给每个充分大的窗至少 n/2 的对数质量。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Multiply the prime log sum through 2n² by the Fourier kernel of the square window. Use |t|≤1/n as the central arc. Group by distance to rationals of small denominator. Use Vaughan’s identity and bilinear estimates on the negative contribution. The two bounds give log mass at least n/2 in each sufficiently large window. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1312.7748",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

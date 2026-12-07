@@ -1,0 +1,23 @@
+{
+  "id": "L-neg-moments-dirichlet-guinand-weil-inequality",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "Dirichlet GRH"
+  ],
+  "depends_on": [
+    "L-neg-moments-beurling-selberg-majorant"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "open MeasureTheory in (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∃ C : ℝ, 0 < C ∧ ∀ (l : ℕ) [NeZero l] (χ : DirichletCharacter ℂ l) (η h t : ℝ), 3 ≤ l → χ.IsPrimitive → 0 < η → η ≤ 1 → 0 < h → let H1 : ℝ := -Real.log (1 - Real.exp (-(η * h))); let Dt : ℝ := Real.log ((l : ℝ) * (2 + |t|)); let b (y : ℝ) : ℝ := if |y| ≤ h then y * ∫ u in Set.Icc η 2, Real.sinh ((h - |y|) * u) / (Real.cosh (h * u) - 1) else 0; -Real.log ‖DirichletCharacter.LFunction χ ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ≤ Dt * H1 / h - (∑ n ∈ Finset.Icc 2 ⌊Real.exp h⌋₊, ((b (Real.log (n : ℝ)) * ArithmeticFunction.vonMangoldt n / (Real.log (n : ℝ) * Real.sqrt (n : ℝ)) : ℝ) : ℂ) * χ (n : ZMod l) * ((n : ℂ) ^ (-(t : ℂ) * Complex.I))).re + C * (1 + H1 / h + (1 + H1) / h ^ 2)",
+  "plain_statement": {
+    "zh": "Dirichlet GRH 下非主本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式（含 t=0，无极点项）",
+    "en": "Unit-normalized Guinand–Weil explicit inequality for primitive L(s, χ) under Dirichlet GRH (all real t, no pole term)"
+  },
+  "brief": {
+    "zh": "论文 Lemma 2.1（导子 l≥3 本原特征）：因为完备 Λ(s, χ) 整函数无极点，对全部 t∈ℝ（含 t=0）均成立且无极点误差 P_t。思路：复用 `L-neg-moments-beurling-selberg-majorant` 的同一整函数 m(v) 与核 b_h，对 Λ(s, χ) 做一阶 Hadamard 展开与 Re s=2,−1 围道移动，精确抵消导子与 digamma 主项得首项系数精确为 1 的 log(l(2+|t|))·H₁/h。本陈述显式保留 RH / Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌下游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Paper Lemma 2.1 for primitive χ mod l (l ≥ 3): cleaner than ζ(s) because the completed L-function is entire (no pole error P_t, valid for all t ∈ ℝ including t = 0). Attack: reuse the exact majorant m(v) and kernel b_h from `L-neg-moments-beurling-selberg-majorant`, combine Hadamard factorization with the Re s = 2, −1 contour shift, and cancel the conductor/digamma main term. The frozen statement keeps RH / Dirichlet GRH as an explicit hypothesis; production also exposes `grh_show_term` (`import Main`), while proving the implication directly keeps the proof reusable upstream. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

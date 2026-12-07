@@ -1,0 +1,21 @@
+{
+  "id": "L-sieve-parity-z9-unconditional-type1-clearance",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [
+    "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_z9_typeI_clearance.py",
+  "statement": "letI := Classical.propDecidable; ∀ (δ A C_coef : ℝ) (k : ℕ), 0 < δ → δ < 1 / 2 → 0 < A → 0 ≤ C_coef → ∃ B K N0 : ℝ, 0 < B ∧ 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (c : ℕ → ℝ), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → (∀ r : ℕ, 1 ≤ r → |c r| ≤ ((Nat.divisors r).card : ℝ) ^ k * (Real.log (N : ℝ)) ^ C_coef) → let D : ℕ := ⌊Real.sqrt ((M * L : ℕ) : ℝ) / (Real.log (N : ℝ)) ^ B⌋₊; let A_D (m n : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 D).filter (fun r => r ∣ (N - m * n)), c r; let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), A_D m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (A_D m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
+  "plain_statement": {
+    "zh": "主目标（Track Z9 定理 Z9-1）· 无条件全偶数双大筛 Type-I 双中心方差清零定理",
+    "en": "Target (Track Z9 Theorem Z9-1) · Unconditional double-large-sieve Type-I clearance for all even N"
+  },
+  "brief": {
+    "zh": "完全无条件（零 GRH！）核心主目标，将上游 `verify_z9_typeI_clearance.py` 对应的解析定理全面 Lean 4 化：对所有大偶数 `N`（含非互素 `gcd(r,N)>1` 精确分层）及任意幂次盒 `M, L ≥ N^δ, M L ≤ N/4`，把全部截断除数 Type-I 矩阵 `A_D(m,n)`（至 `D ≤ √(ML)/(log N)^B`）的双中心化行和方差压至 `O(L² / (log N)^A)`，彻底清零 Type-I，只留 6 变量纯 Type-II 硬核。思路：Hölder 化一次矩 + 除数截断 + 精确 `(a,b,t,P)` 非互素分层 + 双本原乘法大筛（可直接复用站内已验 `SharpMultiplicativeLargeSieve`）+ 缺素因子一致 Siegel–Walfisz。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Completely unconditional (zero GRH!) flagship target formalizing Theorem Z9-1 (`verify_z9_typeI_clearance.py`): for every large even `N` and every fixed-power box `M, L ≥ N^δ, M L ≤ N/4`, clears the doubly-centered Type-I divisor-sum variance up to `D ≤ √(ML)/(log N)^B` to `O(L² / (log N)^A)`, isolating the pure Type-II core. Attack: Hölder + divisor truncation + exact `(a,b,t,P)` non-coprime stratification + double primitive large sieve (reusing `SharpMultiplicativeLargeSieve`) + omitted-Euler uniform Siegel–Walfisz. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

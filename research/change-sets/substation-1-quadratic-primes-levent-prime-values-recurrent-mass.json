@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "quadratic-primes",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-quadratic-primes-levent-prime-values-recurrent-mass",
+  "parent": {
+    "id": "L-quadratic-primes-levent-prime-values-recurrent-mass",
+    "statement_sha256": "f3b43f45288bc5a91665d1222268567ee36bbfe2c05b2c9a2d426cdf90e6f831"
+  },
+  "motivation": {
+    "zh": "新路线 · Levent GRH 与自然扩张 · QP-0069 · 在无界倍增窗中证明二次 Mangoldt 质量有线性下界\n若 n²+1 的素数值在某个阈值后消失，合并下界全落入 cut-0764e… 的同一分离集合，在所有充分大尺度得到 Q(x,z)≥c x/log x。标准上筛给粗筛池 R_x≤C x/log x，从而 Q(x,z)≥(c/C)R_x。若要反驳原有 7/20 上界，还需要 c/C>7/20 或同支撑上的更强下界。",
+    "en": "New route · Levent GRH and natural extensions · QP-0069 · Seek a linear lower bound for quadratic Mangoldt mass on unbounded windows\nIf prime values of n²+1 stop, the entire lower bound falls in the exact separated set in cut-0764e… and gives Q(x,z)≥c x/log x at every large scale. The standard upper sieve gives R_x≤C x/log x for the rough pool, so Q(x,z)≥(c/C)R_x. A contradiction to the existing 7/20 budget needs c/C>7/20 or a sharper lower bound on the same set."
+  },
+  "tasks": [
+    {
+      "id": "L-quadratic-primes-red-b-separated-almost-prime-mass",
+      "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2 + 1\n    let H := fun x : ℕ => x / (Nat.log 2 (2 + x))^2\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ x z : ℕ, N ≤ x →\n      4*x^2 + 1 ≤ z^3 → (z-1)^3 < 4*x^2 + 1 →\n      c * (x : ℝ) / Real.log (x : ℝ) ≤\n        (((Finset.Ioc (x/2) x).filter fun k =>\n          (F k).Prime ∨\n            ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 2*z < p ∧ p < q ∧\n              H x < q-p ∧ F k = p*q).card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 B · 素数值有限时分离半素数的正质量",
+        "en": "Red Team B · Force mass in the separated semiprime band if prime values stop"
+      },
+      "brief": {
+        "zh": "在 x/2<k≤x 上取 F(k)=4k²+1。令 z 为 F(x) 立方根的上取整，H=x/(⌊log₂(2+x)⌋²) 向下取整。证明素数值和 F(k)=pq、2z<p<q、q−p>H 的真双素数值合计至少 c x/log x。可尝试估计线性下筛权在 D=x^(4/3+η) 层的带符号余项，使 log D/log z>2，再用已证边带与近等计数扣除两类损失。可跨题引用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块名，每个模块在文件顶部单独 import。社区模块及其间接依赖合计最多 16 个。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Take F(k)=4k²+1 for x/2<k≤x. Let z be the ceiling of the cube root of F(x) and let H be the rounded cutoff x/(floor(log₂(2+x)))². Seek at least c x/log x values that are prime or are products pq with 2z<p<q and q−p>H. Try to bound the signed remainder of the lower sieve at D=x^(4/3+η), where log D/log z>2. Then subtract the verified edge and near-equal counts. Use verified imports from any desk. Find module names at https://jenkins-hook.goldbach.tech/verified-imports.json. Use one import per line. The limit is 16 community modules, including transitive imports. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://www.impan.pl/shop/publication/transaction/download/product/83561?download.pdf#page=2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-quadratic-primes-first-factor-edge-bands",
+        "L-quadratic-primes-near-equal-semiprime-count"
+      ],
+      "route": "levent-prime-values",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-quadratic-primes-red-b-separated-almost-prime-mass"
+      ],
+      "output": "L-quadratic-primes-levent-prime-values-recurrent-mass",
+      "explanation": {
+        "zh": "若 n²+1 的素数值在某个阈值后消失，合并下界全落入 cut-0764e… 的同一分离集合，在所有充分大尺度得到 Q(x,z)≥c x/log x。标准上筛给粗筛池 R_x≤C x/log x，从而 Q(x,z)≥(c/C)R_x。若要反驳原有 7/20 上界，还需要 c/C>7/20 或同支撑上的更强下界。",
+        "en": "If prime values of n²+1 stop, the entire lower bound falls in the exact separated set in cut-0764e… and gives Q(x,z)≥c x/log x at every large scale. The standard upper sieve gives R_x≤C x/log x for the rough pool, so Q(x,z)≥(c/C)R_x. A contradiction to the existing 7/20 budget needs c/C>7/20 or a sharper lower bound on the same set."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "若 n²+1 的素数值在某个阈值后消失，合并下界全落入 cut-0764e… 的同一分离集合，在所有充分大尺度得到 Q(x,z)≥c x/log x。标准上筛给粗筛池 R_x≤C x/log x，从而 Q(x,z)≥(c/C)R_x。若要反驳原有 7/20 上界，还需要 c/C>7/20 或同支撑上的更强下界。",
+    "en": "If prime values of n²+1 stop, the entire lower bound falls in the exact separated set in cut-0764e… and gives Q(x,z)≥c x/log x at every large scale. The standard upper sieve gives R_x≤C x/log x for the rough pool, so Q(x,z)≥(c/C)R_x. A contradiction to the existing 7/20 budget needs c/C>7/20 or a sharper lower bound on the same set."
+  }
+}

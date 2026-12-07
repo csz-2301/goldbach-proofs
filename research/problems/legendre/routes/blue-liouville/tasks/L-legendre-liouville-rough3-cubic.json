@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-liouville-rough3-cubic",
+  "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m =>\n      n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 3)\n    let omega := Complex.exp (((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      ‖∑ m ∈ U n, omega ^ m.primeFactorsList.length‖ < ((U n).card : ℝ) / 2",
+  "plain_statement": {
+    "zh": "粗筛三几乎素数上的三次单位根模长严格低于半质量",
+    "en": "Bring the cubic-root modulus below half the rough three-almost-prime mass"
+  },
+  "brief": {
+    "zh": "先筛去小于 n^(1/4) 的素因子，再取 Ω≤3。用 Kuhn 权提供正质量，按最小素因子拆短和。对 ω 的模长取严格界即可，即使余量趋零。空窗使投影恰好到达 −M/2。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep least prime factor at least n^(1/4) and Ω≤3. Use Kuhn weights for positive mass and split short sums by least prime factor. A strict modulus bound suffices even if its margin tends to zero. A prime-free window forces the projection to equal −M/2. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1501.04585",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

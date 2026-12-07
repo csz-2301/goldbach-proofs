@@ -1,0 +1,23 @@
+{
+  "id": "L-twin-primes-red-b-mean-square-damping",
+  "statement": "by\n  classical\n  exact\n    (∃ B : ℕ, ∀ p>B, Nat.Prime p → ¬Nat.Prime (p+2)) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n        let L := Real.log (Real.log ((X : ℝ)+16))\n        let S := fun u : ℝ => ∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime,\n          (ArithmeticFunction.moebius (p+2) : ℝ)*(u/L)^ArithmeticFunction.cardFactors (p+2)\n        (c*(X : ℝ)/((Real.log X)^2*L^2*Real.log (L+2)))^2 ≤ ∫ u in (0:ℝ)..1, (S u)^2",
+  "plain_statement": {
+    "zh": "红队 B · 有限孪生在整个小阻尼区间必须留下均方信号",
+    "en": "Red B · Detect finite twins by mean square on the small damping interval"
+  },
+  "brief": {
+    "zh": "在第 1 轮同一个有限孪生假设及 d=q=1 的真实 Möbius 前缀上，Chen、Henriot 定理 7 和 Markov 给最大值下界 X/(log²X·L²·log⁴(L+2))。连续多项式的最大值控制均方根，新题能恢复该界并少损失三个对数因子，还约束整段的质量。可对阻尼多项式在 [0,1] 的低阶正交投影估计二次系数，并单独控制尾项。到无损最大值父题还差一个 log(L+2)。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Under finite twins, Chen, Henriot Theorem 7 and Markov give a supremum lower bound X/(log²X L² log⁴(L+2)) in the first split. Work with the same d=q=1 Möbius prefix. Its supremum dominates this proposed root mean square, recovering the baseline with three fewer log factors and a constraint on integrated mass. Project onto low-degree polynomials on [0,1], then bound the high-degree tail. The supremum parent still needs the last factor log(L+2). Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://arxiv.org/html/1102.1643v1#Thmtheorem7",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-twin-primes-liouville-shift-two-moments"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.TwinPrimes.LiouvilleShiftTwoMoments"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-oldform-gram-spectral-floor",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+  "statement": "letI := Classical.propDecidable; ∀ (D : ℕ) (α : ℕ → ℝ) (v : ℕ → ℝ), 1 ≤ D → Squarefree D → (∀ p ∈ D.primeFactors, |α p| < 1) → (∏ p ∈ D.primeFactors, (1 - |α p|)) * (∑ d ∈ D.divisors, (v d) ^ 2) ≤ ∑ d₁ ∈ D.divisors, ∑ d₂ ∈ D.divisors, v d₁ * v d₂ * (∏ p ∈ D.primeFactors, if ((p ∣ d₁) ↔ (p ∣ d₂)) then (1 : ℝ) else α p)",
+  "plain_statement": {
+    "zh": "无平方因子旧形式张量 Gram 矩阵的精确正定谱下界 ∏_{p∣D} (1 − |α_p|)",
+    "en": "Exact positive-definite spectral floor ∏_{p∣D} (1 − |α_p|) for squarefree oldform Gram matrices"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 线性代数引理（服务光滑移动余数记录中的旧形式正交化与 Gram 逆矩阵收缩，避开 p = 2 处 |α_2| ≥ 1 退化边界）。思路：对 `D` 的素因子个数做归纳；令 `D = p * D'`（`p ∤ D'`），把 `D.divisors` 分为不含 `p` 与含 `p` 两半 `v₀, v₁`，利用 `2 × 2` 块矩阵 `[[1, α_p], [α_p, 1]]` 的特征值 `1 ± α_p ≥ 1 - |α_p| > 0` 及正交变换 `u_± = (v₀ ± v₁)/√2` 对张量因子逐素数剥离即得。直接服务 `L-sieve-parity-smooth-moving-2factor-107-189`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib linear-algebra lemma controlling oldform Gram orthogonalization in smooth-moving dispersion (hypothesis `|α p| < 1` cleanly avoids the `p = 2` boundary). Attack: induct on `D.primeFactors.card`; split `D = p * D'` into `p ∤ d` and `p ∣ d` components `v₀, v₁`, diagonalize the `2 × 2` factor `[[1, α_p], [α_p, 1]]` via `v₀ ± v₁` with eigenvalues `1 ± α_p ≥ 1 - |α_p|`, and apply the induction hypothesis. Feeds `L-sieve-parity-smooth-moving-2factor-107-189`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

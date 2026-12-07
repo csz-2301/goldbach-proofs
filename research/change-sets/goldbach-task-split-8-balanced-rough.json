@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "06cf82f18500f137261d4dce9e9ef210f62c18ea",
+  "request_id": "goldbach-task-split-8-balanced-rough",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "把平衡粗因子分解中的小因子段写成一个可独立检验的幂次例外集估计。它在固定的半素数支撑和奇异级数归一化下，控制小因子段偏差超限的目标数量，并为父题的逐点缺口提供可量化的平均输入。",
+    "en": "Extract a checkable power-saving exceptional-set estimate for the small-factor segment of the balanced rough decomposition. On the fixed semiprime support and singular-series normalization, it controls targets with excessive small-factor bias and supplies a quantitative average input for the parent's pointwise gap."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-balanced-rough-small-factor-exception",
+      "statement": "by\n  classical\n  exact\n    let eta : ℝ := 1 / (1 + Real.exp 1)\n    let kappa : ℝ := 27 / 50000\n    let tau : ℝ := 1 / 100000\n    let J : ℝ := Real.log ((25027 : ℝ) / 24973)\n    let C₂ : ℝ := ∏' ell : Nat.Primes, if 2 < ell.1 then 1 - 1 / ((ell.1 : ℝ) - 1)^2 else 1\n    let H : ℕ → ℝ := fun N =>\n      C₂ * (∏ ell ∈ N.primeFactors.filter (fun ell => 2 < ell),\n        ((ell : ℝ) - 1) / ((ell : ℝ) - 2)) * (N : ℝ) / (Real.log (N : ℝ))^2\n    let R : ℕ → ℕ := fun X => ⌊(X : ℝ)^(1 / 2 - kappa)⌋₊\n    let P : ℕ → ℝ := fun N => (((Finset.range (N + 1)).filter (fun p => p.Prime ∧ Nat.Prime (N - p))).card : ℝ)\n    let Qsmall : ℕ → ℕ → ℝ := fun X N => (((Finset.range (N + 1)).filter (fun p =>\n      p.Prime ∧ ∃ r q : ℕ, Nat.Prime r ∧ Nat.Prime q ∧ r ≤ q ∧ r * q = N - p ∧\n        (r : ℝ) ≥ ((N - p : ℕ) : ℝ)^eta ∧ r ≤ R X)).card : ℝ)\n    ∃ delta C : ℝ, 0 < delta ∧ delta < 1 ∧ 0 < C ∧ ∃ X₀ : ℕ, ∀ X ≥ X₀,\n      (((Finset.Ioc X (2 * X)).filter (fun N => Even N ∧\n        Qsmall X N - P N + 2 * J * H N > tau * H N)).card : ℝ) ≤ C * (X : ℝ)^(1 - delta)",
+      "plain_statement": {
+        "zh": "小因子段 A：除 O(X^(1−δ)) 个例外外，Q_{≤R}(N)−P(N)+2JH_N≤τH_N，其中 R=X^(1/2−κ)。",
+        "en": "Small-factor segment A: outside O(X^(1−δ)) targets, Q_{≤R}(N)−P(N)+2JH_N≤τH_N with R=X^(1/2−κ)."
+      },
+      "brief": {
+        "zh": "这是平衡粗因子笔记式 (6) 的可交付点态版本。令 T_r(N)=∑_{a+rb=N}Λ(a)Λ(b)，D_r(N)=T_r(N)−(N/r)𝔖_N(r)，先对 r=1 和 Y^{η*}≤r≤R 的奇素数建立带局部因子的均方估计，再用切比雪夫得到幂次大小坏集合。必须处理真素数幂、r∣N、端点、局部奇异因子和按 p 去重，并把所有误差放到同一个 H_N 归一化中。最接近的公开比较是 Pintz–Althöfer 预印本 2610.15559v1 第 4.3–4.4 节的主弧和例外估计，它给出对数幂级别的例外界；本题针对截断的小因子段，要求固定幂节省并保留固定表示数余量。若成立，由 Qsmall≥0 得 P(N)≥(2J−τ)H_N>0，除坏集合外得到父题所需的实际素数对下界；坏集合内仍需逐点论证。",
+        "en": "This is the deliverable behind equation (6) of the balanced rough-factor note. Put T_r(N)=Σ_{a+rb=N}Λ(a)Λ(b) and D_r(N)=T_r(N)−(N/r)𝔖_N(r). First prove a local-factor mean-square estimate for r=1 and odd primes Y^{η*}≤r≤R, then use Chebyshev to obtain a power-saving bad set. The proof must handle proper prime powers, r dividing N, endpoints, local singular factors, and de-duplication by p in one H_N normalization. The closest public comparison is the major-arc and exceptional-set analysis in Sections 4.3–4.4 of Pintz–Althöfer, arXiv:2610.15559v1, which gives logarithmic-power exceptional bounds. This task asks for a fixed power saving for the truncated small-factor segment while retaining a fixed representation margin. Since Qsmall≥0, success gives P(N)≥(2J−τ)H_N>0 off the bad set, supplying the parent's concrete prime-pair floor there. Pointwise positivity inside the bad set remains open."
+      },
+      "source": "https://arxiv.org/html/2610.15559v1#S4.SS4",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "exceptions"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-balanced-rough-small-factor-exception"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "在同一倍增区间内，A 的结论和 Qsmall≥0 直接给出坏集合外 P(N)≥(2J−τ)H_N>0，因此每个漏点都落入 A 的幂次大小坏集合。该界控制例外数量并给出集合外的表示下界，但不能排除坏集合中的孤立漏点，所以这条链接是父题输入而非充分归约。",
+        "en": "On each dyadic interval, the A conclusion and Qsmall≥0 give P(N)≥(2J−τ)H_N>0 outside its bad set, so every miss lies in the power-saving exceptional set from A. This controls the number of exceptions and gives a representation floor off the set, but it does not eliminate isolated misses inside the set, so the link is an input rather than a sufficient reduction."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "本轮只发布小因子段的幂次例外估计。Chen 总质量是文献输入，近平方尾没有与目标逐点界相匹配的公开定理，正例外集结论只是机械桥接，均保留在研究笔记中。",
+    "en": "This round publishes only the power-saving exceptional estimate for the small-factor segment. The Chen mass is treated as a literature input, no matching public pointwise theorem was found for the near-square tail, and the positive exceptional-set conclusion is a mechanical bridge, so all three remain in the research note."
+  }
+}

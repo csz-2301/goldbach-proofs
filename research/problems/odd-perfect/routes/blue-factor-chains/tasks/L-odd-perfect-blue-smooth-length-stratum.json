@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-blue-smooth-length-stratum",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    ∀ b d s : ℕ, 0 < d → d < b → b.Coprime d →\n      ∀ P : Finset ℕ, P.Nonempty → (∀ ell ∈ P, ell.Prime) →\n        ∃ K : ℕ, ∀ n : ℕ, Odd n → d * sigma n = b * n →\n          ((n.primeFactors.filter fun p => ∀ ell ∈ P, ¬ ell ∣ n.factorization p + 1).card ≤ s) →\n          n.primeFactors.card ≤ K",
+  "plain_statement": {
+    "zh": "蓝队 · 固定粗源额度时，控制奇有理丰度数的素因子数",
+    "en": "Blue · Bound the support of odd integers of fixed abundancy with a fixed exceptional-source allowance"
+  },
+  "brief": {
+    "zh": "固定既约丰度 b/d>1、有限素数集 P 和额度 s。允许最多 s 个源 p 的指数长度 a+1 不被 P 中任何素数整除。对其余源用同一 Φ_ℓ(p) 筛，证明整个支撑大小一致有界。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Fix a reduced abundancy b/d>1, a finite set P of primes and an allowance s. Allow at most s sources p for which no prime of P divides the exponent length a+1. Sieve the remaining sources using the same Φ_ℓ(p) and bound the whole support uniformly. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1609.08795v6",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

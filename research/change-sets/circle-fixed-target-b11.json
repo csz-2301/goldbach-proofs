@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "083a74eed4efc77b3ad4cf6d1c5930f8f0ed7029",
+  "request_id": "circle-fixed-target-b11",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b1-b1",
+    "statement_sha256": "7399d30d1b2ef53f1a1146bf79984a323b92f72e20a36e146c306497efcf4d7e"
+  },
+  "motivation": {
+    "zh": "按长因子间距对同一个冻结深弧核作互补分割。近段必须保留宽弧修正。",
+    "en": "Partition the same frozen deep-minor kernel by the long-cofactor gap. The near part retains the wide-arc correction."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-b11-deep-near-cofactors",
+      "plain_statement": {
+        "zh": "B11 近长因子的深次弧余项",
+        "en": "B11 deep minor near-cofactor residual"
+      },
+      "brief": {
+        "zh": "保留冻结第一带的 Möbius 与 von Mangoldt 权。先控制间距不超过 n^(23/32) 的精确加和，再核对同一区域的宽弧修正。",
+        "en": "Keep the first-band weights. Control the exact near-gap coefficient up to n^(23/32) and the wide-arc correction on that same set."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "route": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b11-deep-far-cofactors",
+      "plain_statement": {
+        "zh": "B11 远长因子的深次弧余项",
+        "en": "B11 deep minor far-cofactor residual"
+      },
+      "brief": {
+        "zh": "在严格超过同一间距阈值的区域保留原目标相位。将已控低频与自然高度的剩余频率分别核算。",
+        "en": "Retain the target phase above the same threshold. Account for the controlled low frequencies and the remainder at natural height."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "route": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b11-fixed-target-recovery",
+      "statement": "(by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)) → (by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)) → (let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let Λ := ArithmeticFunction.vonMangoldt; let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ); let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊; let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊; let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a); let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume; ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → ‖Jdeep n (τ₁ n) (τ₁ n)‖ ≤ e * (n : ℝ))",
+      "plain_statement": {
+        "zh": "B11 固定目标接回证明",
+        "en": "B11 fixed-target recovery bridge"
+      },
+      "brief": {
+        "zh": "这是 PR 附带的 Lean 核验证书，作为研究计划中的接回节点。",
+        "en": "This is the checked Lean recovery certificate accompanying the proposal."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "frontier-type2-dyadic-matrix"
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-goldbach-b11-deep-near-cofactors",
+        "L-goldbach-b11-deep-far-cofactors"
+      ],
+      "output": "L-goldbach-frontier-type2-b1-b1",
+      "bridge": "L-goldbach-b11-fixed-target-recovery",
+      "explanation": {
+        "zh": "按长因子间距对同一个冻结深弧核作互补分割。近段必须保留宽弧修正。",
+        "en": "Partition the same frozen deep-minor kernel by the long-cofactor gap. The near part retains the wide-arc correction."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "按长因子间距对同一个冻结深弧核作互补分割。近段必须保留宽弧修正。",
+    "en": "Partition the same frozen deep-minor kernel by the long-cofactor gap. The near part retains the wide-arc correction."
+  }
+}

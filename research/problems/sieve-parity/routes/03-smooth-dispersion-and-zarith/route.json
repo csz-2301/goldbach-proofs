@@ -1,0 +1,12 @@
+{
+  "id": "03-smooth-dispersion-and-zarith",
+  "title": {
+    "zh": "光滑移位色散世界纪录与单点双线性反射 Chowla",
+    "en": "Smooth-moving dispersion records and single-target bilinear reflected Chowla"
+  },
+  "description": {
+    "zh": "4 道旗舰主目标：光滑移动余数 2-良可分 107/189（超越 ABL 249/448 与 Zhu 505/896）与三可分 139/228（超越 Maynard 3/5 与 Lichtman 153/256）两项无条件世界纪录，以及 GRH 下单点有符号 k 重 Goldbach–Titchmarsh（2A）与 Ford 除数奇偶性（Cor 2B.1）闭合。",
+    "en": "Four flagship targets: unconditional smooth-moving dispersion records 107/189 (2-wf, beating ABL 249/448 and Zhu 505/896) and 139/228 (triply wf, beating Maynard 3/5 and Lichtman 153/256), plus GRH closures of single-target signed k-fold Goldbach–Titchmarsh (2A) and multiplicity-weighted Ford divisor parity (Cor 2B.1)."
+  },
+  "feeds": []
+}

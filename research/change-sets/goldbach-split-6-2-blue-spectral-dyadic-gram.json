@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "92d5b3f6294dc07c2159a65bbaba8dd799fe995b",
+  "request_id": "goldbach-split-6-2-blue-spectral-dyadic-gram",
+  "parent": {
+    "id": "L-goldbach-li-liu-hypothesis-c",
+    "statement_sha256": "6b7f93470331fb73619a29c428cf527f4bd73bb5df85c77ae5472b0277c8bed4"
+  },
+  "motivation": {
+    "zh": "蓝队 · 在二次幂模数上估计假设 C 两支 Hardy 向量的截断 Gram 矩阵",
+    "en": "Blue · Bound the truncated Gram matrix for the two Hypothesis C vectors at powers of two"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-spectral-dyadic-gram",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let X : ℕ → ℝ := fun N =>\n      ((N : ℝ)^(max 1 ⌈100*Real.log (Real.log N)⌉₊ : ℕ))^2\n    let taper : ℝ → ℕ → ℝ := fun X n =>\n      if (n : ℝ) ≤ Real.sqrt X then 1\n      else if (n : ℝ) ≤ X then Real.log (X / n) / Real.log (Real.sqrt X)\n      else 0\n    let gramColumn : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun N _ χ s =>\n        ∑ n ∈ Finset.Icc 1 ⌊X N⌋₊,\n          (↑(ArithmeticFunction.vonMangoldt n) : ℂ)*χ n*(n : ℂ)^(-(1/2+s))*\n            (↑(taper (X N) n) : ℂ)\n    let cutoffKernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          gramColumn N χ s * star (gramColumn N χ z)\n      let diag := ∑ n ∈ Finset.Icc 1 ⌊X N⌋₊,\n        (↑(taper (X N) n) : ℂ)^2 * diagonal N w n\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - diag - M) / ((1 + s) * (1 + star z))\n    let cutoffRealizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Multipliable (euler N (s + star z)) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = cutoffKernel N s z\n    let y : ℝ → ℝ := fun u => 8 * (u - 1 / 2)\n    let b : ℝ → ℝ := fun u => if |y u| < 1 then Real.exp (-1 / (1 - y u ^ 2)) else 0\n    let bMass : ℝ := ∫ u : ℝ, b u ^ 2\n    let mean : ℝ := (∫ u : ℝ, y u ^ 2 * b u ^ 2) / bMass\n    let g : ℝ → ℝ := fun u => (y u ^ 2 - mean) * b u\n    let gMass : ℝ := ∫ u : ℝ, g u ^ 2\n    let f0 : ℝ → ℝ := fun u => b u / Real.sqrt bMass\n    let f1 : ℝ → ℝ := fun u => g u / Real.sqrt gMass\n    let D : (ℝ → ℝ) → ℝ → ℝ := fun f u => f u / 2 - u * deriv f u\n    let U : ℝ := Real.exp 2 / (2 * Real.pi) *\n      ((∫ u in Set.Ioi (0 : ℝ), D f0 u ^ 2) + ∫ u in Set.Ioi (0 : ℝ), D f1 u ^ 2)\n    let riesz : (N : ℕ) → (ℝ → ℝ) → H N → Prop := fun N f v =>\n      Filter.EventuallyEq (MeasureTheory.ae (measure N)) (fun τ : ℝ => v τ)\n        (fun τ : ℝ =>\n          let u := Real.exp (-τ) / N\n          (↑(Real.sqrt u * D f u / (Real.sqrt (2 * Real.pi) * hardyWeight N τ)) : ℂ))\n    Multipliable twin ∧ 0 < bMass ∧ 0 < gMass ∧ 0 < U ∧\n      ∃ k₀ : ℕ, ∀ (N : ℕ) [NeZero N], (∃ k ≥ k₀, N = 2^k) →\n        Real.exp 10 < (N : ℝ) → localGRH N →\n        ∃ A : H N →L[ℂ] H N, cutoffRealizes N A ∧ IsSelfAdjoint A ∧\n          ∃ v0 v1 : H N, riesz N f0 v0 ∧ riesz N f1 v1 ∧\n            let d00 := ‖A v0‖^2\n            let d11 := ‖A v1‖^2\n            let d01 := (inner ℂ (A v0) (A v1)).re\n            let a := (sigma N)^2/(32*U)\n            d00 ≤ a ∨ d11 ≤ a ∨ (a < d00 ∧ a < d11 ∧ (d00-a)*(d11-a) ≤ d01^2)",
+      "plain_statement": {
+        "zh": "蓝队 · 在二次幂模数上估计假设 C 两支 Hardy 向量的截断 Gram 矩阵",
+        "en": "Blue · Bound the truncated Gram matrix for the two Hypothesis C vectors at powers of two"
+      },
+      "brief": {
+        "zh": "待证。沿用 C 的固定物理权和 Hardy 密度。在满足局部 Dirichlet GRH 的大二次幂 N 上，以 Fu 的实际平滑截断实现残差算子 A。令 D_ij=Re⟨A v_i,A v_j⟩，a=𝔖(N)²/(32U)。要求任一对角元≤a，或两个均超过 a 时有 D_01²≥(D_00−a)(D_11−a)。可先对奇特征求和，用二次幂的反射同余展开矩阵元。 Fu 的 residual_error 控制全空间的算子差。新题交付固定平面上的定向矩估计。因二次幂的 𝔖(N) 固定，留下的二分之一平方裕度足以吸收 O(log⁻¹⁶ N) 的算子转移。用 (x−t)_+≤x²/(4t) 得 C 的正尾预算，并接高次素数幂剔除。其余模数需要新的一致估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the fixed weights and Hardy densities of Hypothesis C. Realize Fu’s smoothed residual A at large powers of two under local Dirichlet GRH. Set a=𝔖(N)²/(32U). Require a Gram diagonal entry at most a, or the stated determinant inequality. Expand the three entries using odd character orthogonality and dyadic reflection congruences. Fu’s residual_error controls the operator error. The new bound selects a direction in the fixed plane. The factor of two in the squared budget absorbs the O(log⁻¹⁶ N) transfer. Apply (x−t)_+≤x²/(4t) to obtain the positive tail bound of C on powers of two. Use the verified prime-power removal for the arithmetic conclusion. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-li-liu-odd-character-projection",
+        "L-goldbach-li-liu-prime-power-removal"
+      ],
+      "route": "li-liu-spectral",
+      "assumptions": [
+        "Dirichlet GRH for primitive characters of conductor dividing N"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-spectral-dyadic-gram"
+      ],
+      "output": "L-goldbach-li-liu-hypothesis-c",
+      "explanation": {
+        "zh": "Fu 的 residual_error 控制全空间的算子差。新题交付固定平面上的定向矩估计。因二次幂的 𝔖(N) 固定，留下的二分之一平方裕度足以吸收 O(log⁻¹⁶ N) 的算子转移。用 (x−t)_+≤x²/(4t) 得 C 的正尾预算，并接高次素数幂剔除。其余模数需要新的一致估计。",
+        "en": "Fu’s residual_error controls the operator error. The new bound selects a direction in the fixed plane. The factor of two in the squared budget absorbs the O(log⁻¹⁶ N) transfer. Apply (x−t)_+≤x²/(4t) to obtain the positive tail bound of C on powers of two. Use the verified prime-power removal for the arithmetic conclusion."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Fu 的 residual_error 控制全空间的算子差。新题交付固定平面上的定向矩估计。因二次幂的 𝔖(N) 固定，留下的二分之一平方裕度足以吸收 O(log⁻¹⁶ N) 的算子转移。用 (x−t)_+≤x²/(4t) 得 C 的正尾预算，并接高次素数幂剔除。其余模数需要新的一致估计。",
+    "en": "Fu’s residual_error controls the operator error. The new bound selects a direction in the fixed plane. The factor of two in the squared budget absorbs the O(log⁻¹⁶ N) transfer. Apply (x−t)_+≤x²/(4t) to obtain the positive tail bound of C on powers of two. Use the verified prime-power removal for the arithmetic conclusion."
+  }
+}

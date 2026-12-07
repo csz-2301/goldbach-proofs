@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-twin-primes-balanced-switch-band-0568",
+  "parent": {
+    "id": "L-twin-primes-balanced-switch-band-0568",
+    "statement_sha256": "1e653039b25e30505f453432b38e936dd1d74254827e41a88e7aac6717630794"
+  },
+  "motivation": {
+    "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2\n已有变量筛水平 1−u 在本带给约 0.2982740365M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2825487145。与上半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。\n已有变量筛水平 1−u 在本带给约 0.3082616762M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2811893938。与下半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。",
+    "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2\nThe variable sieve level 1−u gives about 0.2982740365M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2825487145. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷.\nThe variable sieve level 1−u gives about 0.3082616762M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2811893938. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-blue-balanced-switch-lower",
+      "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M := fun X : ℕ => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs := fun X : ℕ => ((Finset.range (X+1)).product (Finset.range (X+1))).filter fun rq =>\n      let r := rq.1\n      let q := rq.2\n      r.Prime ∧ q.Prime ∧ r<q ∧ (r*q-2).Prime ∧\n        X<2*(r*q) ∧ r*q≤X ∧ X^9≤r^20 ∧ r^100≤X^49\n    ∀ ε : ℝ, 0<ε → ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀,\n      (((pairs X).filter (fun rq => rq.1^100 < X^47)).card : ℝ) ≤ ((71 : ℝ)/250+ε)*M X/2",
+      "plain_statement": {
+        "zh": "蓝队 · 压低陈氏乘积切换下半带的常数",
+        "en": "Blue · Lower the Chen switching constant in the lower part of the product band"
+      },
+      "brief": {
+        "zh": "保持 X/2<rq≤X 和 r、q、rq−2 均为素数，只计 0.45≤log r/log X<0.47 的有序对。求上界 (0.284+ε)M(X)/2。利用 q≥X^0.53/2，将长因子留给算术进程估计。把较小的新增模数带与可分解权的短因子块合并。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep X/2<rq≤X and all three primality tests for r, q and rq−2. Restrict to ordered pairs with 0.45≤log r/log X<0.47. Seek the upper bound (0.284+ε)M(X)/2. Use q≥X^0.53/2 to place the longer factor in progressions. Match the additional moduli to the short component of the factorable weights. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/0705.1652v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-twin-primes-cofactor-two-linear-sieve"
+      ],
+      "route": "09-almost-prime-twins",
+      "assumptions": []
+    },
+    {
+      "id": "L-twin-primes-blue-balanced-switch-upper",
+      "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M := fun X : ℕ => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs := fun X : ℕ => ((Finset.range (X+1)).product (Finset.range (X+1))).filter fun rq =>\n      let r := rq.1\n      let q := rq.2\n      r.Prime ∧ q.Prime ∧ r<q ∧ (r*q-2).Prime ∧\n        X<2*(r*q) ∧ r*q≤X ∧ X^9≤r^20 ∧ r^100≤X^49\n    ∀ ε : ℝ, 0<ε → ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀,\n      (((pairs X).filter (fun rq => X^47 ≤ rq.1^100)).card : ℝ) ≤ ((71 : ℝ)/250+ε)*M X/2",
+      "plain_statement": {
+        "zh": "蓝队 · 压低陈氏乘积切换上半带的常数",
+        "en": "Blue · Lower the Chen switching constant in the upper part of the product band"
+      },
+      "brief": {
+        "zh": "保持 X/2<rq≤X 和 r、q、rq−2 均为素数，只计 0.47≤log r/log X≤0.49 的有序对。求上界 (0.284+ε)M(X)/2。在较接近平衡的素数乘积盒中交换短、长因子，直接对 0.51 至 0.57 的模数段试做对称色散。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep X/2<rq≤X and all three primality tests for r, q and rq−2. Restrict to ordered pairs with 0.47≤log r/log X≤0.49. Seek the upper bound (0.284+ε)M(X)/2. In the more balanced boxes, exchange the two prime variables and test symmetric dispersion for the missing modulus ranges between powers 0.51 and 0.57. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/0705.1652v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-twin-primes-cofactor-two-linear-sieve"
+      ],
+      "route": "09-almost-prime-twins",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-blue-balanced-switch-lower"
+      ],
+      "output": "L-twin-primes-balanced-switch-band-0568",
+      "explanation": {
+        "zh": "已有变量筛水平 1−u 在本带给约 0.2982740365M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2825487145。与上半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。",
+        "en": "The variable sieve level 1−u gives about 0.2982740365M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2825487145. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-blue-balanced-switch-upper"
+      ],
+      "output": "L-twin-primes-balanced-switch-band-0568",
+      "explanation": {
+        "zh": "已有变量筛水平 1−u 在本带给约 0.3082616762M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2811893938。与下半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。",
+        "en": "The variable sieve level 1−u gives about 0.3082616762M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2811893938. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "已有变量筛水平 1−u 在本带给约 0.2982740365M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2825487145。与上半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。\n已有变量筛水平 1−u 在本带给约 0.3082616762M(X)/2，其中 u=log r/log X。若能用水平 0.57，则主项系数为 0.2811893938。与下半带配合得到父题的 0.568，进而让 r¹⁰≤q⁷ 的 Chen 下界留下 0.001M(X)。",
+    "en": "The variable sieve level 1−u gives about 0.2982740365M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2825487145. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷.\nThe variable sieve level 1−u gives about 0.3082616762M(X)/2 in this band, where u=log r/log X. Level 0.57 would give coefficient 0.2811893938. With the other band this yields the parent coefficient 0.568 and leaves a Chen lower bound of 0.001M(X) for r¹⁰≤q⁷."
+  }
+}

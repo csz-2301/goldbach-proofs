@@ -1,0 +1,15 @@
+{
+  "id": "02-guinand-weil-explicit",
+  "title": {
+    "zh": "显式公式与截断 Perron 底座",
+    "en": "Guinand–Weil explicit inequality and truncated Perron"
+  },
+  "description": {
+    "zh": "截断 Perron 实幂公式（无条件）及 RH/Dirichlet GRH 下 ζ(s) 与非主本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式。",
+    "en": "Unconditional truncated Perron formula for generalized Möbius sums and unit-normalized Guinand–Weil explicit inequalities for ζ(s) under RH and primitive L(s, χ) under Dirichlet GRH."
+  },
+  "feeds": [
+    "03-stopping-tree-moments",
+    "04-perron-ap-expsums"
+  ]
+}

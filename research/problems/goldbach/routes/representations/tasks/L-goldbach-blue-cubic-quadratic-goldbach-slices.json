@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-cubic-quadratic-goldbach-slices",
+  "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∀ (F : Type) [Field F] [Fintype F], (2 : F) ≠ 0 →\n      ∀ a : F,\n        let count := (Finset.univ.filter (fun b : F =>\n          let g := (Polynomial.X : Polynomial F)^2 + Polynomial.C a*Polynomial.X + Polynomial.C b\n          Irreducible g ∧ Irreducible ((Polynomial.X : Polynomial F)^3 + 1 - g))).card\n        let q : ℝ := Fintype.card F\n        (((3 : F) ≠ 0 ∧ 3*a+1 ≠ 0) ∨ ((3 : F) = 0 ∧ a ≠ -1) →\n          |(count : ℝ)-q/6| ≤ C*Real.sqrt q) ∧\n        ((3 : F) = 0 → a = -1 → count = 0)",
+  "plain_statement": {
+    "zh": "蓝队 · 固定二次加数一次项系数的函数域 Goldbach 联合分解型",
+    "en": "Blue · Count function field Goldbach pairs with a fixed linear coefficient in the quadratic summand"
+  },
+  "brief": {
+    "zh": "待证。对任意奇数阶有限域 F，固定 a，计数 b 使 g=T²+aT+b 与 T³+1−g 同时不可约。若 3a+1≠0，要求 q/6+O(√q)，常数对 a 和 F 一致。特征 3 时单列 a=−1，其计数为零，其余 a 仍用同一界。可计算两判别式的平方类，证明联合几何单值群为 C₂×S₃，再估计 Frobenius 迹。 每域至多一个例外切片。对其它 a 求和并用 q 支付例外切片，即恢复 Bender–Pollack 定理 1.1 在目标 T³+1 的合计主项及误差。新增的是逐切片联合估计和特征 3 的退化值。它检验几何及上同调联合计数。要推进整数父题，仍须证明真实整数反射采样的联合迹估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Over each finite field F of odd order q, fix a and count b for which g=T²+aT+b and T³+1−g are both irreducible. Seek q/6+O(√q) with one constant. In characteristic other than three, exclude 3a+1=0. In characteristic three, the a=−1 slice has zero count. Compare the two discriminant square classes, then bound the Frobenius trace for the joint cover. At most one slice is exceptional in each field. Sum over the other slices and bound the exceptional slice by q. This recovers the Bender and Pollack Theorem 1.1 estimate for T³+1. The new result is the uniform slice estimate and the zero case. The integer parent still needs a joint trace estimate for the actual integer sample. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/0912.1702",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

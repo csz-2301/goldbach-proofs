@@ -1,0 +1,23 @@
+{
+  "id": "L-joshi-abc-red-b-ramified-row-minors",
+  "statement": "by\n  classical\n  exact\n    ∀ p ℓ : ℕ, ∀ hp : p.Prime, ℓ.Prime → 7 ≤ ℓ → by\n      letI : Fact p.Prime := ⟨hp⟩\n      exact\n        ∀ q : Padic p, 0 < ‖q‖ → ‖q‖ < 1 →\n          let K := PadicComplex p\n          let Q := algebraMap (Padic p) K q\n          let m := (ℓ-1)/2\n          let term := fun (x : K) (n : ℤ) => Q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : K) => ∑' n : ℤ, term x n\n          (∃ r z : K, r^(2*ℓ) = Q ∧ IsPrimitiveRoot z ℓ) ∧\n          ∀ r z : K, r^(2*ℓ) = Q → IsPrimitiveRoot z ℓ →\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin m) (i : Fin ℓ),\n              let x := (r*z^i.val)^(j.val+1)*z\n              Summable (term x) ∧ theta x ≠ 0 ∧ ‖theta z / theta x‖ = ‖r‖^(j.val+1)) ∧\n            ‖1-z‖^(ℓ-1) = (if p=ℓ then (ℓ : ℝ)⁻¹ else 1) ∧\n            ∀ k : ℕ, 0<k → ∀ a : Fin k → Fin m, Function.Injective a →\n              ∀ σ : Fin k → Fin ℓ, Function.Injective σ →\n              (p=ℓ ∨ ∀ j : Fin k, (a j).val=j.val) →\n              let M : Matrix (Fin k) (Fin k) K := fun j i =>\n                theta z / theta ((r*z^(σ i).val)^((a j).val+1)*z)\n              ‖M.det‖ = ‖r‖^(∑ j : Fin k, ((a j).val+1)) *\n                ‖1-z‖^(k*(k-1)/2)",
+  "plain_statement": {
+    "zh": "红队 B · 在分歧处保留任意幸存标签的 theta 子式",
+    "en": "Red B · Control theta minors after arbitrary row deletions at the ramified place"
+  },
+  "brief": {
+    "zh": "取 k=m、a 为恒等映射即得已证全行定理。p=ℓ 时新增任意 k 个互异标签，在其他 p 保留头 k 行。把广义交替式除以列 Vandermonde；在所有列化为 1 的剩余域中，Schur 特化的分子是互异行指标差的乘积，分母 k 的阶乘因子均为单位。还须控制真实 theta 高项在除去相同 Vandermonde 后的范数。若反例三元组只能在实标记包络中保住部分标签，幸存子式仍有显式体积费用。还需全局选列与高度转移。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Set k=m and use the identity row map to recover the accepted full minor. Allow arbitrary distinct surviving labels at p=ℓ and initial row segments elsewhere. Divide the alternant by the column Vandermonde. At the common residue 1 the Schur specialization is a unit since all selected row differences and factorial denominators are prime to ℓ. Bound the higher theta terms after division by the same factor. A counterexample triple that retains only some labels in its marked hull would still pay this explicit volume cost. Global column selection and height transfer remain open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/JoshiAbc/RedTeamUniformJointThetaMinors.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-joshi-abc-red-team-uniform-joint-theta-minors"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.JoshiAbc.RedTeamUniformJointThetaMinors"
+  ]
+}

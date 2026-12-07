@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-blue-type2-b2-near-prime-arc-cancellation",
+  "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n    let L := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊\n    let B := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B n * (Nat.log 2 (n+2))^2\n    let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ B n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n        |t-(a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n    let P := fun n : ℕ => (Finset.range (n+1)).filter (fun p => n.sqrt < p ∧ Nat.Prime p)\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let C := fun n p a : ℕ =>\n      if L n < a ∧ U n < p ∧ a*p ≤ n\n      then (((∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * Real.log p : ℝ) : ℂ)\n      else 0\n    let R := fun n p : ℕ => fun t : ℝ =>\n      ∑ a ∈ Finset.range (B n+1), C n p a * e ((a : ℝ)*p*t)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ D : ℕ, 1 ≤ D → D ≤ ⌊(n : ℝ)^(3/8 : ℝ)⌋₊ →\n        let A := ((P n).product (P n)).filter (fun pq : ℕ × ℕ =>\n          pq.1 ≠ pq.2 ∧ |(pq.1 : ℤ)-pq.2| ≤ D)\n        ‖∫ t in (Set.Icc (0 : ℝ) 1 ∩ wide n),\n          (∑ pq ∈ A, R n pq.1 t * R n pq.2 t) * e (-(n : ℝ)*t)‖ ≤\n            K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 节省 Type II (2,2) 较近大素数行的宽弧质量",
+    "en": "Blue · Save power in the wide-arc mass of nearby prime rows in Type II (2,2)"
+  },
+  "brief": {
+    "zh": "使用冻结 (2,2) 的真实大素数核心行和宽弧。对 1≤D≤⌊n^{3/8}⌋，只取 0<|p−q|≤D 的行对，求带 e(−nt) 的宽弧积分范数至多 K(2D+1)n^{19/32}。可先写出宽弧掩码对 ap+bq−n 的 Ramanujan 和，再按 p−q 分层，在实际 Möbius 系数上求和。 已证的逐行宽弧能量与邻点计数给 Kε(2D+1)n^{2/3+ε}。新题在同一真实系数与弧上改进指数。取 D=⌊n^{3/8}⌋，宽弧近对成本为 O(n^{31/32})。全圆近对可用已证除数计数压到 Oε(n^{17/24+ε})，对角宽弧仍由 D=0 的已证界支付。将 (2,2) 归约的分离阈值由 n^{1/4} 推至 n^{3/8} 后，还需控制远对的逆元和减宽弧积分。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep the true large-prime rows and the wide arcs of the frozen (2,2) task. For each 1≤D≤floor(n^{3/8}), take the row pairs with 0<|p−q|≤D. Bound the norm of the wide-arc integral with phase e(−nt) by K(2D+1)n^{19/32}. Expand the wide-arc mask at ap+bq−n by Ramanujan sums. Group by p−q and use the actual Möbius weights. The verified row-energy bound and neighbor count give Kε(2D+1)n^{2/3+ε}. The proposed exponent improves this bound for the same coefficients and arcs. At D=floor(n^{3/8}) the wide-arc cost is O(n^{31/32}). The verified divisor count bounds the full-circle cost by Oε(n^{17/24+ε}). The verified D=0 estimate covers the diagonal wide-arc term. The (2,2) reduction can then use the larger separation cutoff n^{3/8}. The distant reciprocal sum minus its wide-arc integral remains open. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/debd491b7eae4ad02438fe8b3393b959454ad8a1/lean/Conjectures/Goldbach/Type2FixedTargetReciprocalError.lean#L1720",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-type2-fixed-target-reciprocal-error",
+    "L-goldbach-type2-close-pair-divisor-mass",
+    "L-goldbach-blue-type2-b2-large-prime-cap"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.Type2FixedTargetReciprocalError",
+    "Conjectures.Goldbach.Type2ClosePairDivisorMass",
+    "Conjectures.Goldbach.BlueType2B2LargePrimeCap"
+  ]
+}

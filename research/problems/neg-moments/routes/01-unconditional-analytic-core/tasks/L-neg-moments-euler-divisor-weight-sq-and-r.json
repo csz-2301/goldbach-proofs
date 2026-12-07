@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-euler-divisor-weight-sq-and-r",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/EulerDivisorWeight.lean",
+  "statement": "let primCount (l : ℕ) : ℝ := ∑ d ∈ l.divisors, (ArithmeticFunction.moebius (l / d) : ℝ) * (Nat.totient d : ℝ); let A (q l : ℕ) : ℝ := ∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ l), (1 - (Real.sqrt (p : ℝ))⁻¹)⁻¹; (∀ q : ℕ, 1 ≤ q → (∑ l ∈ q.divisors, (primCount l / (Nat.totient q : ℝ)) * (A q l) ^ 2) < 149) ∧ (∀ r : ℝ, 0 < r → ∃ C : ℝ, ∀ q : ℕ, 1 ≤ q → (∑ l ∈ q.divisors, (primCount l / (Nat.totient q : ℝ)) * (A q l) ^ r) ≤ C)",
+  "plain_statement": {
+    "zh": "平方 (< 149) 与任意 r 次幂导子欧拉除子权的一致收敛界",
+    "en": "Uniform convergent bounds for squared (< 149) and general r-th power Euler divisor weights"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（推广 `EulerDivisorWeight.lean` 已证的 r=1 严格界 < 10，论文式 (5.1) 与 (6.5)）。思路：利用局部导子求和恒等式把左端写成 ∏_{p^j‖q} (1 + ((1−p^{-1/2})^{-r}−1)/φ(p^j))，高次幂单调递减归约到 j=1；r=2 时对 p≤997 有理验证 (<120) 加 p>997 尾项 ≤ 3 p^{-3/2} 即得 <149，一般 r>0 用 O_r(p^{-3/2}) 收敛积。消除 AP 莫比乌斯和与 BDH 方差中的全部 log log q 损失。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib extension of `EulerDivisorWeight.lean` (which already proves r = 1 < 10; Paper eqs. (5.1) and (6.5)). Attack: factor as ∏_{p^j‖q} (1 + ((1−p^{-1/2})^{-r}−1)/φ(p^j)), reduce to j = 1 by monotonicity; for r = 2 verify p ≤ 997 (< 120) plus the p > 997 tail ≤ 3 p^{-3/2} to get < 149, and for general r > 0 use convergence of ∑ p^{-3/2}. Feeds AP and BDH closures with zero log log q loss. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

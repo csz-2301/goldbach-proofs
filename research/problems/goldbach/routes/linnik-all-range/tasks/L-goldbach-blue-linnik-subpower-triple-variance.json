@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-blue-linnik-subpower-triple-variance",
+  "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if Nat.Prime p then Real.log (p : ℝ) else 0\n    let r := fun L m : ℕ =>\n      ∑ a ∈ Finset.Icc 1 L, ∑ b ∈ Finset.Icc 1 L, ∑ c ∈ Finset.Icc 1 L,\n        w (m-((2 : ℕ)^a + 2^b + 2^c))\n    ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ N₀ : ℕ, 16 ≤ N₀ ∧\n      ∀ N ≥ N₀, Even N → ∀ L : ℕ, (Nat.log 2 N)^3 ≤ L^4 → L ≤ Nat.log 2 N →\n        (∑ m ∈ (Finset.range (N+1)).filter Odd, (r L m-2*(L : ℝ)^3)^2) ≤\n          (1-δ)*2*(N : ℝ)*(L : ℝ)^6",
+  "plain_statement": {
+    "zh": "蓝队 · 把三幂中心化方差的正裕度推进至亚幂移位",
+    "en": "Blue · Preserve the central variance margin for subpower triple shifts"
+  },
+  "brief": {
+    "zh": "令 r_L(m) 计入三个指数均在 [1,L] 的真素数对数权，允许指数重复。当 ⌊log₂N⌋³≤L⁴ 且 L≤⌊log₂N⌋ 时，求统一的 δ>0，使奇数目标上的中心化方差至多 (1−δ)2NL⁶。沿 GRH 下已验收的三幂第六矩展开保留分母与主弧，检验改用四阶及六阶基底能否把短窗的对角项压回 o(N)。 取 L=⌊log₂N⌋ 可恢复 GRH 下已验收的三幂能量结论，新任务的声明本身无需 GRH。取最小满足 L⁴≥⌊log₂N⌋³ 的 L，所有三幂移位至多 3·2ᴸ=o(N)，素数定理给 Σ r_L/L³=N+o(N)。反射 Cauchy–Schwarz 给 Σ r_L(m)r_L(N−m)≥(2δ−o(1))NL⁶。正项给出两个素数与六个二幂，位移至多 6·2ᴸ，最终小于每个固定的 N^ε。这支付六幂亚幂位移父题的全部尺度。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Let r_L(m) count prime logarithms with three exponents in [1,L]. An exponent can occur more than once. For all L with floor(log₂N)³≤L⁴ and L≤floor(log₂N), seek one δ>0 such that the centered variance on odd inputs is at most (1−δ)2NL⁶. Use the denominators and major arcs of the sixth-moment estimate verified under GRH. Test fourth and sixth moments as replacements for its one-power moment on shorter windows. Take L=floor(log₂N) to recover the triple-energy bound verified under GRH. The proposed statement is unconditional. At the smallest allowed L, every triple shift is at most 3·2ᴸ=o(N). The prime number theorem gives Σ r_L/L³=N+o(N). Apply Cauchy–Schwarz under reflection to get Σ r_L(m)r_L(N−m)≥(2δ−o(1))NL⁶. A positive term gives two primes and six powers of two. Their shift is at most 6·2ᴸ, which is eventually below N^ε for each fixed ε>0. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/39eea39d27ca957d4fe8db35c67ad5967a9b9d2c/lean/Conjectures/Goldbach/LinnikTripleCenteredEnergy.lean#L6794",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-triple-centered-energy",
+    "L-goldbach-linnik-six-unconditional"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikTripleCenteredEnergy",
+    "Conjectures.Goldbach.LinnikSixUnconditional"
+  ]
+}

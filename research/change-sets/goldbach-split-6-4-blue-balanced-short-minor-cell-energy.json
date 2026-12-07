@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "78e162150140b793c24b4663c0d052fd7b7bc7bd",
+  "request_id": "goldbach-split-6-4-blue-balanced-short-minor-cell-energy",
+  "parent": {
+    "id": "L-goldbach-window-moving-prime-center",
+    "statement_sha256": "50d35c7f3fcc87c654cf07cb7e9e4e2e249940f8dace5502090e08b8110ae7cb"
+  },
+  "motivation": {
+    "zh": "蓝队 · 将近等素数和的次弧频格拓宽到 X 的负十分之三次幂",
+    "en": "Blue · Bound minor-arc energy on wider cells for nearly equal Goldbach primes"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-balanced-short-minor-cell-energy",
+      "statement": "by\n  classical\n  exact\n    (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (z : ℂ),\n      χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 →\n      z.re = 1/2) →\n    ∃ T : ℕ, ∀ X : ℕ, T ≤ X → ∀ x h K Q : ℕ,\n      K^2 ≤ 4*X →\n      (X ≤ 4*K^2 ∨\n        ((X : ℝ)^(3/10 : ℝ) ≤ (K : ℝ) ∧ (X : ℝ)^(3/4 : ℝ) ≤ 64*(h : ℝ))) →\n      3*X ≤ 8*x → 8*(x+8*h) ≤ 5*X →\n      (X : ℝ)^(7/10 : ℝ) ≤ (h : ℝ) → 32*(h : ℝ) ≤ (X : ℝ)^(3/4 : ℝ) →\n      (X : ℝ)^(1/40 : ℝ) ≤ (Q : ℝ) → (Q : ℝ) ≤ (X : ℝ)^(1/32 : ℝ) →\n      let A : Set ℝ := {t | ∃ q : ℕ, 1 ≤ q ∧ q ≤ Q ∧ ∃ a : ℤ,\n        a.natAbs.Coprime q ∧ |t - (a : ℝ)/(q : ℝ)| ≤ (Q : ℝ)/((q : ℝ)*(8*(h : ℝ)))}\n      let S := fun t : ℝ => ∑ p ∈ (Finset.Ioc x (x+8*h)).filter Nat.Prime,\n        (Real.log (p : ℝ) : ℂ) * Complex.exp (2*(Real.pi : ℂ)*Complex.I*(p : ℂ)*(t : ℂ))\n      ∀ j < K, intervalIntegral (Aᶜ.indicator (fun t => ‖S t‖^2))\n        ((j : ℝ)/(K : ℝ)) (((j : ℝ)+1)/(K : ℝ)) MeasureTheory.volume ≤\n          (h : ℝ)*(X : ℝ)^(-(1/50 : ℝ))",
+      "plain_statement": {
+        "zh": "蓝队 · 将近等素数和的次弧频格拓宽到 X 的负十分之三次幂",
+        "en": "Blue · Bound minor-arc energy on wider cells for nearly equal Goldbach primes"
+      },
+      "brief": {
+        "zh": "假设 Dirichlet GRH。保留原来平方根频格的所有参数。当中央素数窗长度 h 在 X^(3/4)/64 到 X^(3/4)/32 之间时，把同一 X^(−1/50) 相对误差拓到宽 X^(−3/10) 的频格。可先取 K=⌈X^(3/10)⌉。研究原始特征的 Gauss 权在单个有理近似邻域内的均方，以降低 cellA 中模数乘积的成本。 取冻结声明中 X≤4K² 的分支，恢复已证 MovingCenter.cell_bound。取新分支最宽频格时，以 X^α 作有理近似上限，现有 cellA 的两项相对成本是 X^(α−1/20) 与 X^(1/20−2α)，平衡只给 X^(−1/60)。例如取 α=9/250，第二项已在预算内，第一项尚需取得 X^(−1/125) 的节省才能吸收对数。用同一源码的 cells_to_window、major_floor 和漏点处的次弧幅度下界，可得块内例外数 O(K X^(−1/100))。分块后覆盖 H≥X^(3/10)，父题还需下推到 X^(7/120+ε)。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Assume Dirichlet GRH. Keep the full range of the verified square-root cell bound. For h between X^(3/4)/64 and X^(3/4)/32, extend the relative bound X^(−1/50) to cells of width X^(−3/10). Start with K=ceil(X^(3/10)). Study the mean square with Gauss weights for primitive characters near one rational point. Seek a saving over the modulus cost in cellA. Use the X≤4K² branch to recover the verified MovingCenter.cell_bound. For the widest new cells, use rational approximations with limit X^α. The relative costs from cellA are X^(α−1/20) and X^(1/20−2α). The best balance gives X^(−1/60). At α=9/250 the second term meets the budget. Saving X^(−1/125) on the first term pays for logarithmic losses. Apply cells_to_window, major_floor and the lower bound on each missed coefficient. This gives O(K X^(−1/100)) exceptions in a block and covers H≥X^(3/10). The parent still requires H≥X^(7/120+ε). Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/39eea39d27ca957d4fe8db35c67ad5967a9b9d2c/lean/Conjectures/Cuts/Task0bc36a7fc0509e137a59c25d.lean#L1152",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [],
+      "route": "exceptions",
+      "assumptions": [
+        "Primitive Dirichlet L-function zeros in the critical strip have real part one half. To use the widest cells, h lies between X^(3/4)/64 and X^(3/4)/32."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-balanced-short-minor-cell-energy"
+      ],
+      "output": "L-goldbach-window-moving-prime-center",
+      "explanation": {
+        "zh": "取冻结声明中 X≤4K² 的分支，恢复已证 MovingCenter.cell_bound。取新分支最宽频格时，以 X^α 作有理近似上限，现有 cellA 的两项相对成本是 X^(α−1/20) 与 X^(1/20−2α)，平衡只给 X^(−1/60)。例如取 α=9/250，第二项已在预算内，第一项尚需取得 X^(−1/125) 的节省才能吸收对数。用同一源码的 cells_to_window、major_floor 和漏点处的次弧幅度下界，可得块内例外数 O(K X^(−1/100))。分块后覆盖 H≥X^(3/10)，父题还需下推到 X^(7/120+ε)。",
+        "en": "Use the X≤4K² branch to recover the verified MovingCenter.cell_bound. For the widest new cells, use rational approximations with limit X^α. The relative costs from cellA are X^(α−1/20) and X^(1/20−2α). The best balance gives X^(−1/60). At α=9/250 the second term meets the budget. Saving X^(−1/125) on the first term pays for logarithmic losses. Apply cells_to_window, major_floor and the lower bound on each missed coefficient. This gives O(K X^(−1/100)) exceptions in a block and covers H≥X^(3/10). The parent still requires H≥X^(7/120+ε)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "取冻结声明中 X≤4K² 的分支，恢复已证 MovingCenter.cell_bound。取新分支最宽频格时，以 X^α 作有理近似上限，现有 cellA 的两项相对成本是 X^(α−1/20) 与 X^(1/20−2α)，平衡只给 X^(−1/60)。例如取 α=9/250，第二项已在预算内，第一项尚需取得 X^(−1/125) 的节省才能吸收对数。用同一源码的 cells_to_window、major_floor 和漏点处的次弧幅度下界，可得块内例外数 O(K X^(−1/100))。分块后覆盖 H≥X^(3/10)，父题还需下推到 X^(7/120+ε)。",
+    "en": "Use the X≤4K² branch to recover the verified MovingCenter.cell_bound. For the widest new cells, use rational approximations with limit X^α. The relative costs from cellA are X^(α−1/20) and X^(1/20−2α). The best balance gives X^(−1/60). At α=9/250 the second term meets the budget. Saving X^(−1/125) on the first term pays for logarithmic losses. Apply cells_to_window, major_floor and the lower bound on each missed coefficient. This gives O(K X^(−1/100)) exceptions in a block and covers H≥X^(3/10). The parent still requires H≥X^(7/120+ε)."
+  }
+}

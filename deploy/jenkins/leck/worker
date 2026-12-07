@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+# The SDK clears LEAN_PATH. The catalogue elaborator uses Lean's ordinary search path.
+export LEAN_PATH="${GOLDBACH_JUDGE_PATH:?missing immutable package search path}"
+exec /judge/policy "$@"

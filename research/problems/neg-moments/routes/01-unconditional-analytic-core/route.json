@@ -1,0 +1,16 @@
+{
+  "id": "01-unconditional-analytic-core",
+  "title": {
+    "zh": "无条件解析与组合底座",
+    "en": "Unconditional analytic and combinatorial core"
+  },
+  "description": {
+    "zh": "零 RH/GRH 依赖的 9 道纯 Mathlib 基础引理：Euler–Maclaurin 盘界、本原特征 Gram、Fejér 混合均值、Beurling–Selberg 整函数优控、欧拉除子权、有理弧扭曲权、非本原高斯和分层、同步停止树块代数与 BDH 分组重排。",
+    "en": "Nine unconditional pure-Mathlib lemmas requiring neither RH nor GRH: Euler–Maclaurin disk remainder, primitive character Gram identity, Fejér hybrid identity, Beurling–Selberg entire majorant, Euler divisor weights, rational-arc twisted weights, imprimitive Gauss-sum stratification, synchronized stopping-tree block algebra, and BDH regrouping."
+  },
+  "feeds": [
+    "02-guinand-weil-explicit",
+    "03-stopping-tree-moments",
+    "04-perron-ap-expsums"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-linnik-romanov-majority-mod-three",
+  "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      U.card < 2 * (U.filter W).card",
+  "plain_statement": {
+    "zh": "在奇的三倍数中证明单幂支撑严格过半",
+    "en": "Prove a strict Romanov majority among odd multiples of three"
+  },
+  "brief": {
+    "zh": "只在 3∣N 的偶截点考察 0<m<N。奇数 m≡0 mod 3 时，两种指数奇偶性都有可用的素数余类。分别估计表示重数再扣交叠。反射保持这一余类，过半即解出 3∣N 的二幂情形。 可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找全站已核验模块，在文件顶端逐行 import。gap.imports 列出推荐模块，社区模块含间接依赖最多 16 个。",
+    "en": "Use even cutoffs divisible by three. For m congruent to zero modulo three, each exponent parity has an admissible prime residue. Bound multiplicities within each parity and subtract the overlap. Reflection preserves this class and a strict majority handles all these targets. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for recommendations. The community-module limit is 16 including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2605.17825v2#S4.SS2",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

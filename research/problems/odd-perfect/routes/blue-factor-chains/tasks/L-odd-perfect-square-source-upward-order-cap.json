@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-square-source-upward-order-cap",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Even (n.factorization p) ∧ p < q)).card ≤ A",
+  "plain_statement": {
+    "zh": "蓝队 · 控制平方部分的上行短阶目标",
+    "en": "Blue · Bound upward short-order targets from the square part"
+  },
+  "brief": {
+    "zh": "对偶数指数源 p，只计 p < q 且真实阶在 [2,D] 中的 σ 边，合并相同目标后求只依赖 D 的上界。先用 Φ_d(p) 的大小限制每个 p 发出的上行边，再用小于 q 的源在模 q 中各占不同剩余类的约束。尝试把两端约束与实际 σ 赋值平衡结合。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use σ-edges from even-exponent sources p with p < q and actual order in [2,D]. Bound the number of distinct targets in terms of D. First bound the upward edges per source using the size of Φ_d(p). Sources below q also have distinct residues modulo q. Combine these restrictions with the actual σ valuation balance. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/pdf/math/0602485v1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false
+}

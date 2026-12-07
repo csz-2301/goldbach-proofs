@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-type2-six-cell-loss-tail",
+  "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n    let B := fun n : ℕ => ⌊(n : ℝ)^(2/3 : ℝ)⌋₊\n    let Q₁ := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * Q₁ n * (Nat.log 2 (n+2))^2\n    let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q₁ n ∧ a ≤ q ∧ a.Coprime q ∧\n        |t - (a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n    let c := fun n a : ℕ => ∑ d ∈ a.divisors.filter (fun d => U n < d),\n      ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let w := fun n m : ℕ => ∑ a ∈ m.divisors.filter\n      (fun a => U n < a ∧ a ≤ B n ∧ U n < m/a),\n      c n a * ArithmeticFunction.vonMangoldt (m/a)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ m ∈ Finset.range (n+1),\n      (w n m : ℂ) * e ((m : ℝ)*t)\n    let K := fun n : ℕ => (intervalIntegral ((wide n)ᶜ.indicator\n      (fun t => (S n t)^2 * e (-(n : ℝ)*t))) (0 : ℝ) 1 MeasureTheory.volume).re\n    ∃ δ C : ℝ, 0 < δ ∧ δ < 1/2 ∧ 0 < C ∧ ∃ X₀ : ℕ, ∀ X ≥ X₀,\n      (((Finset.Ioc X (2*X)).filter (fun n => Even n ∧ K n < -(n : ℝ)/288)).card : ℝ)\n        ≤ C * (X : ℝ)^(1/2-δ)",
+  "plain_statement": {
+    "zh": "六个 Type II 格的固定负偏差可以出现在哪些偶数上？",
+    "en": "How often can the six Type II cells exceed the loss budget?"
+  },
+  "brief": {
+    "zh": "在 (X,2X] 只数六格合计 K<−n/288 的偶数，求 O(X^(1/2−δ))，其中某个固定 δ>0 即可。冻结权为前三个 Vaughan 除数带之和，交叉项各计两次。可在亏损集合上对 −K 求和，以全圆减同一宽弧展开，先去掉 gcd(a,b)>n^(3/8) 的部分，再对剩余纤维保留 Möbius 系数及频率 n。阈值外已证误差给 R(n)≥n/576。Li–Liu 定理 2 的和问题只数零表示，条件界为 √X log^100 X。本题若成立，由零表示包含在亏损集合中可得更小的幂次界。仍须在集合内逐点排除漏点。 可跨题引用已核验模块，在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import。gap.imports 推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "Count the even n in (X,2X] with K<−n/288 and obtain O(X^(1/2−δ)) for some fixed δ>0. The weight combines the first three Vaughan divisor bands, so each mixed term occurs twice. Sum −K over the deficient targets. Subtract the wide arc from the full circle for each divisor pair, remove gcd(a,b)>n^(3/8), and retain the Möbius signs and target frequency on the remaining fibers. The verified error bounds give R(n)≥n/576 outside this set. The sum part of Li–Liu, Theorem 2, bounds only zero representations by √X log^100 X under its zero hypothesis. Every large miss belongs to the proposed tail, so the new power bound would improve that result. Individual targets inside the tail remain open. Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2610.26756v1#S1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-factor-band-unfold",
+    "L-goldbach-type2-center-wide-subtraction",
+    "L-goldbach-frontier-type2-matrix-bridge"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.FactorBandUnfold",
+    "Conjectures.Goldbach.Type2CenterWideSubtraction",
+    "Conjectures.Goldbach.FrontierType2MatrixBridge"
+  ]
+}

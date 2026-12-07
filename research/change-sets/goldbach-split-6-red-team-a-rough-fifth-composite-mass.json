@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0d3f6a774e6f9bf9b4b674a9543e6d80a62d4d6d",
+  "request_id": "goldbach-task-split-6-red-team-a-rough-fifth-composite-mass",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "statement_sha256": "d4a11bfa5a366a6ac93cb4b75955fc3c7aeccc510dd55eac774a22369521654c"
+  },
+  "motivation": {
+    "zh": "红队 A · 在中央五次根粗筛中给平方自由三因子补数同阶下界",
+    "en": "Red A · Lower-bound squarefree triple-product mass in the central fifth-root sieve"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-rough-fifth-composite-mass",
+      "statement": "by\n  classical\n  exact\n    let C := fun n : ℕ => (Finset.range n).filter (fun p =>\n      Nat.Prime p ∧ n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5)\n    let localFactor := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      c*localFactor n*(n:ℝ)/(Real.log n)^2\n        ≤ (((C n).filter (fun p => Squarefree (n-p) ∧\n          ArithmeticFunction.cardFactors (n-p) = 3)).card:ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 在中央五次根粗筛中给平方自由三因子补数同阶下界",
+        "en": "Red A · Lower-bound squarefree triple-product mass in the central fifth-root sieve"
+      },
+      "brief": {
+        "zh": "待证。在与中央 Liouville 题完全相同的 C_N 中，只数平方自由的三因子补数。要求每个充分大偶数均有 cD(N)N/log²N 个，D(N) 为奇素因子修正乘积。这个结论强化同窗线性下筛的总候选下界。可固定两个早段较小因子的分盒，再用切换后的下界筛。若成立，设 P 为素数补数数目，K 为上述三因子数。二元上界筛给 P/K 一致有界。将素数权置零，只把这 K 个候选的权改成 1+P/K，便同时保留总量、Liouville 和、Möbius 和及所有 d≤N^(1/5) 的整除质量。更细的因子盒和阻尼矩仍可辨别该模型。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the same central candidate set as the rough Liouville problem. Count only squarefree complements with three prime factors. Seek a lower bound of c D(N) N/log²N at every large even target, with D(N) the odd-prime correction product. This strengthens the lower bound for the full candidate set from the linear sieve. Try switching with the two smaller prime factors in fixed size ranges. Let P be the prime complement count and K the squarefree triple count. The binary upper-bound sieve bounds P/K. Delete the prime weight and add P/K to each of the K triple-product weights. This preserves total mass, the Liouville sum, the Möbius sum and all divisor counts through N^(1/5). Finer factor data and damped moments can still distinguish the weights. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://terrytao.wordpress.com/2015/01/29/254a-supplement-5-the-linear-sieve-and-chens-theorem-optional/",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-mass",
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-rough-fifth-composite-mass"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "待证。在与中央 Liouville 题完全相同的 C_N 中，只数平方自由的三因子补数。要求每个充分大偶数均有 cD(N)N/log²N 个，D(N) 为奇素因子修正乘积。这个结论强化同窗线性下筛的总候选下界。可固定两个早段较小因子的分盒，再用切换后的下界筛。若成立，设 P 为素数补数数目，K 为上述三因子数。二元上界筛给 P/K 一致有界。将素数权置零，只把这 K 个候选的权改成 1+P/K，便同时保留总量、Liouville 和、Möbius 和及所有 d≤N^(1/5) 的整除质量。更细的因子盒和阻尼矩仍可辨别该模型。",
+        "en": "Use the same central candidate set as the rough Liouville problem. Count only squarefree complements with three prime factors. Seek a lower bound of c D(N) N/log²N at every large even target, with D(N) the odd-prime correction product. This strengthens the lower bound for the full candidate set from the linear sieve. Try switching with the two smaller prime factors in fixed size ranges. Let P be the prime complement count and K the squarefree triple count. The binary upper-bound sieve bounds P/K. Delete the prime weight and add P/K to each of the K triple-product weights. This preserves total mass, the Liouville sum, the Möbius sum and all divisor counts through N^(1/5). Finer factor data and damped moments can still distinguish the weights."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 在中央五次根粗筛中给平方自由三因子补数同阶下界",
+    "en": "Red A · Lower-bound squarefree triple-product mass in the central fifth-root sieve"
+  }
+}

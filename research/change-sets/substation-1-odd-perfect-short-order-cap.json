@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "problem": "odd-perfect",
+  "base_revision": "e6b4efa34a9ef792fc51b7735a47019b8856c593",
+  "request_id": "substation-1-odd-perfect-short-order-cap",
+  "parent": {
+    "id": "L-odd-perfect-short-order-cap",
+    "statement_sha256": "cc9cc948f42ffbeffbbcfb5e853d538758cfafe67a94536b81373c5d47a6b78f"
+  },
+  "motivation": {
+    "zh": "蓝队 · 每个固定阶阈值最多捕获多少个不同素因子？\n给所有固定 D≥1 同一个一阶预算。把它与欧拉源及平方部分的阶大于 1 的预算相加，得到父题所需的 A_D。\n给欧拉源贡献的非一阶目标一个只依赖 D 的上界。在父题中把偶数指数源的预算和一阶预算加上即可，无须统一控制 aₚ 或 p。\n限制平方部分的上行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。\n限制平方部分的下行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。\n四个上界相加给出父题。组合证明已用 Lean 核验，见 research/checkpoint/OddPerfectShortOrderCap.lean。",
+    "en": "Blue · Bound the number of distinct primes captured at each fixed order cutoff.\nUse the same order-one budget for every fixed D≥1. Adding it to the budgets for nontrivial orders from the Euler source and the square part gives the constant A_D in the parent.\nThis gives a bound in terms of D for the Euler source. Add it to the bounds for order one and the even-exponent sources to obtain the parent cap.\nThis bounds the upward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n).\nThis bounds the downward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n).\nAdd the four caps to obtain the parent bound. See the checked proof in research/checkpoint/OddPerfectShortOrderCap.lean."
+  },
+  "tasks": [
+    {
+      "id": "L-odd-perfect-order-one-target-cap",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets 1 n (fun _ _ => True)).card ≤ A",
+      "plain_statement": {
+        "zh": "蓝队 · 带有一阶入边的目标能否有统一上界？",
+        "en": "Blue · Bound distinct targets of order-one edges"
+      },
+      "brief": {
+        "zh": "对奇完全数 n，设 aₚ=vₚ(n)。若 p≡1 (mod q) 且 q∣aₚ+1，则真实 σ 边 p→q 的阶为 1。对所有源合并重复的 q，求与 n 无关的基数上界。用 LTE 按 q 列出来自 aₚ+1 的赋值，并比较同一 q 上其余圆分入边承接的赋值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "For an odd perfect n, set aₚ=vₚ(n). An order-one edge p→q has p≡1 (mod q) and q∣aₚ+1. Count each target q once. Seek an absolute bound. Use lifting the exponent to track the valuation from aₚ+1. Compare it with the valuation supplied by the remaining cyclotomic edges into q. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/math/0602485v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-euler-source-nontrivial-order-cap",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Odd (n.factorization p))).card ≤ A",
+      "plain_statement": {
+        "zh": "蓝队 · 控制由欧拉素因子发出的非一阶短边",
+        "en": "Blue · Bound nontrivial short-order targets from the Euler source"
+      },
+      "brief": {
+        "zh": "只计固定 D 下来自奇数指数源 p 的 2≤ord_q(p)≤D 的不同目标。奇完全数中这种源只有欧拉素因子。先按实际阶 d 分离 Φ_d(p)，再用其入边赋值分摊与 p≡aₚ≡1 (mod 4) 约束其中可以长期保留的异常目标。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Count distinct targets of orders 2 through D from sources p with odd valuation. The Euler prime is the single such source. Split the targets by actual order d into factors of Φ_d(p). Test the valuation sharing into each target together with p≡aₚ≡1 (mod 4). Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/math/0602485v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-square-source-upward-order-cap",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Even (n.factorization p) ∧ p < q)).card ≤ A",
+      "plain_statement": {
+        "zh": "蓝队 · 控制平方部分的上行短阶目标",
+        "en": "Blue · Bound upward short-order targets from the square part"
+      },
+      "brief": {
+        "zh": "对偶数指数源 p，只计 p < q 且真实阶在 [2,D] 中的 σ 边，合并相同目标后求只依赖 D 的上界。先用 Φ_d(p) 的大小限制每个 p 发出的上行边，再用小于 q 的源在模 q 中各占不同剩余类的约束。尝试把两端约束与实际 σ 赋值平衡结合。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use σ-edges from even-exponent sources p with p < q and actual order in [2,D]. Bound the number of distinct targets in terms of D. First bound the upward edges per source using the size of Φ_d(p). Sources below q also have distinct residues modulo q. Combine these restrictions with the actual σ valuation balance. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/math/0602485v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    },
+    {
+      "id": "L-odd-perfect-square-source-downward-order-cap",
+      "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∀ D : ℕ, ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets D n (fun p q => 1 < degree p q ∧ Even (n.factorization p) ∧ q < p)).card ≤ A",
+      "plain_statement": {
+        "zh": "蓝队 · 控制平方部分的下行短阶目标",
+        "en": "Blue · Bound downward short-order targets from the square part"
+      },
+      "brief": {
+        "zh": "对偶数指数源 p，只计 q < p 且真实阶在 [2,D] 中的 σ 边，合并相同目标后求只依赖 D 的上界。在每个目标 q 固定 d，源落在模 q 的 φ(d) 个原根剩余类。大于 q 的源可重复剩余类，因此需要直接控制 n 的素因子支撑在这些剩余类中的重叠，并使用真实 σ 赋值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use σ-edges from even-exponent sources p with q < p and actual order in [2,D]. Bound the number of distinct targets in terms of D. For each fixed order d and target q, the sources lie in φ(d) primitive residue classes modulo q. Sources above q can repeat a residue. Use the actual support of n and the σ valuations to control these overlaps. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/math/0602485v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "blue-factor-chains",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-odd-perfect-order-one-target-cap"
+      ],
+      "output": "L-odd-perfect-short-order-cap",
+      "explanation": {
+        "zh": "给所有固定 D≥1 同一个一阶预算。把它与欧拉源及平方部分的阶大于 1 的预算相加，得到父题所需的 A_D。",
+        "en": "Use the same order-one budget for every fixed D≥1. Adding it to the budgets for nontrivial orders from the Euler source and the square part gives the constant A_D in the parent."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-odd-perfect-euler-source-nontrivial-order-cap"
+      ],
+      "output": "L-odd-perfect-short-order-cap",
+      "explanation": {
+        "zh": "给欧拉源贡献的非一阶目标一个只依赖 D 的上界。在父题中把偶数指数源的预算和一阶预算加上即可，无须统一控制 aₚ 或 p。",
+        "en": "This gives a bound in terms of D for the Euler source. Add it to the bounds for order one and the even-exponent sources to obtain the parent cap."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-odd-perfect-square-source-upward-order-cap"
+      ],
+      "output": "L-odd-perfect-short-order-cap",
+      "explanation": {
+        "zh": "限制平方部分的上行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。",
+        "en": "This bounds the upward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n)."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-odd-perfect-square-source-downward-order-cap"
+      ],
+      "output": "L-odd-perfect-short-order-cap",
+      "explanation": {
+        "zh": "限制平方部分的下行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。",
+        "en": "This bounds the downward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "给所有固定 D≥1 同一个一阶预算。把它与欧拉源及平方部分的阶大于 1 的预算相加，得到父题所需的 A_D。\n给欧拉源贡献的非一阶目标一个只依赖 D 的上界。在父题中把偶数指数源的预算和一阶预算加上即可，无须统一控制 aₚ 或 p。\n限制平方部分的上行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。\n限制平方部分的下行贡献。两种大小关系覆盖所有 p≠q 的平方部分非一阶边。与欧拉源及一阶上界合并给出 C_D(n) 的统一预算。\n四个上界相加给出父题。组合证明已用 Lean 核验，见 research/checkpoint/OddPerfectShortOrderCap.lean。",
+    "en": "Use the same order-one budget for every fixed D≥1. Adding it to the budgets for nontrivial orders from the Euler source and the square part gives the constant A_D in the parent.\nThis gives a bound in terms of D for the Euler source. Add it to the bounds for order one and the even-exponent sources to obtain the parent cap.\nThis bounds the upward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n).\nThis bounds the downward contribution from the square part. The two size comparisons exhaust nontrivial edges from those sources. Combine the bounds with the Euler-source and order-one estimates to control C_D(n).\nAdd the four caps to obtain the parent bound. See the checked proof in research/checkpoint/OddPerfectShortOrderCap.lean."
+  }
+}

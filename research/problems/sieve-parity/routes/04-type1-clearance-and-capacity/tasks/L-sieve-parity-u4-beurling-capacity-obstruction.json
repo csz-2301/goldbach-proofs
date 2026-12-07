@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
+  "program": "foundation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+  "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (let S : Finset ℕ := ((Finset.Ioo 1 H).filter Nat.Prime \\ D_H) ∪ A_H; ∀ x ∈ S, ∀ y ∈ S, x + y ≠ H) → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (Real.log (Real.log (H : ℝ))) ^ 2 / (Real.log (H : ℝ)) ^ 3",
+  "plain_statement": {
+    "zh": "主目标（Wave-20 U4 定理 B1–B3）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
+    "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
+  },
+  "brief": {
+    "zh": "无条件（零 GRH！）单点奇偶障碍主定理，将上游 `verify_w20_u4_capacity.py`（Section 4B）Lean 4 化：即使一个 0–1 稀疏合数替换 `S = (ℙ_{<H} \\ D_H) ∪ A_H` 消灭了全部 `p + q = H` 素数对且通过直至 `q ≤ √H` 全部 Dirichlet 特征的平方根检验 `B ≤ √H (log H)^{C₀}`，二维 Selberg 上界筛仍无条件强迫交换规模 `K = |D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)`——超粗糙合数池容量先天缺一个 `log H` 因子！思路：取截断 `y = (log H)^{C₀ + 4}`，将 `A_H` 分为含 `≤ y` 小素因子部分（借模 `p ≤ y` 特征差受 `π(y)(4B + log H)/log(H/2)` 控制）与 `y`-粗糙合数部分（受二维 Selberg 上界筛 `≪ S'_H H (1 + log(√H/y))/L³` 控制）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional (zero GRH!) single-target parity obstruction formalizing Wave-20 U4 Section 4B (`verify_w20_u4_capacity.py`): even if a 0–1 sparse composite swap `S = (ℙ_{<H} \\ D_H) ∪ A_H` kills all Goldbach pairs summing to `H` while passing square-root character tests `≤ √H (log H)^{C₀}` for all `q ≤ √H`, a 2D Selberg upper sieve unconditionally forces `|D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)` (the ultra-rough composite pool lacks a full `log H` factor!). Attack: split `A_H` at `y = (log H)^{C₀ + 4}` into small-factor composites (bounded via mod-`p` characters) and `y`-rough composites (bounded by a 2D Selberg upper sieve). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "78e162150140b793c24b4663c0d052fd7b7bc7bd",
+  "request_id": "goldbach-split-6-4-blue-inverse-window-sieve-error-second-moment",
+  "parent": {
+    "id": "L-goldbach-red-team-b-geometry-inverse-window",
+    "statement_sha256": "c57567bd706a788ee99d1ad364c8666ae09fac82f0370d7f871fd8733abb1711"
+  },
+  "motivation": {
+    "zh": "蓝队 · 给短逆元窗的合计筛余项二阶矩取得水平节省",
+    "en": "Blue · Save in the sieve level in the second moment of short inverse-window errors"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-inverse-window-sieve-error-second-moment",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H : ℕ, n^2 ≤ H^3 → H^3 ≤ 27*n^2 → H ≤ n →\n        let I := Finset.Icc ((n+2)/3) ((2*n)/3)\n        let D := ⌊(n:ℝ)^(9/40:ℝ)⌋₊\n        let divisors := (Finset.Icc 1 D).filter (fun d => Squarefree d ∧ d.Coprime n)\n        let A := fun (y d : ℕ) => (I.filter (fun u => u.Coprime n ∧ d ∣ u*(n-u) ∧\n          ∃ a ∈ Finset.Ico y (y+H), a*u % n = 1)).card\n        let M := fun d : ℕ => (I.card:ℝ)*(H:ℝ)*(n.totient:ℝ)*\n          (2:ℝ)^d.primeFactors.card/((n:ℝ)^2*(d:ℝ))\n        let E := fun y : ℕ => ∑ d ∈ divisors, |(A y d:ℝ)-M d|\n        (∑ y ∈ Finset.range (n-H+1), (E y)^2) ≤\n          C*(n:ℝ)^(1+ε)*(H:ℝ)*(D:ℝ)^(4/3:ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 给短逆元窗的合计筛余项二阶矩取得水平节省",
+        "en": "Blue · Save in the sieve level in the second moment of short inverse-window errors"
+      },
+      "brief": {
+        "zh": "保留红队 B 的中央分母、互素掩码与精确局部主项。取 H³ 在 n² 和 27n² 之间，D=⌊n^(9/40)⌋。令 E(y) 为该逆元窗内所有 d≤D 的绝对筛余项之和。在起点 y 上证明 ΣE(y)²≪ε n^(1+ε)H D^(4/3)。用滑动窗 Fourier 系数分频，估计对筛模数 d 的平均；逐 d 完成和只给 D²。 Shparlinski《Modular Hyperbolas》式 (1)、(10) 与定理 13 的 Kloosterman 完成法给同一二阶矩上界 n^(1+ε)H D²。逆元唯一性使 E(y) 相邻差至多 Oε(n^ε)，待证二阶矩因而给逐短窗误差 Oε(n^(59/90+ε))。拼接长窗即可支付每窗二维下界筛的余项。用已验收的 farey-hyperbola-rectangles 和 farey-hyperbola-sieve-transfer，在同一窗控制首次命中素数的每个桶，得到至少 n^(1/24) 个不同值。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep the central denominator interval, coprimality mask, and local main term of the inverse-window parent. Take n²≤H³≤27n² and D=floor(n^(9/40)). Let E(y) be the sum of the absolute sieve errors for d≤D in the window starting at y. Bound the second moment of E by Cε n^(1+ε) H D^(4/3). Separate Fourier frequencies of the moving window and average over d. Shparlinski’s completion bounds this moment by Cε n^(1+ε) H D². The inverse map is one-to-one, so adjacent values of E differ by Oε(n^ε). The new moment gives Oε(n^(59/90+ε)) per short window. Partition longer windows to pay the remainder for the lower sieve. Use farey-hyperbola-rectangles and farey-hyperbola-sieve-transfer to count first-prime values in each window. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1103.2879v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-farey-hyperbola-rectangles",
+        "L-goldbach-farey-hyperbola-sieve-transfer",
+        "L-goldbach-farey-sieve-root-total"
+      ],
+      "route": "farey-inverse-sieve",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-inverse-window-sieve-error-second-moment"
+      ],
+      "output": "L-goldbach-red-team-b-geometry-inverse-window",
+      "explanation": {
+        "zh": "Shparlinski《Modular Hyperbolas》式 (1)、(10) 与定理 13 的 Kloosterman 完成法给同一二阶矩上界 n^(1+ε)H D²。逆元唯一性使 E(y) 相邻差至多 Oε(n^ε)，待证二阶矩因而给逐短窗误差 Oε(n^(59/90+ε))。拼接长窗即可支付每窗二维下界筛的余项。用已验收的 farey-hyperbola-rectangles 和 farey-hyperbola-sieve-transfer，在同一窗控制首次命中素数的每个桶，得到至少 n^(1/24) 个不同值。",
+        "en": "Shparlinski’s completion bounds this moment by Cε n^(1+ε) H D². The inverse map is one-to-one, so adjacent values of E differ by Oε(n^ε). The new moment gives Oε(n^(59/90+ε)) per short window. Partition longer windows to pay the remainder for the lower sieve. Use farey-hyperbola-rectangles and farey-hyperbola-sieve-transfer to count first-prime values in each window."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Shparlinski《Modular Hyperbolas》式 (1)、(10) 与定理 13 的 Kloosterman 完成法给同一二阶矩上界 n^(1+ε)H D²。逆元唯一性使 E(y) 相邻差至多 Oε(n^ε)，待证二阶矩因而给逐短窗误差 Oε(n^(59/90+ε))。拼接长窗即可支付每窗二维下界筛的余项。用已验收的 farey-hyperbola-rectangles 和 farey-hyperbola-sieve-transfer，在同一窗控制首次命中素数的每个桶，得到至少 n^(1/24) 个不同值。",
+    "en": "Shparlinski’s completion bounds this moment by Cε n^(1+ε) H D². The inverse map is one-to-one, so adjacent values of E differ by Oε(n^ε). The new moment gives Oε(n^(59/90+ε)) per short window. Partition longer windows to pay the remainder for the lower sieve. Use farey-hyperbola-rectangles and farey-hyperbola-sieve-transfer to count first-prime values in each window."
+  }
+}

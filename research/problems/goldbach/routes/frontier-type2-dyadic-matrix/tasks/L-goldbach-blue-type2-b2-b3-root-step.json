@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-blue-type2-b2-b3-root-step",
+  "statement": "let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\nlet S := fun (n : ℕ) (u : ℕ → ℂ) (t : ℝ) =>\n  Finset.sum (Finset.range (n + 1)) (fun m => u m * E ((m : ℝ) * t))\nlet U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\nlet B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\nlet B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\nlet M := fun n : ℕ => ⌊Real.sqrt n / (Real.log ((n : ℝ) + 2))^64⌋₊\nlet H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\nlet W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n  |t - (a : ℝ) / q| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\nlet Λ := ArithmeticFunction.vonMangoldt\nlet μ : ℕ → ℤ := ArithmeticFunction.moebius\nlet P := fun n m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => B₁ n < a ∧ a ≤ B₂ n ∧ U n < m / a))\n  (fun a => (Finset.sum ((Nat.divisors a).filter (fun d => U n < d)) (fun d => (μ d : ℝ))) * Λ (m / a))\nlet R := fun n lo hi cap m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => lo < a ∧ U n < m / a))\n  (fun a => Finset.sum\n    ((Nat.divisors a).filter (fun d => d ≤ U n ∧ d * (m / a) ≤ min cap (M n) ∧ a ≤ hi))\n    (fun d => -(μ d : ℂ) * (Λ (m / a) : ℂ)))\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ lo hi cap : ℕ,\n  ‖intervalIntegral\n    (fun t => (W n)ᶜ.indicator\n      (fun x => S n (fun m => (P n m : ℂ)) x * S n (R n lo hi cap) x * E (-(n : ℝ) * x)) t)\n    (0 : ℝ) 1 MeasureTheory.volume‖ ≤ e * (n : ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 将 Type II (2,3) 的右侧乘积截断推进到平方根除以对数幂",
+    "en": "Blue · Extend the Type II (2,3) step estimate toward the square-root cutoff"
+  },
+  "brief": {
+    "zh": "沿用真实的 −μ(d)Λ(b)、左侧第二带、深次弧和原相位。把右侧 db 的上界换成 ⌊√n/log⁶⁴(n+2)⌋，对任意右侧因子窗和任意更小的乘积截断一致求 o(n)。在素数幂与 d 的纤维总权上继续使用 Λ 卷积恒等式。对近共振的导子和远共振的 Plancherel 误差，以平均除数矩替换点态最大除数界。 在新定理中把 cap 限到 U⌊n^(111/256)⌋，即恢复同参数的已证 FrontierType2B2B3ShortStep。两个截断之比约为 n^(1/256)/log⁶⁴n。用 Möbius 除数和为零的恒等式把第三带分开，新的 o(n) 可直接支付这个更长的部分。父题仍需控制更长的 db。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep the actual weights, left band, deep minor arcs and phase. Extend the cap on db to ⌊√n/log⁶⁴(n+2)⌋. Keep the o(n) bound uniform over the factor window and lower caps. Use the Mangoldt convolution on each product fiber. Seek mean divisor bounds in the resonance and Plancherel estimates. Limit cap to U⌊n^(111/256)⌋ to recover the verified short-step theorem. The cutoff ratio grows as n^(1/256)/log⁶⁴n. Möbius complementation puts these atoms in the third band. The estimate pays for a longer part of the parent integral. Larger values of db still require a bound. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/57c22cac6fe6461a102d941c8d318a1bc67261cf/lean/Conjectures/Goldbach/FrontierType2B2B3ShortStep.lean",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-frontier-type2-b2-b3-short-step",
+    "L-goldbach-frontier-type2-b2-b4"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.FrontierType2B2B3ShortStep",
+    "Conjectures.Goldbach.FrontierType2B2B4"
+  ]
+}

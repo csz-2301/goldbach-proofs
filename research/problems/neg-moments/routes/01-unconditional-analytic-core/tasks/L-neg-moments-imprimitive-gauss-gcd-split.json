@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-imprimitive-gauss-gcd-split",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "let e (u : ℝ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * (u : ℂ)); let G (h : ℕ) (a : ℤ) (ψ : DirichletCharacter ℂ h) : ℂ := ∑ b ∈ (Finset.range h).filter (fun b => Nat.Coprime b h), e ((a : ℝ) * (b : ℝ) / (h : ℝ)) * star (ψ (b : ZMod h)); let τ (l : ℕ) (χ : DirichletCharacter ℂ l) : ℂ := ∑ v ∈ Finset.range l, star (χ (v : ZMod l)) * e ((v : ℝ) / (l : ℝ)); (∀ (h l : ℕ) (a : ℤ) (χ : DirichletCharacter ℂ l) (ψ : DirichletCharacter ℂ h), 1 ≤ l → l ∣ h → Nat.Coprime a.natAbs h → χ.IsPrimitive → (∀ n : ℕ, Nat.Coprime n h → ψ (n : ZMod h) = χ (n : ZMod l)) → G h a ψ = ((ArithmeticFunction.moebius (h / l) : ℝ) : ℂ) * star (χ ((h / l : ℕ) : ZMod l)) * χ (a : ZMod l) * τ l χ ∧ ‖τ l χ‖ = Real.sqrt (l : ℝ)) ∧ (∀ (q : ℕ) (a : ℤ) (w : ℕ → ℂ) (N : ℕ), 1 ≤ q → Nat.Coprime a.natAbs q → (∑ n ∈ Finset.Icc 1 N, ((ArithmeticFunction.moebius n : ℝ) : ℂ) * e ((a : ℝ) * (n : ℝ) / (q : ℝ)) * w n) = ∑ d ∈ q.divisors, (((ArithmeticFunction.moebius d : ℝ) : ℂ) / (Nat.totient (q / d) : ℂ)) * ∑ ψ : DirichletCharacter ℂ (q / d), G (q / d) a ψ * ∑ m ∈ (Finset.Icc 1 (N / d)).filter (fun m => Nat.Coprime m d), ((ArithmeticFunction.moebius m : ℝ) : ℂ) * ψ (m : ZMod (q / d)) * w (d * m) ∧ (∑ n ∈ Finset.Icc 1 N, ((ArithmeticFunction.liouville n : ℝ) : ℂ) * e ((a : ℝ) * (n : ℝ) / (q : ℝ)) * w n) = ∑ d ∈ q.divisors, (((ArithmeticFunction.liouville d : ℝ) : ℂ) / (Nat.totient (q / d) : ℂ)) * ∑ ψ : DirichletCharacter ℂ (q / d), G (q / d) a ψ * ∑ m ∈ Finset.Icc 1 (N / d), ((ArithmeticFunction.liouville m : ℝ) : ℂ) * ψ (m : ZMod (q / d)) * w (d * m))",
+  "plain_statement": {
+    "zh": "非本原共轭高斯和精确公式与 μ/λ 指数和的 GCD 分层恒等式",
+    "en": "Exact conjugated imprimitive Gauss-sum formula and GCD-stratified identity for μ/λ exponential sums"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（论文第 7 节式 (7.1)–(7.2)）。第一部分证非本原特征 ψ（由本原 χ mod l 诱导）的共轭高斯和满足 G_h(a, ψ̄) = μ(h/l) χ̄(h/l) χ(a) τ(χ̄) 且 |τ(χ̄)| = √l（用 Möbius 筛 (b,h)=1、纤维几何和与有限 Parseval）；第二部分按 d=(n,q) 分层并在单位群 (ℤ/(q/d)ℤ)× 上做特征正交展开，给出 μ 与 λ 任意有限权 w 的精确恒等式。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma (Paper Section 7, eqs. (7.1)–(7.2)). Part 1 evaluates the conjugated imprimitive Gauss sum G_h(a, ψ̄) = μ(h/l) χ̄(h/l) χ(a) τ(χ̄) and |τ(χ̄)| = √l via Möbius detection of coprimality and finite Parseval; Part 2 stratifies ∑ g(n) e(an/q) w(n) by d = gcd(n, q) and unit-group character orthogonality for both μ and λ. Feeds `L-neg-moments-expsum-uniform-grh-closure`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

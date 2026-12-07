@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-exception-localized-square-root",
+  "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 11 / 12 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      ∀ H : ℕ, H ≤ N → N^3 ≤ H^4 →\n        (((Finset.Ioc (N-H) N).filter (fun n : ℕ => 4 ≤ n ∧ Even n ∧\n          ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n)).card : ℝ) ≤\n          C * Real.sqrt (H : ℝ) * (Real.log (N : ℝ))^100",
+  "plain_statement": {
+    "zh": "蓝队 · 在每个长至少 N 的四分之三次幂的窗口定位平方根例外界",
+    "en": "Blue · Localize the square-root exceptional-set bound to each long window"
+  },
+  "brief": {
+    "zh": "Li–Liu 定理 2 的和式部分取 H=N 即恢复，零点假设和对数损失相同。H≈N^(3/4) 时目标由 N^(1/2) 变为 N^(3/8)。在式 (2) 的 Bessel 和插入长度 H 的窗，其 Fourier 核以 1/H 分开近、远对角。短窗的对数幂节省本身不达这个平方根尺度；集合内的孤立漏点仍开放。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "H=N recovers the sums part of Li–Liu Theorem 2 with the same zero hypothesis and log loss. At H about N^(3/4) the power drops from N^(1/2) to N^(3/8). Insert the target window in the Bessel sum (2). Split the resulting frequency kernel at separation 1/H. A logarithmic saving for short-interval exceptions alone does not give this estimate. Isolated misses remain open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://arxiv.org/html/2610.26756v1#Thmtheorem2",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-li-liu-square-root-exceptional-set"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.LiLiuSquareRootExceptionalSet"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

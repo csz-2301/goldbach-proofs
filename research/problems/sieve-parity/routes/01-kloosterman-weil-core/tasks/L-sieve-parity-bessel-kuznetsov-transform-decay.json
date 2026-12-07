@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-bessel-kuznetsov-transform-decay",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+  "statement": "open MeasureTheory in ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ y : ℝ, 0 < y → let Φ (z : ℝ) : ℝ := ∫ t in Set.Ioi (0 : ℝ), (t ^ 2 + 1 / 4) * Real.exp (-t ^ 2) * t * Real.sinh (Real.pi * t) * (∫ u in Set.Ioi (0 : ℝ), Real.exp (-z * Real.cosh u) * Real.cos (2 * t * u)); (y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) ∧ (1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ)))",
+  "plain_statement": {
+    "zh": "Kuznetsov 贝塞尔积分变换核 Φ(y) 的 O(min(y², y⁻¹ᐟ²)) 双端衰减界",
+    "en": "Two-sided O(min(y², y⁻¹ᐟ²)) decay bound for the Kuznetsov Bessel transform kernel Φ(y)"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 实分析引理（消解上游 `AutomorphicInterfaces.BesselTransformDecayInput`）。利用 `K_{2it}(y) = ∫₀^∞ e^{-y cosh u} cos(2tu) du` 与测试函数 `h(t) = (t² + 1/4) e^{-t²}`，经 Fubini 交换积分顺序把内层 `t`-积分显式化为高斯-三角包络：对 `y ≥ 1`，直接由 `e^{-y cosh u} ≤ e^{-y} e^{-y u²/2}` 得指数衰减（远强于 `y^{-1/2}`）；对 `0 < y ≤ 1`，利用因子 `(t² + 1/4)` 消去 `t = ±i/2` 极点，通过两次分部积分或围道平移证得 `|Φ(y)| ≤ C₁ y²`（实际达 `O(y³)`）。直接服务 `L-sieve-parity-kuznetsov-geometric-second-moment`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib real-analysis lemma discharging `AutomorphicInterfaces.BesselTransformDecayInput`. Using `K_{2it}(y) = ∫₀^∞ e^{-y cosh u} cos(2tu) du` with `h(t) = (t² + 1/4) e^{-t²}`, apply Fubini to evaluate the inner Gaussian-trigonometric `t`-integral explicitly: for `y ≥ 1`, `e^{-y cosh u} ≤ e^{-y}` gives exponential decay (beating `y^{-1/2}`); for `0 < y ≤ 1`, the factor `(t² + 1/4)` cancels the `±i/2` pole and yields `O(y³) ≤ C₁ y²`. Feeds `L-sieve-parity-kuznetsov-geometric-second-moment`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

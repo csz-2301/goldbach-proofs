@@ -1,0 +1,12 @@
+{
+  "id": "04-type1-clearance-and-capacity",
+  "title": {
+    "zh": "单点 Type-I 清零与奇偶容量壁垒",
+    "en": "Single-target Type-I clearance and parity capacity barriers"
+  },
+  "description": {
+    "zh": "将上游工具包 Part III 的 4 项核心定理全面 Lean 4 化（含 3 道无条件题）：无条件双大筛全偶数 Type-I 清零（Z9）、GRH 下真实 Rosser–Iwaniec 陈氏权 HB3 Type-I 闭合（W18）、Beurling 稀疏合数替换无条件容量矛盾（U4 B1–B3），以及纯素数重加权 2 vs 4/3 劈裂与自由 b(1) 卷积归零反例。",
+    "en": "Formalizing Part III of the upstream toolkit in Lean 4 (3 unconditional + 1 GRH): unconditional double-large-sieve all-even Type-I clearance (Z9), GRH real-Chen HB3 Type-I closure (W18), unconditional Beurling sparse-swap capacity obstruction (U4 B1–B3), and the pure-prime 2 vs 4/3 cap split with free-b(1) primorial refutation."
+  },
+  "feeds": []
+}

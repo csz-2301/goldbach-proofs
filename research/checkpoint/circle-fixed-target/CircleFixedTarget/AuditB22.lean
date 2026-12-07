@@ -1,0 +1,13 @@
+import CircleFixedTarget.B22Exact
+import CircleFixedTarget.B22Determinant
+import Conjectures.Goldbach.B22CoreWindowEnergy
+import Conjectures.Goldbach.B22MoebiusCentering
+import Conjectures.Goldbach.B22FixedTargetProgression
+import Conjectures.Goldbach.B22ProgressionPoisson
+import Conjectures.Goldbach.B22RamanujanSwitch
+import Conjectures.Goldbach.B22EisensteinLocalAlgebra
+import Conjectures.Goldbach.B22DensityExponents
+
+#print axioms CircleFixedTarget.b22_recovery_from_exact
+#print axioms CircleFixedTarget.b22_recovery_from_exact_pilot
+#print axioms CircleFixedTarget.b22_gamma0_fixed_target

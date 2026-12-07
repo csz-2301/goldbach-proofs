@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-liouville-rough2-sign-gap",
+  "statement": "by\n  classical\n  exact\n    let U (n : ℕ) := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => n ≤ m.minFac ^ 4 ∧ m.primeFactorsList.length ≤ 2)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∑ m ∈ U n, (-1 : ℝ) ^ m.primeFactorsList.length) ≤ (7 / 8 : ℝ) * (U n).card",
+  "plain_statement": {
+    "zh": "用普通 Liouville 给粗二几乎素数的符号留出余量",
+    "en": "Leave a margin in the ordinary Liouville sum on rough two-almost-primes"
+  },
+  "brief": {
+    "zh": "允许空集合。要求非空窗的符号和至多为 7M/8。尝试在一次 Buchstab 切换后估计带 λ 的净差。与粗二几乎素数的定量供给合并，有 2A₁=M−F(−1)≥M/8。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Allow the filtered set to be empty. Bound its Liouville sum by 7M/8. Try estimating the signed difference after a Buchstab switch. The supply bound for rough two-almost-primes then gives 2A₁=M−F(−1)≥M/8. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/1501.04585",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

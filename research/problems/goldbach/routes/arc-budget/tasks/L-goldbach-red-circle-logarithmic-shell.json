@@ -1,0 +1,27 @@
+{
+  "id": "L-goldbach-red-circle-logarithmic-shell",
+  "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    ∀ B : ℕ, 2 ≤ B → ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, 2 ≤ Y ∧ ∀ y ≥ Y,\n      let n := ∏ p ∈ (Finset.Icc 2 y).filter Nat.Prime, p\n      let L := Nat.log 2 (n+2)\n      c*(n : ℝ)*ss n ≤ major n (L^(B+1)) 1 - major n (L^B) 1",
+  "plain_statement": {
+    "zh": "红队 A/B · 在相邻两档对数截断之间定位有符号主弧缺额",
+    "en": "Red A/B · Locate signed primorial mass between adjacent logarithmic cutoffs"
+  },
+  "brief": {
+    "zh": "已证素数连乘缺额从 Lᴮ 一直积到 n^(1/14)。在相邻 Lᴮ 与 L^(B+1) 两端控制实际主弧；对含 y 区间素因子的模数作局部计数，并支付两端的 sinc 核误差。接回 B+1 档已证余段便恢复旧下界。B=2 是父题截断。对同一目标，低截断次弧减高截断次弧恰等于本正差；要反驳逐点下界还需证明实际低截断次弧为负线性量。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "The verified primorial deficit accumulates up to n^(1/14). Isolate the actual signed mass between L^B and L^(B+1), by localizing the modulus products and controlling both sinc kernels. Adding the verified remainder at B+1 recovers the original gap. B=2 is the parent cutoff. The low-cutoff minor integral exceeds the high-cutoff minor integral by this very difference. Refuting the parent would require a negative linear value at the low cutoff. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/RedTeamACirclePrimorialCutoffGap.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-red-team-a-circle-primorial-cutoff-gap",
+    "L-goldbach-red-team-b-circle-signed-miss"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.RedTeamACirclePrimorialCutoffGap",
+    "Conjectures.Goldbach.RedTeamBCircleSignedMiss"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

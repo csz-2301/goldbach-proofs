@@ -1,0 +1,19 @@
+import CircleFixedTarget.CatalogueInterface
+import CircleFixedTarget.LocalEstimates
+
+#print axioms CircleFixedTarget.b11_catalogue_bridge
+#print axioms CircleFixedTarget.b12_catalogue_bridge
+#print axioms CircleFixedTarget.b13_catalogue_bridge
+#print axioms CircleFixedTarget.b22_catalogue_bridge
+#print axioms CircleFixedTarget.b23_catalogue_bridge
+#print axioms CircleFixedTarget.b33_catalogue_bridge
+#print axioms CircleFixedTarget.tilted_cauchy
+#print axioms CircleFixedTarget.exact_window_bound
+#print axioms CircleFixedTarget.exact_window_rate
+#print axioms CircleFixedTarget.tilt_exponents
+#print axioms CircleFixedTarget.mobius_model_zero_of_large_prime
+#print axioms CircleFixedTarget.smooth_model_zero
+#print axioms CircleFixedTarget.b22_first_regrouping
+#print axioms CircleFixedTarget.b22_second_regrouping
+#print axioms CircleFixedTarget.b22_scale_overlap
+#print axioms CircleFixedTarget.b33_tenth_exponent

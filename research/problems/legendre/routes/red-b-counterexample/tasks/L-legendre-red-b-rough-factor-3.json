@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-red-b-rough-factor-3",
+  "statement": "by\n  classical\n  exact\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      (∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), ¬ m.Prime) →\n      c * n / Real.log n ≤\n        (((Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m => m.primeFactorsList.length = 3 ∧ n ^ 3 ≤ m.minFac ^ 10)).card : ℝ)",
+  "plain_statement": {
+    "zh": "真实空窗须承载定量粗三素因子数",
+    "en": "A genuine empty window must carry many rough integers with three prime factors"
+  },
+  "brief": {
+    "zh": "只约束真实反例。要求最小素因子≥n^(3/10)。尝试两次 Buchstab 切换，再利用空窗把素数项设零并扣掉二、四素因子数。由此对普通 Liouville 的正向致盲极端取得定量限制。 这些成员也在 Uₙ 中。两题合起来迫使 |F_Uₙ(−1)|≤M_Uₙ−2c n/log n，同时 F_Uₙ(ω) 的致盲投影仍取等号。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "This applies to genuine counterexamples. Require least prime factor at least n^(3/10). Try two Buchstab switches, set the prime term to zero in a genuine empty window, and subtract the terms with two or four factors. This would bound the upper extreme of ordinary Liouville blindness. These members also belong to Uₙ. The two estimates would force |F_Uₙ(−1)|≤M_Uₙ−2c n/log n, while the blind projection at the cubic root still attains equality. Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1016/j.jnt.2026.07.014",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

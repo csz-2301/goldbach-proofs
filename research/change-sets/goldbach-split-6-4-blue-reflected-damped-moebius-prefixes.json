@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "78e162150140b793c24b4663c0d052fd7b7bc7bd",
+  "request_id": "goldbach-split-6-4-blue-reflected-damped-moebius-prefixes",
+  "parent": {
+    "id": "L-goldbach-liouville-reflected-moments",
+    "statement_sha256": "232bce19342c4dca55542622139743c81b02227d3b78693bb47fad12b404c86b"
+  },
+  "motivation": {
+    "zh": "蓝队 · 估计阻尼参数在二分之一至一之间的反射 Möbius 前缀",
+    "en": "Blue · Bound reflected Möbius prefixes for damping between one half and one"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-reflected-damped-moebius-prefixes",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      ∀ u : ℕ, u ≤ N → ∀ t : ℝ, (1/2 : ℝ) ≤ t → t ≤ 1 →\n        |∑ p ∈ P.filter (fun p => p ≤ u),\n          (ArithmeticFunction.moebius (N-p) : ℝ) *\n            t ^ ArithmeticFunction.cardFactors (N-p)| ≤\n          (P.card : ℝ) / (4 * Real.log (Real.log ((N : ℝ) + 16)))",
+      "plain_statement": {
+        "zh": "蓝队 · 估计阻尼参数在二分之一至一之间的反射 Möbius 前缀",
+        "en": "Blue · Bound reflected Möbius prefixes for damping between one half and one"
+      },
+      "brief": {
+        "zh": "取每个充分大偶数 N、所有真素数前缀 p<N 且 p≤u，以及同一段 1/2≤t≤1。在 d=q=1 上将 μ(N−p)t^Ω(N−p) 的前缀和控制到 π(<N)/(4 log log(N+16))。可用精确卷积 μ(·)t^Ω=μ*g_t，其中 g_t(b)=(1−t)^ω(b)，ω 数互异素因子。在 p=N−ab 的实际支撑上分别处理短卷积和长双线性段。Henriot 定理 7 还可用正权控制满足 (1−t)log log(N+16)≥3 log log log(N+16) 的部分。 取 t=1、u=N 得到已核验的整段反射消去，并给该式一个明确速率。两个前缀作差支付父题 d=q=1、1/2≤t≤1 的一半误差。对 t≤1/2，Henriot 定理 7 控制绝对权 2^(−Ω)，给 o(π(<N)/log log(N+16))。两段合起来给出 d=q=1 的完整 Möbius 分支。一般余类、平方层和真实素数提取仍需相应输入。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Take each sufficiently large even N and every prefix p≤u of the true primes p<N. For all damping values t from one half to one, bound the prefix of μ(N−p)t^Ω(N−p) by π(<N)/(4 log log(N+16)). Use the exact Dirichlet convolution μ(·)t^Ω=μ*g_t, where g_t(b)=(1−t)^ω(b) and ω counts distinct prime factors. Separate short divisors from the long bilinear terms in the actual form p=N−ab. Henriot’s Theorem 7 gives an absolute bound when (1−t)log log(N+16)≥3 log log log(N+16). Set t=1 and u=N to recover the verified whole-range reflected cancellation with an explicit rate. Two prefixes pay half of the parent budget when d=q=1 and 1/2≤t≤1. For t≤1/2, Henriot’s Theorem 7 bounds the absolute weight 2^(−Ω) by o(π(<N)/log log(N+16)). Together the two ranges give the full Möbius branch for d=q=1. Other residues, square layers and prime extraction require further estimates. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/15193f84c5ba39a45b28a4ac9444efe6c8eac2e6/lean/Conjectures/Goldbach/MoebiusGoldbachComplement.lean#L17614",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-moebius-goldbach-complement"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-reflected-damped-moebius-prefixes"
+      ],
+      "output": "L-goldbach-liouville-reflected-moments",
+      "explanation": {
+        "zh": "取 t=1、u=N 得到已核验的整段反射消去，并给该式一个明确速率。两个前缀作差支付父题 d=q=1、1/2≤t≤1 的一半误差。对 t≤1/2，Henriot 定理 7 控制绝对权 2^(−Ω)，给 o(π(<N)/log log(N+16))。两段合起来给出 d=q=1 的完整 Möbius 分支。一般余类、平方层和真实素数提取仍需相应输入。",
+        "en": "Set t=1 and u=N to recover the verified whole-range reflected cancellation with an explicit rate. Two prefixes pay half of the parent budget when d=q=1 and 1/2≤t≤1. For t≤1/2, Henriot’s Theorem 7 bounds the absolute weight 2^(−Ω) by o(π(<N)/log log(N+16)). Together the two ranges give the full Möbius branch for d=q=1. Other residues, square layers and prime extraction require further estimates."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "取 t=1、u=N 得到已核验的整段反射消去，并给该式一个明确速率。两个前缀作差支付父题 d=q=1、1/2≤t≤1 的一半误差。对 t≤1/2，Henriot 定理 7 控制绝对权 2^(−Ω)，给 o(π(<N)/log log(N+16))。两段合起来给出 d=q=1 的完整 Möbius 分支。一般余类、平方层和真实素数提取仍需相应输入。",
+    "en": "Set t=1 and u=N to recover the verified whole-range reflected cancellation with an explicit rate. Two prefixes pay half of the parent budget when d=q=1 and 1/2≤t≤1. For t≤1/2, Henriot’s Theorem 7 bounds the absolute weight 2^(−Ω) by o(π(<N)/log log(N+16)). Together the two ranges give the full Möbius branch for d=q=1. Other residues, square layers and prime extraction require further estimates."
+  }
+}

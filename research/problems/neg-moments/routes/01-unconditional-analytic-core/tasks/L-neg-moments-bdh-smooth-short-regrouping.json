@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-bdh-smooth-short-regrouping",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "letI := Classical.propDecidable; let A (m : ℕ) : ℝ := ∏ p ∈ m.primeFactors, (1 - (Real.sqrt (p : ℝ))⁻¹)⁻¹; (∀ (Q : ℝ) (F : (q l : ℕ) → DirichletCharacter ℂ l → ℝ), 2 ≤ Q → (∀ q l χ, 0 ≤ F q l χ) → (∑ q ∈ Finset.Ioc ⌊Q / 2⌋₊ ⌊Q⌋₊, (1 / (Nat.totient q : ℝ)) * ∑ l ∈ q.divisors, ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ l)).filter (·.IsPrimitive), F q l χ) ≤ ∑ m ∈ Finset.Icc 1 ⌊Q⌋₊, (2 * Q / ((m : ℝ) ^ 2)) * ((m : ℝ) / (Nat.totient m : ℝ)) * ((1 / ((Q / (m : ℝ)) ^ 2)) * ∑ l ∈ Finset.Ioc ⌊(Q / (m : ℝ)) / 2⌋₊ ⌊Q / (m : ℝ)⌋₊, ((l : ℝ) / (Nat.totient l : ℝ)) * ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ l)).filter (·.IsPrimitive), F (l * m) l χ)) ∧ (∃ C : ℝ, ∀ M : ℕ, (∑ m ∈ Finset.Icc 1 M, (A m) ^ 2 * ((m : ℝ) / (Nat.totient m : ℝ)) / ((m : ℝ) ^ 2)) ≤ C) ∧ (∃ C : ℝ, ∀ M K : ℕ, 1 ≤ M → M < K → (∑ m ∈ Finset.Ioc M K, ((m : ℝ) / (Nat.totient m : ℝ)) / ((m : ℝ) ^ 2)) ≤ C / (M : ℝ))",
+  "plain_statement": {
+    "zh": "BDH 方差按 m = q/l 导子商重排不等式与加权 Euler 尾项收敛界",
+    "en": "BDH m = q/l conductor-quotient regrouping inequality and convergent weighted Euler tails"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 算术引理（论文第 6 节式 (6.6) 与尾项估计）。思路：利用 φ(lm) ≥ φ(l)φ(m) 及 lm = q > Q/2 做精确双射 (q, l) ↔ (m=q/l, l) 得第一条有限和重排不等式；第二条按素数幂乘积展开得每素数增量 O(p^{-2}) 一致收敛；第三条用 m/φ(m) = ∑_{h∣m} μ²(h)/φ(h) 分段求和得 O(1/M)。直接服务 BDH 无中心方差主定理 `L-neg-moments-bdh-uncentered-variance-closure`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib arithmetic lemma (Paper Section 6, eq. (6.6) and tail bounds). Attack: reindex (q, l) via m = q/l using φ(lm) ≥ φ(l)φ(m) and lm > Q/2 for Part 1; factor the multiplicative series in Part 2 into local O(p^{-2}) increments; use m/φ(m) = ∑_{h∣m} μ²(h)/φ(h) and dyadic summation for Part 3. Feeds `L-neg-moments-bdh-uncentered-variance-closure`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

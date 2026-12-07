@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-chowla-typical-liouville-cancellation",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ A : ℝ, 0 < A →\n    ∃ k : ℕ, 1 ≤ k ∧ ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n      let L := Real.log (H : ℝ)\n      let B := ⌊(1 / 2 - ε / 4) * Real.log L / Real.log 2⌋₊\n      let hit := fun j n : ℕ =>\n        ∃ p : ℕ, p.Prime ∧ ¬ p ∣ H ∧\n          Real.exp ((2 : ℝ) ^ j * L ^ (ε / 8)) < (p : ℝ) ∧\n          (p : ℝ) ≤ Real.exp (2 * ((2 : ℝ) ^ j * L ^ (ε / 8))) ∧\n          p ∣ n\n      let typ := fun n : ℕ => 3 * k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n      ∀ b : Bool,\n        |∑ n ∈ (Finset.Ioo 0 H).filter (fun n => typ (H - n) ∧ (b = true → ¬ typ n)),\n          (ArithmeticFunction.liouville n : ℝ) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤\n          C * (H : ℝ) / L ^ A",
+  "plain_statement": {
+    "zh": "单点反射典型 Liouville 双线性任意对数幂消去（同时覆盖全权与例外掩码）",
+    "en": "Arbitrary logarithmic power saving for reflected typical Liouville bilinear sums (both full and exceptional-masked)"
+  },
+  "brief": {
+    "zh": "待证。L-goldbach-chowla-typical-moebius-cancellation 的 Liouville 对应版本：对任意 0<ε<1 与 A>0，存在固定 k≥1 使对一切充分大偶数 H，反射项 H−n 典型时的 Liouville 相关和在 b=false（全权）和 b=true（例外掩码）下均满足 O(H/(log H)^A)。对标 Lichtman (arXiv:2611.28392v1, 2026-11-20, 命题 7.1) 仅证固定移位 n+1。只需将 Vaughan 逆替换为 μ²R_z（Type I 截断平方因子后由 Murty–Vatwani 2018 命题 3 的 BV 型界处理），主弧利用粗糙恒等式 λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) 以 O(M/z) 误差直接归约到 L-goldbach-chowla-major-arc-rough-moebius（可导入 New.Main 的 GRH），次弧共用 L-goldbach-chowla-hadic-fiber-equidistribution 与 H-进子格 Λ_α 碰撞秩收缩。与 L-goldbach-chowla-reflected-exceptional-pairs 合并即推得 L-goldbach-binary-chowla-liouville（已由 research/reference-proofs/GoldbachChowlaSplit.lean 核验）。本题已由参考文件 research/reference-proofs/GoldbachChowlaTypicalSplit.lean（typical_liouville_of_split）经粗糙平方因子剔除、光滑-粗糙 Vaughan 恒等式与 Rankin 尾界零 sorry 严格归约到同一对上游任务 L-goldbach-chowla-reflected-type-i-cancellation 与 L-goldbach-chowla-reflected-type-ii-bilinear（后者再由 typeII_bilinear_of_major_minor 零 sorry 归约到主弧双线性核与次弧行列式差）。 参考文献：Lichtman 命题 7.1 及第 8–11 节 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ；LWW 命题 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ；OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ；Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "Liouville counterpart of L-goldbach-chowla-typical-moebius-cancellation: for any 0<ε<1 and A>0, prove there exists a fixed k≥1 such that uniformly for all large even H, the reflected Liouville sum on typical H−n satisfies O(H/(log H)^A) for both b=false (full weight) and b=true (exceptional-n mask). Benchmark: Lichtman (arXiv:2611.28392v1, 2026-11-20, Proposition 7.1) treats fixed shifts n+1 only. Replace the Dirichlet inverse in Vaughan's identity by μ²R_z (handling Type I via truncated square-divisor expansion and Murty–Vatwani 2018 Prop. 3), reduce the major-arc rough Liouville sum to L-goldbach-chowla-major-arc-rough-moebius with error O(M/z) using λ(m)R_z(m)=∑_{d²∣m,P⁻(d)>z} μ(m/d²)R_z(m/d²) (GRH available via New.Main), and reuse L-goldbach-chowla-hadic-fiber-equidistribution for the Λ_α minor-arc contraction. Combined with L-goldbach-chowla-reflected-exceptional-pairs, this proves L-goldbach-binary-chowla-liouville (checked in research/reference-proofs/GoldbachChowlaSplit.lean). Mechanically reduced with zero sorry in research/reference-proofs/GoldbachChowlaTypicalSplit.lean (typical_liouville_of_split) via rough square-divisor excision, smooth-rough Vaughan, and Rankin tail bounds to the same upstream pair L-goldbach-chowla-reflected-type-i-cancellation and L-goldbach-chowla-reflected-type-ii-bilinear (which reduces via typeII_bilinear_of_major_minor to L-goldbach-chowla-major-arc-bilinear-form and L-goldbach-chowla-minor-arc-determinant-form). References: Lichtman Prop. 7.1 & Sec. 8–11 https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1 , https://arxiv.org/html/2611.28392v1#S11 ; LWW Prop. 2.1 https://arxiv.org/html/2610.20242v2#S2.Thmlemma1 ; OpenAI (2026) Poisson–Dirichlet https://github.com/openai/math/blob/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/paper.pdf ; Murty–Vatwani (2018) https://www.mathjournals.org/jrms/2018-033-002/2018-033-002-003.html . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://arxiv.org/html/2611.28392v1#S7.Thmtheorem1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-chowla-reflected-type-i-cancellation",
+    "L-goldbach-chowla-reflected-type-ii-bilinear",
+    "L-goldbach-chowla-hadic-fiber-equidistribution",
+    "L-goldbach-chowla-major-arc-rough-moebius",
+    "L-goldbach-liouville-reflected-moments"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.LiouvilleReflectedMoments",
+    "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
+    "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+  ]
+}

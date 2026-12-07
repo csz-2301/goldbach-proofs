@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-linnik-short-large-value-energy",
+  "statement": "by\n  classical\n  exact\n    let GRH : Prop :=\n      ∀ (d : ℕ) (_ : NeZero d), ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let E := fun x : ℝ => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    GRH → ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∀ ε : ℝ, 0 < ε →\n      ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n        let R := Real.sqrt N\n        let P := R / (Nat.log 2 N : ℝ)^8\n        let M := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q:ℝ) ≤ P ∧ a ≤ q ∧ a.Coprime q ∧\n          |t - (a:ℝ)/q| ≤ 1/((q:ℝ)*R)}\n        let S := fun t : ℝ => ∑ p ∈ (Finset.Ioc ⌊(N:ℝ)^(1-κ)⌋₊ N).filter Nat.Prime,\n          (Real.log p : ℂ) * E ((p:ℝ)*t)\n        let log₂ := Real.log N / Real.log 2\n        ∀ L : ℕ, 1 ≤ L → Nat.log 2 N / 20 ≤ L → L ≤ ⌊log₂-Real.sqrt log₂⌋₊ →\n          let G := fun t : ℝ => ∑ j ∈ Finset.Icc 1 L, E (((2:ℕ)^j : ℕ)*t)\n          intervalIntegral\n            ({t : ℝ | t ∉ M ∧ (25/32:ℝ)*(L:ℝ) ≤ ‖G t‖}.indicator (fun t => ‖S t‖^2))\n            (0:ℝ) 1 MeasureTheory.volume ≤ ε * (N:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 控制五幂短移位中二幂和大值集的次弧素数能量",
+    "en": "Blue · Bound prime energy on the minor arcs where the short power sum is large"
+  },
+  "brief": {
+    "zh": "保持 Li–Liu 引理 4.4 的 GRH 弧划分和素数权。令 G_L(α)=Σ_{1≤j≤L} e(2ʲα)，在所有从 ⌊log₂N/20⌋ 到原文长指数窗的 L 上，求大值集 |G_L|≥25L/32 内次弧的 ∫|S|²=o(N)。按二进制块重排大值集，并对其接近的分母族核算素数能量。 最长 L 恢复 §7 的大值集能量界。L=⌊log₂N/20⌋ 时，命题 5.2 的测度指数只有 347/(20000 log 2)，引理 4.4 的对任意集转移要求超过 1/2。若取得各短窗的能量界，乘以真实不同五幂核的逐点上界 |D|，可付 o(N|D|) 的这一带误差。其余弧和不同指数的主项仍需核算。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Keep the arcs and prime weight of Li–Liu, Lemma 4.4. In every specified length L, bound the minor-arc integral of |S|² on |G_L|≥25L/32 by o(N). Group the large values by binary blocks. Estimate prime energy near the corresponding rational frequencies. The longest length recovers the energy estimate used in Section 7. At the short length the supplied measure exponent is 347/(20000 log 2). Lemma 4.4 requires an exponent above 1/2 for general sets. Multiply the proposed energy bound by |D| to pay o(N|D|) for this part. The other arcs and the distinct-index main term still need estimates. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S7",
+  "program": "grh",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-five-unconditional"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikFiveUnconditional"
+  ]
+}

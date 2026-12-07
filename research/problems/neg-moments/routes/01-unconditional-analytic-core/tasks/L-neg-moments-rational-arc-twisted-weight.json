@@ -1,0 +1,19 @@
+{
+  "id": "L-neg-moments-rational-arc-twisted-weight",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
+  "statement": "letI := Classical.propDecidable; let primCount (l : ℕ) : ℝ := ∑ d ∈ l.divisors, (ArithmeticFunction.moebius (l / d) : ℝ) * (Nat.totient d : ℝ); let A (q l : ℕ) : ℝ := ∏ p ∈ q.primeFactors.filter (fun p => ¬ p ∣ l), (1 - (Real.sqrt (p : ℝ))⁻¹)⁻¹; let v (q d l : ℕ) : ℝ := let h := q / d; if Squarefree (h / l) ∧ Nat.Coprime (h / l) l then ((d : ℝ) ^ (-(1 / 2 : ℝ))) * (primCount l / (Nat.totient h : ℝ)) * A q l else 0; (∃ C : ℝ, ∀ q : ℕ, 1 ≤ q → (∑ d ∈ q.divisors, ∑ l ∈ (q / d).divisors, v q d l * Real.sqrt ((l : ℝ) / (q : ℝ))) ≤ C) ∧ (∀ τ : ℝ, 1 / 2 ≤ τ → τ < 1 → ∃ C : ℝ, ∀ x : ℝ, Real.exp 2 ≤ x → ∀ q : ℕ, 1 ≤ q → (q : ℝ) ≤ x → (∑ d ∈ q.divisors, ∑ l ∈ (q / d).divisors, v q d l * ((l : ℝ) / (q : ℝ)) ^ (τ - 1 / 2)) ≤ Real.exp (C * (Real.log x) ^ (1 - τ) / Real.log (Real.log x)))",
+  "plain_statement": {
+    "zh": "有理弧 GCD/导子权的一致有界性与 τ-扭曲权亚指数上界",
+    "en": "Uniform bound for rational-arc GCD/conductor weights and subexponential τ-twisted weight bound"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 引理（论文第 7 节式 (7.4)）。思路：在每个素数幂 p^a‖q 上求精确局部因子——第一项化简为 1 + p^{-a} √p(2√p−1)/((√p−1)(p−1)) = 1 + O(p^{-3/2}) 一致收敛；第二项局部因子 ≤ 1 + C p^{-τ}，对 p≤X 用 Chebyshev 分部求和得 O_τ(X^{1−τ}/log X)，对 p>X 用素因子个数 ≤ X/log X。直接服务指数和主定理 `L-neg-moments-expsum-uniform-grh-closure`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib lemma (Paper Section 7, eq. (7.4)). Attack: factor over p^a ‖ q; the first local factor simplifies identically to 1 + p^{-a} √p(2√p−1)/((√p−1)(p−1)) = 1 + O(p^{-3/2}); the second local factor is ≤ 1 + C p^{-τ}, bounded via Chebyshev partial summation for p ≤ log x and ω(q) ≤ log x / log log x for p > log x. Feeds `L-neg-moments-expsum-uniform-grh-closure`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "liouville-dilation",
+  "title": {
+    "zh": "Liouville 相关的整除膨胀与单点哥德巴赫–Chowla",
+    "en": "Dilation of Liouville correlations and single-point Goldbach–Chowla"
+  },
+  "description": {
+    "zh": "对固定目标量化素因子整除条件下的二元 Liouville/Möbius 反射相关。在单点偶数 H 上，将全支撑二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 经三阶段零 sorry 归约拆解为反射例外对筛法界（已核验）、H-进纤维等分布（已核验）、宏模 Q∣qH 粗糙 Möbius 特征和界（已核验）、反射粗筛 Type I、纤维锁死主弧双线性核 S_Y^maj，以及 H-进次弧引擎的四块精细组件：纤维坏状态剔除、算术 2R 阶矩向剪切盒相对矩传递、无链接相对算子范数与相对碰撞秩矩收缩。",
+    "en": "Quantify two-point Liouville and Möbius reflected correlations at a fixed even target H. Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) via three stages of zero-sorry Lean reductions into reflected exceptional pairs (verified), H-adic fiber equidistribution (verified), macroscopic-modulus rough-Möbius character sums (verified), reflected rough-strip Type I, fiber-locked major-arc bilinear S_Y^maj, and the four granular H-adic minor-arc engines: fiber bad-state excision, arithmetic-to-sheared-box 2R-th moment transfer, unlinked relative operator norm, and relative collision-rank moment contraction."
+  },
+  "feeds": [
+    "rough-fifth-parity"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n q r : ℕ) => (Finset.range (n+1)).filter (fun k => k%q=r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let Q := n/(Nat.log 2 n)^8\n      (∑ q ∈ Finset.Ioc Q (2*Q), ∑ r ∈ Finset.range q,\n        (∑ p ∈ F n q r, w p)^2/((F n q r).card:ℝ))\n          ≤ C*(n:ℝ)*(Q:ℝ)/(Real.log n)^4",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8005 · 红队 B · 控制大模数块内 Δ 系数符号的纤维方差",
+    "en": "Theta reflection · TH-8005 · Red B · Bound the fiber variance of Delta coefficient signs in a large-modulus block"
+  },
+  "brief": {
+    "zh": "待证。保留真素数和 log p 权。按 τ(p)≥0 与 τ(p)<0 取符号。令 Q=⌊N/⌊log₂N⌋⁸⌋，对 Q<q≤2Q 的每个剩余类，把符号和的平方除以纤维大小。总和须至多 C NQ/log⁴N。先逼近符号指示，单独支付近零频数，再估计模数块的扭曲素数和。由纤维 Cauchy，该式还给 Δ 的全段对数权符号差 O(N/log²N)，强于 Thorner 定理 1.1 对该符号格的有效分布误差。结合已证无标记方差和局部 Euler 下界，可在同一批模数上将四格投影抬过 N/16。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use signed prime-log weights, with the nonnegative sign assigned to tau(p)=0. Set Q=floor(N/floor(log₂N)^8). In each residue fiber for Q<q≤2Q, divide the squared signed sum by the fiber size. Seek total variance at most C NQ/log⁴N. Approximate the sign function and bound the primes near zero separately. Estimate the twisted sums on the full modulus block. Cauchy on each fiber partition also gives an O(N/log²N) global weighted sign discrepancy for Delta. This strengthens the effective sign estimate from Thorner, Theorem 1.1. Combine the proposed bound with the verified unmarked variance and local Euler lower bound to obtain all four projected lower bounds on the same moduli. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/2002.10450v5",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-coset-block-energy-rate",
+    "L-goldbach-coset-euler-lower",
+    "L-goldbach-coset-unit-energy-upper"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.CosetBlockEnergyRate",
+    "Conjectures.Goldbach.CosetEulerLower",
+    "Conjectures.Goldbach.CosetUnitEnergyUpper"
+  ]
+}

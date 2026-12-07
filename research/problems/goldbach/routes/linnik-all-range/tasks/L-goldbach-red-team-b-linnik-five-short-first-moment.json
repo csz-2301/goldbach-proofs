@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-red-team-b-linnik-five-short-first-moment",
+  "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if Nat.Prime p then Real.log (p:ℝ) else 0\n    let R := fun m : ℕ => ∑ p ∈ Finset.range (m+1), w p * w (m-p)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let L := Nat.log 2 n / 20\n      let D := ((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, 2^j)\n      c*(n:ℝ)*(L:ℝ)^5 ≤ ∑ d ∈ D.filter (fun d => d < n), R (n-d)",
+  "plain_statement": {
+    "zh": "红队 B · 给五个互异短二幂的真实移位表示量建立统一一阶矩下界",
+    "en": "Red B · Lower-bound the first moment of prime-pair mass over distinct short five-power shifts"
+  },
+  "brief": {
+    "zh": "待证。对每个充分大偶数取 L=⌊log₂N/20⌋，从 1 至 L 选五个互异指数，对其和去重。同一位移只计一次。在这些 d 上证明 ∑R(N−d)≥a N L⁵，R 使用真素数对数权。若成立，可恢复 Li–Liu 定理 1.2 的存在性结论，并限定总位移且给出定量质量。第 7 节使用约长 20 倍的指数窗及允许重复的有序指数。可从其反射二阶矩重做短核，单独支付重复指数和大值弧误差。再用上界筛与五幂位移上的奇异因子二阶矩，通过 Cauchy 得到红 B 所需的正比例好位移。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Use L=floor(log₂N/20) at every large even target. Choose five distinct exponents in [1,L] and count each shift d once. Prove that the sum of the true prime-log pair masses R(N−d) is at least a N L⁵. This implies the existence conclusion of Li and Liu, Theorem 1.2, and also gives a fixed short shift range and a mass bound. Section 7 uses an exponent range about twenty times longer and allows repeated exponents. Rework the reflected moment for the short power kernel and account for repeated exponents and the exceptional arcs. Apply the upper-bound sieve and the singular-factor second moment to obtain the positive proportion in the Red B parent. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S7",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-five-unconditional",
+    "L-goldbach-log-correlation-iff"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikFiveUnconditional",
+    "Conjectures.Goldbach.LogCorrelationIff"
+  ]
+}

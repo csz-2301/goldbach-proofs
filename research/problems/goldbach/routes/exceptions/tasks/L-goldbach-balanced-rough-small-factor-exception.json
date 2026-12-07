@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-balanced-rough-small-factor-exception",
+  "statement": "by\n  classical\n  exact\n    let eta : ℝ := 1 / (1 + Real.exp 1)\n    let kappa : ℝ := 27 / 50000\n    let tau : ℝ := 1 / 100000\n    let J : ℝ := Real.log ((25027 : ℝ) / 24973)\n    let C₂ : ℝ := ∏' ell : Nat.Primes, if 2 < ell.1 then 1 - 1 / ((ell.1 : ℝ) - 1)^2 else 1\n    let H : ℕ → ℝ := fun N =>\n      C₂ * (∏ ell ∈ N.primeFactors.filter (fun ell => 2 < ell),\n        ((ell : ℝ) - 1) / ((ell : ℝ) - 2)) * (N : ℝ) / (Real.log (N : ℝ))^2\n    let R : ℕ → ℕ := fun X => ⌊(X : ℝ)^(1 / 2 - kappa)⌋₊\n    let P : ℕ → ℝ := fun N => (((Finset.range (N + 1)).filter (fun p => p.Prime ∧ Nat.Prime (N - p))).card : ℝ)\n    let Qsmall : ℕ → ℕ → ℝ := fun X N => (((Finset.range (N + 1)).filter (fun p =>\n      p.Prime ∧ ∃ r q : ℕ, Nat.Prime r ∧ Nat.Prime q ∧ r ≤ q ∧ r * q = N - p ∧\n        (r : ℝ) ≥ ((N - p : ℕ) : ℝ)^eta ∧ r ≤ R X)).card : ℝ)\n    ∃ delta C : ℝ, 0 < delta ∧ delta < 1 ∧ 0 < C ∧ ∃ X₀ : ℕ, ∀ X ≥ X₀,\n      (((Finset.Ioc X (2 * X)).filter (fun N => Even N ∧\n        Qsmall X N - P N + 2 * J * H N > tau * H N)).card : ℝ) ≤ C * (X : ℝ)^(1 - delta)",
+  "plain_statement": {
+    "zh": "小因子段 A：除 O(X^(1−δ)) 个例外外，Q_{≤R}(N)−P(N)+2JH_N≤τH_N，其中 R=X^(1/2−κ)。",
+    "en": "Small-factor segment A: outside O(X^(1−δ)) targets, Q_{≤R}(N)−P(N)+2JH_N≤τH_N with R=X^(1/2−κ)."
+  },
+  "brief": {
+    "zh": "这是笔记中式 (6) 的可交付点态版本。解析证明可先对 D_r(N)=T_r(N)−(N/r)S_N(r) 做带局部因子的均方估计，再用切比雪夫把坏目标压到幂次大小；r=1 给 P，下端和素数幂误差必须与同一 H_N 对齐。它避开中央 Chen 题的 p∈[N/4,3N/4] 和 N^(1/6) 支撑。由 Qsmall≥0，所求不等式给出 P(N)≥(2J−τ)H_N>0，坏集合中的逐点正性仍需另证。失败时应定位为小因子段的均方或权转换失效，而不是把例外预算转嫁给近平方末段。",
+    "en": "This is the small-factor deliverable behind equation (6) of the note. Try a mean-square estimate for D_r(N)=T_r(N)−(N/r)S_N(r), then use Chebyshev to obtain a power-saving exceptional set. The term r=1 supplies P, and prime-power errors must use the same H_N normalization. Since Qsmall is nonnegative, the claimed inequality gives P(N)≥(2J−τ)H_N>0 off the exceptional set. Pointwise positivity inside the bad set remains open. The closest comparison is the major-arc and exceptional-set analysis of Pintz and Althöfer, arXiv:2610.15559v1, Sections 4.3–4.4, which gives logarithmic-power exceptional estimates. This asks for a power saving while retaining a fixed representation floor. The support is outside the central p-window and N^(1/6) cutoff of the open Chen tasks."
+  },
+  "source": "https://arxiv.org/html/2610.15559v1#S4.SS4",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": true,
+  "imports": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-theta-three-cutoff-deficit",
+  "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    let R (q d : ℕ) (x : ℝ) : ℝ :=\n      (∑ m ∈ Finset.Icc 1 ⌊x⌋₊, beta q d m * H x m) - Real.log x / (Nat.totient q : ℝ)\n    let delta (G : ℝ → ℝ) (n : ℕ) : ℝ :=\n      (n : ℝ) * G ((n : ℝ) ^ 2) - (2 * (n : ℝ) + 1) * G ((n : ℝ) * (n + 1 : ℕ)) +\n        ((n : ℝ) + 1) * G (((n : ℝ) + 1) ^ 2)\n    ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N,\n      -delta (R 18480 9239) n ≤ (1 - δ) * Real.log (1 + 1 / (n : ℝ)) / (Nat.totient 18480 : ℝ)",
+  "plain_statement": {
+    "zh": "自守余项在三个相邻截点联合留下固定正余量",
+    "en": "Leave a fixed positive margin in the automorphic remainder at three nearby cutoffs"
+  },
+  "brief": {
+    "zh": "固定上游允许的 q=18480、d=9239。让两个提升数据组使用共同阶 Y=(n(n+1))²，匹配权 b、c、a 的重数 n、−(2n+1)、n+1。在相同级和测度下检验 Rallis 配对及 seesaw 的局部匹配。需要同格的有符号估计，误差除以共同正归一化后须小于主项 h/φ(q)。 在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，每行导入一个模块。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Fix the upstream pair q=18480 and d=9239. Use common order Y=(n(n+1))² and match the three weights b, c, a with multiplicities n, −(2n+1), n+1. Check Rallis pairings and seesaw local terms at common level and measure. The signed same-lattice error divided by the common positive normalization must stay below h/φ(q). Find verified modules at https://www.goldbach.tech/verified-imports.json. Import one module per line. The gap.imports field lists suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Migrated/lsernau/grh-lean/grh_show_term/src/New/Reduction/OneSidedBound.lean",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

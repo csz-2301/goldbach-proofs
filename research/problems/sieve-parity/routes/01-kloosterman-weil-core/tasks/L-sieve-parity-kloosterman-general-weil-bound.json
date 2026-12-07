@@ -1,0 +1,26 @@
+{
+  "id": "L-sieve-parity-kloosterman-general-weil-bound",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-kloosterman-crt-multiplicativity",
+    "L-sieve-parity-kloosterman-prime-weil-bound",
+    "L-sieve-parity-kloosterman-prime-power-weil"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.KloostermanCrtMultiplicativity",
+    "Conjectures.SieveParity.KloostermanPrimePowerWeil"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+  "statement": "∀ (c m n : ℕ), 1 ≤ c → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n c‖ ≤ ((Nat.divisors c).card : ℝ) * Real.sqrt ((Nat.gcd (Nat.gcd m n) c : ℝ) * (c : ℝ))",
+  "plain_statement": {
+    "zh": "一般模数 Kloosterman 和完整 Weil–Estermann 界 ‖S(m, n; c)‖ ≤ τ(c) √((m, n, c) c)",
+    "en": "General-modulus Weil–Estermann bound ‖S(m, n; c)‖ ≤ τ(c) √((m, n, c) c) for all c ≥ 1"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 组合定理，完整消解上游 `AutomorphicInterfaces.WeilKloostermanInput`。思路：按 `c` 的素数幂分解归纳，利用 `L-sieve-parity-kloosterman-crt-multiplicativity` 拆成各素数幂因子，注意到 `Nat.Coprime` 扭转乘子 `inv_i` 不改变 `gcd(m, n, p^k)`，分别代入素数模界（`p ∣ m ∧ p ∣ n` 时为 `p - 1 ≤ 2 p = τ(p) √(p·p)`）与素数幂界，再乘以 `τ(c₁ c₂) = τ(c₁) τ(c₂)` 即成。直接服务下游 Petersson 与 Kuznetsov 几何边定理。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib assembly discharging `AutomorphicInterfaces.WeilKloostermanInput` for all `c ≥ 1`. Attack: induct on the prime-power factorization of `c` via `L-sieve-parity-kloosterman-crt-multiplicativity`, note that unit twists preserve `gcd(m, n, p^k)`, apply the prime (`p ∣ m ∧ p ∣ n` gives `p - 1 ≤ 2 p`) and prime-power bounds, and multiply divisor counts `τ(c₁ c₂) = τ(c₁) τ(c₂)`. Feeds both Petersson and Kuznetsov geometric-side bounds. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

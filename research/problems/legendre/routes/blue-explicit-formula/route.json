@@ -1,0 +1,11 @@
+{
+  "id": "blue-explicit-formula",
+  "title": {
+    "zh": "蓝队 · RH、GRH 与 ERH",
+    "en": "Blue · RH, GRH and ERH"
+  },
+  "description": {
+    "zh": "在同一平方窗分析黎曼 ζ 零点的有符号贡献，并检验实二次域的分裂素数。",
+    "en": "Estimate signed contributions of zeta zeros at the same square window. Test split primes in a real quadratic field."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "03-stopping-tree-moments",
+  "title": {
+    "zh": "停止树负矩与临界端点目标",
+    "en": "Stopping-tree negative moments and critical endpoints"
+  },
+  "description": {
+    "zh": "二分停止树倾斜 Hoeffding 矩界（无条件）、单线负矩、单模数混合负矩，以及临界端点 k=1/2（RH）与全导子 k=1（Dirichlet GRH）尖锐负矩目标定理。",
+    "en": "Unconditional tilted-Hoeffding moment bound for the halving stopping tree, single-line and single-modulus hybrid negative moments, and the critical-endpoint targets k=1/2 (RH) and all-conductor k=1 (Dirichlet GRH)."
+  },
+  "feeds": [
+    "04-perron-ap-expsums"
+  ]
+}
