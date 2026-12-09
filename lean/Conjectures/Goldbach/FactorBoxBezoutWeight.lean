@@ -1,23 +1,33 @@
 import Mathlib
 
-private theorem aux_gcd_pos {a b : ℤ} (ha : 0 < a) (_hb : 0 < b) :
-    (0:ℤ) < (Int.gcd a b : ℤ) := by
-  have h1 : (0:ℕ) < Int.gcd a b := by
+/-!
+FW-9001 · L-goldbach-factor-box-bezout-weight (signed-factor-windows)
+
+Independent proof.  g = gcd a b > 0, h = b/g, k = a/g are positive and coprime;
+(x, y) = ((n/g)*gcdA, (n/g)*gcdB) is a Bézout solution of a*X + b*Y = n whenever g ∣ n.
+Every solution of a*z1 + b*z2 = n is (x + h*i, y - k*i) for a unique i; the two closed
+windows cut out exactly i ∈ Icc lo hi with the floor endpoints of the statement.
+-/
+
+
+private theorem fw_gcd_pos {a b : ℤ} (ha : 0 < a) (_hb : 0 < b) :
+    (0 : ℤ) < (Int.gcd a b : ℤ) := by
+  have h : (0 : ℕ) < Int.gcd a b := by
     rw [Int.gcd_def]
     exact Nat.gcd_pos_of_pos_left b.natAbs (Int.natAbs_pos.mpr (by omega))
-  exact_mod_cast h1
+  exact_mod_cast h
 
-private theorem aux_coprime_div {a b : ℤ} (ha : 0 < a) (_hb : 0 < b) :
+private theorem fw_coprime_div {a b : ℤ} (ha : 0 < a) (_hb : 0 < b) :
     IsCoprime (b / (Int.gcd a b : ℤ)) (a / (Int.gcd a b : ℤ)) := by
   rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_comm]
   exact Int.gcd_div_gcd_div_gcd (by
-    have h1 : (0:ℕ) < Int.gcd a b := by
+    have h : (0 : ℕ) < Int.gcd a b := by
       rw [Int.gcd_def]
       exact Nat.gcd_pos_of_pos_left b.natAbs (Int.natAbs_pos.mpr (by omega))
-    exact_mod_cast h1)
+    exact_mod_cast h)
 
 theorem Conjectures.Goldbach.FactorBoxBezoutWeight :
-∀ (a b n l r u v : ℤ) (w : ℤ → ℤ → ℝ), 0 < a → 0 < b →
+    ∀ (a b n l r u v : ℤ) (w : ℤ → ℤ → ℝ), 0 < a → 0 < b →
 let g : ℤ := Int.gcd a b
 let h := b / g
 let k := a / g
@@ -39,7 +49,8 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
   set box : Finset (ℤ × ℤ) :=
     ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a * z.1 + b * z.2 = n)
     with hbox
-  have hg0 : (0:ℤ) < g := by rw [hg]; exact aux_gcd_pos ha hb
+  -- positivity and divisibility of the factor line
+  have hg0 : (0 : ℤ) < g := by rw [hg]; exact fw_gcd_pos ha hb
   have hgne : g ≠ 0 := ne_of_gt hg0
   have hga : g ∣ a := by rw [hg]; exact Int.gcd_dvd_left a b
   have hgb : g ∣ b := by rw [hg]; exact Int.gcd_dvd_right a b
@@ -47,19 +58,20 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
   have hkg : k * g = a := by rw [hk]; exact Int.ediv_mul_cancel hga
   have hgh : g * h = b := by rw [mul_comm]; exact hhg
   have hgk : g * k = a := by rw [mul_comm]; exact hkg
-  have hh0 : (0:ℤ) < h := by nlinarith
-  have hk0 : (0:ℤ) < k := by nlinarith
+  have hh0 : (0 : ℤ) < h := by nlinarith
+  have hk0 : (0 : ℤ) < k := by nlinarith
   have hhne : h ≠ 0 := ne_of_gt hh0
   have hcop : IsCoprime h k := by
     rw [hh, hk, hg]
-    exact aux_coprime_div ha hb
+    exact fw_coprime_div ha hb
   have hak : a * h = b * k := by
     calc a * h = (g * k) * h := by rw [hgk]
       _ = (g * h) * k := by ring
       _ = b * k := by rw [hgh]
+  -- L1: Bézout identity at the origin
   have hbez : g = a * Int.gcdA a b + b * Int.gcdB a b := by
     rw [hg]; exact Int.gcd_eq_gcd_ab a b
-  -- the four interval characterisations
+  -- L4: the four floor characterisations of the two windows
   have hI1 : ∀ i : ℤ, -((x - l) / h) ≤ i ↔ l ≤ x + h * i := by
     intro i
     constructor
@@ -101,11 +113,12 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
       have h2 : i * k ≤ y - u := by linear_combination h1
       exact (Int.le_ediv_iff_mul_le hk0).mpr h2
   split_ifs with hgn
-  · -- compatible fibre
+  · -- compatible fibre: g ∣ n
     have hxy : a * x + b * y = n := by
       have e1 : a * x + b * y = n / g * g := by
         rw [hx, hy, hbez]; ring
       rw [e1]; exact Int.ediv_mul_cancel hgn
+    -- L5a: every i in the Bézout interval lands in the box
     have hfwd : ∀ i : ℤ, lo ≤ i → i ≤ hi → (x + h * i, y - k * i) ∈ box := by
       intro i hil hih
       rw [hlo] at hil
@@ -114,13 +127,13 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
       refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
       · exact Finset.mem_Icc.mpr
           ⟨(hI1 i).mp (le_trans (le_max_left _ _) hil),
-           (hI3 i).mp (le_trans hih (min_le_left _ _))⟩
+            (hI3 i).mp (le_trans hih (min_le_left _ _))⟩
       · exact Finset.mem_Icc.mpr
           ⟨(hI4 i).mp (le_trans hih (min_le_right _ _)),
-           (hI2 i).mp (le_trans (le_max_right _ _) hil)⟩
-      · have e2 : a * (x + h * i) + b * (y - k * i)
-            = a * x + b * y + (a * h - b * k) * i := by ring
+            (hI2 i).mp (le_trans (le_max_right _ _) hil)⟩
+      · have e2 : a * (x + h * i) + b * (y - k * i) = a * x + b * y + (a * h - b * k) * i := by ring
         rw [e2, hak, hxy]; ring
+    -- L5b/L3: every element of the box comes from a unique i
     have hbwd : ∀ z ∈ box, ∃ i : ℤ, lo ≤ i ∧ i ≤ hi ∧ z = (x + h * i, y - k * i) := by
       intro z hz
       rw [hbox] at hz
@@ -129,8 +142,7 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
       rw [Finset.mem_Icc] at hz1 hz2
       have hkey : k * (z.1 - x) = h * (y - z.2) := by
         have e1 : a * (z.1 - x) = b * (y - z.2) := by
-          have e2 : a * (z.1 - x) + b * (z.2 - y) = a * z.1 + b * z.2 - (a * x + b * y) := by
-            ring
+          have e2 : a * (z.1 - x) + b * (z.2 - y) = a * z.1 + b * z.2 - (a * x + b * y) := by ring
           rw [hzeq, hxy] at e2
           linarith
         have s1 : g * (k * (z.1 - x)) = a * (z.1 - x) := by
@@ -177,9 +189,9 @@ let box := ((Finset.Icc l r).product (Finset.Icc u v)).filter (fun z => a*z.1 + 
     intro i _ j _ hij
     have h4 : h * i = h * j := by
       have c1 : x + h * i = x + h * j := congrArg Prod.fst hij
-      linarith
+      linear_combination c1
     exact mul_left_cancel₀ hhne h4
-  · -- incompatible fibre
+  · -- incompatible fibre: g ∤ n, box is empty
     have hboxe : box = ∅ := by
       apply Finset.ext
       intro z
